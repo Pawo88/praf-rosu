@@ -255,7 +255,7 @@ const HU=[1,4,7], RANK=['I','II','III','IV'];
 /* echipament: 3 locuri, 4 rarități */
 const SLOT=[['Armă','atac','swords'],['Armură','apărare','shield'],['Relicvă','încărcare abilitate','prism']], RAR=[['Comună','#b9a6c0'],['Rară','#59a6f0'],['Epică','#b57bf0'],['Legendară','#ffb03a']], EQ=[[0,.06,.12,.2,.32],[0,.06,.12,.2,.32],[0,.15,.3,.5,.8]];
 const B={
- hq:['Centrul de comandă','Dă nivelul maxim al celorlalte clădiri și mărimea armatei.',[120,100,60],360,186,1.35],
+ hq:['Centrul de comandă','Dă nivelul maxim al celorlalte clădiri și mărimea armatei. Urcă doar când toate clădirile i-au ajuns nivelul.',[120,100,60],360,186,1.35],
  lab:['Laborator','+6% atac pentru toate trupele, la fiecare nivel.',[80,60,110],240,108,1],
  depot:['Depozit','Mărește câte resurse poți păstra.',[90,50,20],460,104,1],
  mine:['Mină','Produce minerale.',[50,40,10],582,196,1],
@@ -312,6 +312,7 @@ const cap=()=>Math.round(500*Math.pow(1.6,S.b.depot-1)+500);
 const prod=k=>2.4*Math.pow(1.38,S.b[k]-1)*F[S.fac].prod*(1+.02*vip());
 const rates=()=>[prod('mine'),prod('farm'),prod('react')];
 const cost=k=>B[k][2].map(c=>Math.round(c*Math.pow(1.62,S.b[k]-1)*(k==='hq'?1.25:1)));
+const hqMiss=()=>BK.filter(k=>k!=='hq'&&S.b[k]<S.b.hq).sort((a,b)=>S.b[a]-S.b[b]);
 const btime=k=>Math.round((k==='hq'?9:5)*Math.pow(1.5,S.b[k]-1));
 const can=c=>c.every((v,i)=>S.res[i]>=v);
 const pay=c=>c.forEach((v,i)=>S.res[i]-=v);
@@ -1182,7 +1183,7 @@ function sheetUp(){if(!sh)return;const n=sh.sg();if(n!==sig){sig=n;const r=sh.fn
 const bar=o=>`<div class="bar" data-e="${o.e}" data-d="${o.d}"><i></i><b></b></div>`;
 
 let GD=null;
-function guide(k,sel){close();if(view!=='city')go('city');GD=null;const b=sel==='#up'?S.build:sel==='#tg'?S.train:null;
+function guide(k,sel){if(k==='hq'&&sel==='#up'&&!S.build&&hqMiss().length){k=hqMiss()[0];toast('Centrul cere întâi '+B[k][0]+' la nivelul '+S.b.hq)}close();if(view!=='city')go('city');GD=null;const b=sel==='#up'?S.build:sel==='#tg'?S.train:null;
   if(b&&(b.k===k||sel==='#tg')){toast((sel==='#tg'?'Trupele se antrenează deja: încă ':B[k][0]+' se construiește deja: încă ')+tm(Math.max(1,Math.ceil((b.e-Date.now())/1000))));return}
   GD={k,sel};lookAt(k);ui()}
 /* după deschiderea ferestrei, săgeata trece pe buton */
@@ -1192,25 +1193,25 @@ function openB(k){
   let u=0,n=0;const effect=()=>{const l=S.b[k];if(k in PR)return`Acum ${prod(k).toFixed(1).replace('.',',')}/s, apoi ${(prod(k)*1.38).toFixed(1).replace('.',',')}/s.`;
     return{hq:`Armată de maximum ${acap()} trupe, apoi ${acap()+30}.${l<4?' La nivelul 4 primești al doilea erou.':l<7?' La nivelul 7 primești al treilea erou.':''}`,lab:`Bonus de atac acum: ${6*(l-1)}%.`,depot:`Capacitate acum: ${fmt(cap())} din fiecare.`,bar:`Lot de maximum ${batch()} trupe. Ai în bază: ${inBase()}.`,turret:`Apărare acum: +${12*l}%.`}[k]};
   sheet(()=>{
-    const l=S.b[k],c=cost(k),lock=k!=='hq'&&l>S.b.hq,b=S.build;const sg=`<div class="stg">${[1,2,3,4].map(i=>`<span class="${i===stg(l)?'on':i>stg(l)?'lk':''}"><canvas data-s="b,${BK.indexOf(k)},${i}"></canvas><small>${['1–3','4–6','7–9','10–12'][i-1]}</small></span>`).join('')}</div>`;let h=`<h2>${B[k][0]}, nivel ${l}</h2><p>${B[k][1]} ${effect()}</p>${k==='bar'?'':sg}`;
+    const l=S.b[k],c=cost(k),lock=k==='hq'?hqMiss().length>0:l>S.b.hq,b=S.build;const sg=`<div class="stg">${[1,2,3,4].map(i=>`<span class="${i===stg(l)?'on':i>stg(l)?'lk':''}"><canvas data-s="b,${BK.indexOf(k)},${i}"></canvas><small>${['1–3','4–6','7–9','10–15'][i-1]}</small></span>`).join('')}</div>`;let h=`<h2>${B[k][0]}, nivel ${l}</h2><p>${B[k][1]} ${effect()}</p>${k==='bar'?'':sg}`;
     if(k==='bar'){
       if(S.train)h+=`<h3>Se antrenează: ${S.train.n} ${F[S.fac].u[S.train.u]}</h3>`+bar(S.train);
       else h+=`<div class="hs">${[0,1,2,3].map(i=>`<button data-u="${i}" class="${i===u?'on':''}" ${uopen(i)?'':'disabled'} aria-label="${F[S.fac].u[i]}"><canvas data-s="u,${S.fac},${i}"></canvas></button>`).join('')}</div><b id="un"></b><input type="range" id="tn" min="0" aria-label="Număr de trupe"><div id="tc"></div><button class="go w" id="tg"></button>`;
       if(!uopen(3))h+=`<p>${F[S.fac].u[3]} se deblochează la Cazarmă nivel 4.</p>`;h+='<h3 style="margin-top:16px">Îmbunătățire</h3>'+sg}
     if(b&&b.k===k)h+=bar(b);
     else if(l>=MAXL)h+='<p>Nivel maxim atins.</p>';
-    else h+=costs(c)+`<button class="go w" id="up" ${lock||b||!can(c)?'disabled':''}>${lock?'Ridică întâi Centrul de comandă':b?'Constructorii sunt ocupați':can(c)?ico('hammer')+'Îmbunătățește '+ico('clock')+tm(btime(k)):'Resurse insuficiente'}</button>`;
+    else h+=(k==='hq'&&lock?`<p><b>Pentru nivelul ${l+1}, toate clădirile trebuie să fie la nivelul ${l}.</b> Mai ai de ridicat:</p>`+hqMiss().map(q=>`<div class="tr"><div><b>${B[q][0]}</b><small>Nivel ${S.b[q]} din ${l}</small></div><button class="alt" data-go="${q}">Mergi</button></div>`).join(''):'')+costs(c)+`<button class="go w" id="up" ${lock||b||!can(c)?'disabled':''}>${lock?(k==='hq'?'Ridică întâi celelalte clădiri':'Ridică întâi Centrul de comandă'):b?'Constructorii sunt ocupați':can(c)?ico('hammer')+'Îmbunătățește '+ico('clock')+tm(btime(k)):'Resurse insuficiente'}</button>`;
     if(k==='lab')h+='<h3 style="margin:20px 0 4px">Rangul trupelor</h3><p>Fiecare rang dă +20% viață și atac.</p>'+[0,1,2,3].map(i=>{const t=S.tier[i],q=tcost(i),nl=tlab(i);return`<div class="tr"><canvas data-s="u,${S.fac},${i}"></canvas><div><b>${F[S.fac].u[i]}, rang ${RANK[t-1]}</b>${t<4?costs(q):'<small>Rang maxim</small>'}</div>${t<4?`<button class="go" data-t="${i}" ${l<nl||!can(q)?'disabled':''}>${l<nl?'Nivel '+nl:'Rang '+RANK[t]}</button>`:''}</div>`}).join('')+techHtml();
-    return{h,on(){guideBtn(k);techOn();
+    return{h,on(){guideBtn(k);techOn();$('sheet').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>guide(b.dataset.go,'#up'));
       $('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,q=tcost(i);if(!can(q)||S.b.lab<tlab(i))return;pay(q);S.tier[i]++;sfx('done');toast(F[S.fac].u[i]+': rang '+RANK[S.tier[i]-1]);save();ui();sheetUp()});
-      const up=$('up');if(up)up.onclick=()=>{if(S.build||!can(c))return;pay(c);const t=btime(k)*1000;S.build={k,e:Date.now()+t,d:t};save();ui();if(k!=='bar')close();else sheetUp()};
+      const up=$('up');if(up)up.onclick=()=>{if(S.build||!can(c)||k==='hq'&&hqMiss().length)return;pay(c);const t=btime(k)*1000;S.build={k,e:Date.now()+t,d:t};save();ui();if(k!=='bar')close();else sheetUp()};
       const r=$('tn');if(!r)return;const mx=()=>Math.min(batch(),...ucost(u).map((v,i)=>Math.floor(S.res[i]/v)));
       const dr=()=>{r.max=Math.max(0,mx());r.value=n;n=+r.value;$('un').textContent=`${F[S.fac].u[u]}: ${ROLE[u].toLowerCase()}`;$('tc').innerHTML=costs(ucost(u).map(v=>Math.ceil(v*n)));$('tg').disabled=n<1;$('tg').innerHTML=n<1?'Resurse insuficiente':`Antrenează ${n} ${ico('clock')}${tm(utime(u)*n)}`};
       n=n||mx();dr();r.oninput=()=>{n=+r.value;dr()};
       $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{u=+b.dataset.u;n=mx();$('sheet').querySelectorAll('[data-u]').forEach(q=>q.classList.toggle('on',q===b));dr()});
       $('tg').onclick=()=>{const c=ucost(u).map(v=>v*n);if(n<1||!can(c))return;pay(c);const t=utime(u)*n*1000;S.train={u,n,e:Date.now()+t,d:t};n=0;save();ui();sheetUp()};
     }}
-  },()=>[S.b[k],k==='bar'&&inBase(),S.b.hq,S.build&&S.build.k,S.train&&S.train.e,k==='lab'?S.tier.map((t,i)=>t+''+can(tcost(i)))+S.tech.map((t,i)=>t+''+can(techC(i))):'',S.b[k]<MAXL&&cost(k).map((v,i)=>S.res[i]>=v)].join());
+  },()=>[S.b[k],k==='hq'?hqMiss().map(q=>q+S.b[q]):'',k==='bar'&&inBase(),S.b.hq,S.build&&S.build.k,S.train&&S.train.e,k==='lab'?S.tier.map((t,i)=>t+''+can(tcost(i)))+S.tech.map((t,i)=>t+''+can(techC(i))):'',S.b[k]<MAXL&&cost(k).map((v,i)=>S.res[i]>=v)].join());
 }
 const comp=(c,f)=>`<div class="cost">${c.map((v,i)=>v>=.5?`<span><canvas data-s="u,${f},${i}" style="width:26px;height:26px"></canvas>${F[f].u[i]} ${Math.ceil(v)}</span>`:'').join('')}</div>`;
 function target(t){
@@ -1297,7 +1298,7 @@ function ui(){
   $('arm').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>AC('dodge',b.dataset.d));
   $('arm').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(sel===AU(b.dataset.m))sel=null;AC('home',b.dataset.m);ui()});
   }
-  const vb=view==='ally'&&VB();for(const b of $('city').children){const k=b.dataset.k;if(vb){b.className='';b.querySelector('i').textContent=vb.b[k];continue}b.className=S.build&&S.build.k===k?'bz':!S.build&&S.b[k]<MAXL&&(k==='hq'||S.b[k]<=S.b.hq)&&can(cost(k))?'up':'';if(GD&&GD.k===k)b.classList.add('gd'); b.querySelector('i').textContent=S.b[k]}
+  const vb=view==='ally'&&VB();for(const b of $('city').children){const k=b.dataset.k;if(vb){b.className='';b.querySelector('i').textContent=vb.b[k];continue}b.className=S.build&&S.build.k===k?'bz':!S.build&&S.b[k]<MAXL&&(k==='hq'?!hqMiss().length:S.b[k]<=S.b.hq)&&can(cost(k))?'up':'';if(GD&&GD.k===k)b.classList.add('gd'); b.querySelector('i').textContent=S.b[k]}
   live();
 }
 function live(){
