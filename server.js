@@ -74,6 +74,11 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  if (p === '/api/name' && req.method === 'POST') {
+    const [r, m] = auth(u); if (!m) return send(res, 404, { err: 'cameră' });
+    return body(req, res, o => { if (limited(ip, 'n', 20, 60e3)) return send(res, 429, { err: 'ritm' }); m.name = clean(o.name); send(res, 200, { name: m.name }); tell(r); });
+  }
+
   if (p === '/api/leave' && req.method === 'POST') {
     const [r, m] = auth(u); if (m) { r.m.splice(r.m.indexOf(m), 1); if (m.res) m.res.end(); if (r.host === m.id) { r.host = null; elect(r); } if (r.m.length) tell(r); else rooms.delete(r.code); }
     res.writeHead(204); return res.end();
