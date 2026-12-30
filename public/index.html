@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Praf Roșu</title>
+<meta name="claude:search" content="Praf Roșu is a small mobile strategy game in Romanian, a playable prototype. The player picks humans, insects or aliens, upgrades a base, trains troops, then marches armies with heroes across a red planet map to beat camps, gather resources and conquer two enemy bases, alone or with friends on the game site. Landscape layout, also on a phone held upright. Coral desert look with drawn units. Similar in genre to 4X city builders and RTS games.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Praf Roșu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b1424">
+<meta name="description" content="Joc de strategie pe o planetă roșie: construiește baza, antrenează trupe și luptă singur sau în echipă.">
+<meta property="og:title" content="Praf Roșu">
+<meta property="og:description" content="Hai în echipă! Până la 3 jucători pe aceeași hartă.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Chakra+Petch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--p:#2b1424;--p2:#43213a;--p3:#5d3150;--ink:#fff3e6;--dim:#dcb9b4;--hot:#ffe14d;--bad:#ff7b6b;--good:#7fe3c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2b1424;color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:"Chakra Petch",Barlow,sans-serif;margin:0;line-height:1.05}
+button{font:700 16px/1.15 Barlow,system-ui,sans-serif;color:inherit;border:0;background:none;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+/* scena e mereu lată: pe un telefon ținut vertical o rotim cu 90 de grade */
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+#stage.rot{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px);--t:env(safe-area-inset-right,0px)}
+.go{background:var(--hot);color:#2b1424;border-radius:10px;padding:10px 16px;box-shadow:0 3px 0 #b8902a}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #b8902a}
+.go:disabled{background:#6d4a63;color:#cfaebb;box-shadow:none;cursor:default}
+.alt{background:var(--p3);border-radius:10px;padding:10px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#d28a3c"/></linearGradient><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#54293a"/><stop offset="1" stop-color="#200b15"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c5a30"/><stop offset=".25" stop-color="#f3c983"/><stop offset=".5" stop-color="#a56d3a"/><stop offset=".75" stop-color="#f3c983"/><stop offset="1" stop-color="#8c5a30"/></linearGradient></defs></svg>
+
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)}
+#hud button{pointer-events:auto}
+#bar{display:flex;gap:8px;padding:6px 8px 0;align-items:flex-start}
+#top{display:grid;grid-template-columns:repeat(3,88px);gap:5px;padding:5px;background:var(--p);border-radius:12px;flex:none}
+#mn{flex:none;width:76px;height:50px}
+.r{display:flex;align-items:center;gap:6px;background:var(--p2);border-radius:8px;padding:3px 6px;min-height:40px;font-variant-numeric:tabular-nums;line-height:1.1}
+.r b{display:block;font-size:16px}.r small{font-size:13px;color:var(--dim);white-space:nowrap}
+.r.full b{color:var(--bad)}
+.ic{flex:none;width:24px;height:24px;object-fit:contain}
+.go .ic{vertical-align:-6px;margin:0 3px}
+#quest{flex:1;max-width:420px;margin-right:auto;min-height:50px;display:flex;align-items:center;gap:10px;background:var(--p);border-radius:12px;padding:3px 4px 3px 12px;text-align:left;font-weight:600;font-size:15px;line-height:1.2;pointer-events:auto}
+#quest span{flex:1}
+#quest .go{min-height:44px;padding:6px 12px;font-size:15px}
+#warn{position:absolute;left:50%;top:calc(66px + var(--t));transform:translateX(-50%);background:#d3263a;border-radius:10px;padding:6px 14px;font-weight:700}
+#arm{position:absolute;left:calc(8px + var(--l));bottom:calc(8px + var(--b));right:calc(92px + var(--r));display:flex;gap:8px;align-items:flex-end}
+.am{flex:1;max-width:270px;background:var(--p);border-radius:12px;display:flex;align-items:center;gap:6px;padding:5px;border:2px solid transparent}
+.am.sel{border-color:var(--hot)}
+.am>button:first-child{display:flex;align-items:center;gap:7px;flex:1;text-align:left;font-size:14px}
+.am canvas{width:42px;height:42px;border-radius:9px;flex:none}
+.am small{display:block;font-size:13px;color:var(--dim);font-weight:600}
+.ab{width:50px;height:50px;border-radius:50%!important;font-size:13px;flex:none;background:conic-gradient(var(--hot) var(--a,0%),#6d4a63 0);color:#2b1424}
+.ab{display:grid;place-items:center;padding:0}.ab::before{content:'';grid-area:1/1;width:40px;height:40px;border-radius:50%;background:var(--p2)}.ab img{grid-area:1/1}.ab:disabled img{filter:grayscale(1);opacity:.6}
+.ab:not(:disabled){animation:pu .7s infinite alternate}@keyframes pu{to{transform:scale(1.1)}}
+#mini{position:absolute;right:calc(8px + var(--r));top:calc(62px + var(--t));width:76px;height:38px;border-radius:8px;border:2px solid var(--p);pointer-events:auto}
+.hm.dg{background:#ff3b30;color:#fff;width:58px;min-height:50px;animation:pu .35s infinite alternate}
+.tri .am>button:first-child small{display:none}
+.am span{min-width:0}.am small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm{width:44px;border-radius:9px;background:var(--p3);font-size:13px;flex:none}
+#nav{position:absolute;right:calc(8px + var(--r));bottom:calc(8px + var(--b));width:76px;display:grid;gap:6px;background:var(--p);border-radius:14px;padding:5px}
+#nav button{border-radius:10px;min-height:54px;font-family:"Chakra Petch",sans-serif;font-size:16px;color:var(--dim)}
+#nav button.on{background:var(--p3);color:var(--ink)}
+#city{position:fixed;inset:0;pointer-events:none}
+#city button{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);display:flex;align-items:flex-end;justify-content:center}
+#city span{background:var(--p);border-radius:7px;padding:3px 8px;font-size:13px;white-space:nowrap;transform:translateY(60%)}
+#city i{font-style:normal;color:var(--hot);margin-left:4px}
+#city .up span{background:#1c6f68}
+#city .bz span{background:var(--hot);color:#2b1424}#city .bz i{color:#2b1424}
+#toast{position:fixed;left:38%;top:34%;transform:translate(-50%,-50%);background:var(--hot);border-radius:12px;padding:12px 20px;font-weight:700;text-align:center;max-width:60%;width:max-content;color:#2b1424;pointer-events:none;opacity:0;transition:opacity .25s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<canvas id="cv" aria-label="Harta și baza jocului"></canvas>
+<div id="city"></div>
+<div id="hud" hidden>
+  <div id="bar"><button id="mn" class="fr" aria-label="Profil și setări"></button><div id="top"></div><div id="quest" class="fr"></div></div>
+  <div id="warn" role="status" hidden></div>
+  <div id="mw" class="fr" hidden><canvas id="mini" width="200" height="200"></canvas><span id="xy" class="fr"></span></div>
+  <div id="arm"></div>
+  <div id="nav"></div>
+</div>
+
+<style>
+#load{position:fixed;inset:0;z-index:8;background:var(--p);display:grid;place-content:center;justify-items:center;gap:14px}#load h1{font-size:46px;color:var(--hot)}#load .bar{width:240px}
+#shade{position:fixed;inset:0;background:#2b142455;z-index:5}
+#sheet{position:fixed;right:0;top:0;bottom:0;width:min(62%,calc(430px + var(--r)));overflow-y:auto;overscroll-behavior:contain;background:var(--p);padding:calc(14px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) 18px;z-index:6}
+#sheet h2{font-size:23px;padding-right:50px}
+#sheet p{margin:6px 0 12px;color:var(--dim);max-width:60ch}
+#x{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--p3);font-size:20px}
+.cost{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cost span{display:flex;gap:6px;align-items:center;background:var(--p2);border-radius:8px;padding:2px 9px;font-weight:700}
+.cost .no{color:var(--bad)}
+.w{width:100%;margin-top:8px}
+#tg{position:sticky;bottom:0}
+#ft{position:sticky;bottom:calc(-16px - var(--b));background:var(--p);padding:2px 0 calc(12px + var(--b));margin-bottom:calc(-12px - var(--b))}#ft .w{margin-top:4px}
+.fo{display:flex;gap:6px;align-items:center;margin:2px 0 6px}.fo button{background:var(--p2);border-radius:9px;padding:0 12px;border:2px solid transparent;font-size:15px;min-height:40px}.fo .on{border-color:var(--hot)}.fo small{font-size:13px;color:var(--dim);line-height:1.15}
+.h3 button{font-size:14px!important;gap:6px!important}.h3 canvas{width:38px!important;height:38px!important}.h3 small{font-size:13px;line-height:1.1;display:block}
+.tr{display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--p3)}.tr>canvas{width:46px;height:46px;flex:none}.tr>div{flex:1}.tr b{font-size:16px;line-height:1.15;display:block}.tr small{font-size:14px;color:var(--dim);line-height:1.2;display:block}.tr .cost{margin:4px 0 0}
+#sheet label{display:block;font-size:15px;font-weight:600;color:var(--dim)}#sheet input:not([type=range]),#sheet textarea{display:block;width:100%;margin-top:4px;background:var(--p2);color:var(--ink);border:2px solid var(--p3);border-radius:10px;padding:9px 12px;font:600 17px Barlow,sans-serif;user-select:text;-webkit-user-select:text;resize:none}
+.it{flex:none;width:50px;height:50px;border-radius:10px;background:var(--p2);border:3px solid var(--c);display:grid;place-items:center}
+.pk{border:2px solid var(--c);border-radius:9px;padding:0 10px;font-size:14px;background:var(--p2)}
+.ur{display:grid;grid-template-columns:42px minmax(0,1fr) 44px;gap:0 10px;align-items:center;padding:4px 0;border-top:1px solid var(--p3)}
+.ur:has(input){grid-template-columns:42px 104px minmax(0,1fr) 34px}
+.ur canvas{width:42px;height:42px}
+.ur b{font-size:16px;line-height:1.15;display:block}.ur small{display:block;font-size:13px;line-height:1.15;color:var(--dim)}
+.ur output{text-align:right;font:700 19px "Chakra Petch",sans-serif}
+.ur input{grid-column:3;grid-row:1}.ur:has(input) output{grid-column:4;grid-row:1}
+input[type=range]{width:100%;height:34px;accent-color:var(--hot);margin:0;touch-action:none}
+.bar{height:26px;background:var(--p2);border-radius:8px;overflow:hidden;position:relative;margin:10px 0}
+.bar i{display:block;height:100%;background:#1c8f85}
+.bar b{position:absolute;inset:0;text-align:center;font-size:15px;line-height:26px}
+.hs{display:flex;gap:8px;margin:8px 0}
+.hs button{flex:1;background:var(--p2);border-radius:12px;padding:4px 6px;display:flex;gap:8px;align-items:center;text-align:left;border:2px solid transparent;font-size:15px}
+.hs button.on{border-color:var(--hot)}.hs button:disabled{opacity:.5}
+.hs canvas{width:46px;height:46px;border-radius:9px;flex:none}
+.odds{font:700 18px "Chakra Petch",sans-serif;margin:6px 0 0}
+</style>
+<div id="shade" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status"></div>
+<div id="load"><h1>Praf Roșu</h1><div class="bar"><i id="lb"></i><b>Se încarcă</b></div></div>
+
+<style>
+#intro{position:fixed;inset:0;overflow-y:auto;z-index:4;padding:calc(18px + var(--t)) calc(20px + var(--r)) calc(14px + var(--b)) calc(20px + var(--l))}
+#intro>div{max-width:1000px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+#intro h1{font-size:52px;color:#2b1424}
+#intro p{margin:6px 0 0;color:#2b1424;font-weight:600;font-size:17px;max-width:24ch;line-height:1.25}
+#facs{margin-top:auto;padding-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#facs button{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:10px;text-align:left;background:var(--p);border-radius:16px;padding:6px 10px 6px 6px;min-height:112px}
+#facs canvas{width:82px;height:100%;object-fit:cover;border-radius:12px}
+#facs h2{font-size:18px}#facs small{display:block;font-size:14px;line-height:1.2;color:var(--dim);margin-top:4px;font-weight:500}
+</style>
+<div id="intro" hidden><div>
+  <h1>Praf Roșu</h1>
+  <p>Trei rase, o singură planetă. Alege cu cine o cucerești.</p>
+  <div id="facs"></div>
+</div></div>
+
+<style>
+/* ===== piele de bronz și chitină ===== */
+:root{--p:#2a121e;--p2:#3f1e2c;--p3:#5b2f3d;--gold:#e8b56a;--br:#8c5a30;--hot:#ffd257;--dim:#e2bda6}
+.fr{border:2px solid transparent;background:linear-gradient(#4a2432,#260f1a) padding-box,linear-gradient(160deg,#f3c983,#8c5a30 42%,#d59a55 70%,#7a4b28) border-box;box-shadow:0 2px 7px #1408038c,inset 0 1px 0 #ffffff1f}
+.go{background:linear-gradient(#ffe48c,#f2a93b 55%,#d9822b);color:#3a1508;border:1px solid #fff0b8;box-shadow:0 2px 0 #7a4416,0 3px 8px #0006;text-shadow:0 1px 0 #ffffff66}
+.go:active{box-shadow:0 1px 0 #7a4416}.go:disabled{background:#6b4350;border-color:#80566344;text-shadow:none}
+.alt{background:linear-gradient(#6a3947,#4a2431);border:1px solid #a87440}
+#bar{gap:5px;padding:5px 7px 0;justify-content:space-between}
+#mn{display:flex;align-items:center;gap:7px;width:auto;min-width:134px;height:50px;border-radius:26px 12px 12px 26px;padding:0 8px 0 0;text-align:left;flex:none}
+.av{flex:none;width:48px;height:48px;margin:-1px 0 0 -2px;border-radius:50%;padding:3px;background:conic-gradient(#f3c983,#8c5a30,#f3c983,#8c5a30,#f3c983)}.av canvas{width:42px;height:42px;border-radius:50%;display:block}
+.pi{flex:1;line-height:1.1}.pi b{font-size:14px;display:block;white-space:nowrap}.pi b em{font-style:normal;color:var(--gold)}.pi small{font-size:13px;color:#ffdfae;display:flex;gap:3px;align-items:center;white-space:nowrap}
+.pb{display:block;height:5px;border-radius:3px;background:#160810;overflow:hidden;margin:3px 0 2px;box-shadow:0 0 0 1px #0005}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9782c,#ffd257)}
+#top{display:flex;gap:5px;background:none;padding:0;grid-template-columns:none;flex:0 1 auto}
+.r{width:116px;height:40px;min-height:0;border-radius:10px;padding:0 3px 0 3px;gap:3px;background:linear-gradient(#4a2432,#260f1a) padding-box,linear-gradient(160deg,#f3c983,#8c5a30 42%,#d59a55 70%,#7a4b28) border-box}
+.r span{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:1px}.r b{font-size:14px;white-space:nowrap}.r .pb{grid-column:1/3;margin:2px 0 0}.r small{font-size:13px;color:#d9b39c;order:1}.r b{order:0}.r .pb{order:2}
+.r .ic{width:21px;height:21px;filter:drop-shadow(0 0 4px #fff5)}.r.full b{color:#fff3e6}.r.full small{padding-left:4px;color:#ffd257;font-weight:700}
+.plus{position:relative;flex:none;width:18px;min-height:20px;height:20px;border-radius:6px;background:linear-gradient(#ffe48c,#d9822b);color:#3a1508;font-size:16px;line-height:18px;border:1px solid #fff0b8}.plus::after{content:'';position:absolute;inset:-13px -6px}
+#quest{flex:none;width:184px;max-width:none;margin:0;min-height:0;border-radius:12px;padding:5px 7px 6px 8px;display:grid;grid-template-columns:26px 1fr;gap:1px 7px;align-items:center;font-size:14px;line-height:1.15}
+#quest h4{margin:0;font-size:13px;color:var(--gold);font-weight:700}#quest span{grid-column:2}#quest .gl{grid-row:1/3}
+#quest .go{grid-column:1/3;min-height:32px;padding:3px 10px;font-size:15px;margin-top:4px;position:relative;overflow:hidden;border-radius:9px}#quest .go::before{content:'';position:absolute;top:-10px;bottom:-10px;width:26px;background:#fff9;transform:skewX(-22deg);left:-50px;animation:sh 3.2s infinite}@keyframes sh{55%,100%{left:120%}}
+#quest.min{width:46px;padding:9px;display:block}#quest.min>:not(.gl):not(.qx){display:none}#quest.min .qx{inset:0;opacity:0}
+.qx{position:absolute;right:0;top:0;width:34px;min-height:28px;color:#e2bda6;font-size:15px}#quest{position:relative}#quest h4{padding-right:20px}
+#warn{top:calc(54px + var(--t));border:1px solid #ffb3aa;box-shadow:0 0 14px #ff3b3088}
+#nav{left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(560px,calc(100% - 200px - var(--l) - var(--r)));height:calc(56px + var(--b));padding:0 0 var(--b);background:none;border-radius:0;display:block}
+#nb{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 -2px 5px #0006)}#nav>div{position:relative;display:grid;grid-template-columns:repeat(6,1fr);height:56px;margin:0 8.500%}
+#nav button{position:relative;min-height:54px;border-radius:8px 8px 0 0;font:700 13px Barlow,sans-serif;color:#e6bb8d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0 0}
+#nav button:first-child.on{border-radius:16px 8px 0 0}#nav button:last-child.on{border-radius:8px 16px 0 0}#nav button.on{background:linear-gradient(#ffb74a00,#ffb74a4d);color:#fff0cf;box-shadow:inset 0 -3px 0 #ffd257}#nav button.on .gl{filter:drop-shadow(0 0 5px #ffb74a)}
+#nav button+button::before{content:'';position:absolute;left:0;top:14px;bottom:12px;width:1px;background:#e8b56a40}
+#nav em{position:absolute;top:3px;right:12%;min-width:17px;height:17px;border-radius:9px;background:#e0342b;color:#fff;font:700 13px/17px Barlow,sans-serif;padding:0 4px;border:1px solid #ffd9a0}
+#city button{transition:none}
+#city span{flex:none;width:max-content;background:rgba(42,18,30,.84);border:1px solid #d59a55;border-radius:20px;padding:2px 9px 2px 5px;display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.35;color:#fff3e6;box-shadow:0 2px 5px #0006;transform:translateY(55%)}
+#city small{font-size:13px;color:#ffd257;font-weight:700}#city i{margin:0;color:inherit}#city u{display:none;text-decoration:none;line-height:0}#city .up span{background:rgba(42,18,30,.84)}#city .up u{display:block;animation:bo .8s infinite alternate}@keyframes bo{to{transform:translateY(-3px)}}
+#city .bz span{background:linear-gradient(#ffe48c,#e39a35);color:#3a1508}#city .bz small,#city .bz i{color:#3a1508}#city .bz path{fill:#5a2408}
+#arm{left:calc(7px + var(--l));right:auto;top:calc(62px + var(--t));bottom:auto;flex-direction:column;gap:5px;align-items:flex-start}
+.am{flex:none;width:204px;max-width:none;padding:3px;gap:4px;border:2px solid transparent;background:linear-gradient(#4a2432ee,#260f1aee) padding-box,linear-gradient(160deg,#d9a962,#7a4b28) border-box;border-radius:12px;box-shadow:0 2px 6px #0006}.am.sel{border-color:#ffd257}
+.am canvas{width:38px;height:38px}.ab{width:46px;height:46px;min-height:46px}.ab::before{width:37px;height:37px}.hm{min-height:44px;border:1px solid #a87440}.tri .am>button:first-child small{display:block}
+.am>button:first-child{gap:6px}
+#mini{position:static;width:78px;height:78px;border:0;border-radius:50%;display:block}
+#mw{position:absolute;right:calc(7px + var(--r));bottom:calc(8px + var(--b));width:88px;border-radius:50%;padding:3px;height:88px;pointer-events:auto}#mw[hidden]{display:none}
+#xy{position:absolute;right:-3px;bottom:-6px;white-space:nowrap;border-radius:9px;padding:0 7px;font-size:13px;font-weight:700;line-height:17px;color:#ffe3b0;pointer-events:none}
+#sheet{border-left:2px solid #d59a55;background:linear-gradient(#3d1c2a,#220d17);box-shadow:-8px 0 24px #0008}#sheet h2,#sheet h3{color:#ffe3b0}#x{border:1px solid #a87440}
+.hs button,.fo button,.cost span{border-color:#80563a66}.hs .on,.fo .on{border-color:#ffd257}
+#toast{left:58%;top:25%;background:linear-gradient(#ffe48c,#eda53c);border:1px solid #fff0b8;box-shadow:0 4px 16px #0007}
+#facs button{border:2px solid transparent;background:linear-gradient(#4a2432,#260f1a) padding-box,linear-gradient(160deg,#f3c983,#8c5a30 42%,#d59a55 70%,#7a4b28) border-box}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.ic2{position:relative;border:2px solid var(--c);border-radius:10px;background:#1b0a13;display:grid;justify-items:center;padding:5px 2px 3px}.ic2 b{position:absolute;right:5px;top:2px;font-size:15px}.ic2 small{font-size:13px;color:var(--c)}.ic2.no{opacity:.38}
+.qd{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #a87440;font-weight:700}.qd.ok{background:#3f8f5a;border-color:#a7e8b9}.dim{opacity:.55}
+.avs{display:flex;gap:10px;margin:8px 0}.avs button{border-radius:50%;padding:3px;background:#5b2f3d;line-height:0}.avs .on{background:#ffd257}.avs canvas{width:54px;height:54px;border-radius:50%}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}.st div{background:#1b0a13;border:1px solid #80563a;border-radius:10px;padding:6px;text-align:center}.st b{display:block;font-size:19px;color:#ffd257}.st small{font-size:13px;color:var(--dim)}
+.gl{flex:none;display:block}
+/* fereastra de armată și eroi */
+#sheet{padding-left:22px;padding-right:calc(20px + var(--r))}#sheet.wide{width:min(80%,calc(590px + var(--r)))}
+.hf{--m:linear-gradient(145deg,#ffd9a0,#8a5128 45%,#d69555 75%,#6d3d1f);position:relative;flex:none;display:block;width:84px;height:84px;border-radius:20px;padding:5px;background:var(--m);box-shadow:0 3px 8px #0008,inset 0 0 0 1px #fff4}
+.hf canvas{width:74px;height:74px;border-radius:15px;display:block;box-shadow:0 0 0 1.5px #2a121e}.hf.r2{--m:linear-gradient(145deg,#fff,#7d8fa3 45%,#dbe6f0 72%,#5c6b7d)}.hf.r3{--m:linear-gradient(145deg,#fffbd0,#e59a17 40%,#ffe680 70%,#a8660c);box-shadow:0 0 14px #ffc24a99,0 3px 8px #0008,inset 0 0 0 1px #fff8}
+.hf em,.uf em{position:absolute;right:-7px;bottom:-6px;min-width:28px;height:28px;border-radius:14px;padding:0 5px;display:grid;place-items:center;font:700 15px/1 "Chakra Petch",Barlow,sans-serif;color:#fff3d0;background:linear-gradient(#5b2f3d,#260f1a);border:2px solid #e8b56a}
+.hf.big{width:112px;height:112px}.hf.big canvas{width:102px;height:102px}.hf.lk canvas{filter:grayscale(1) brightness(.5)}
+.hc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.hcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 9px 11px;border-radius:14px;background:linear-gradient(#55293980,#1b0a13b0);border:1px solid #a8744088;box-shadow:inset 0 1px 0 #ffffff14}
+.hcard b{margin-top:7px;font-size:16px;line-height:1.1}.hcard small{font-size:13px;color:var(--dim);line-height:1.15}.hcard .rr,.rr{font-weight:700}.r1 .rr,.rr.r1{color:#e0a068}.r2 .rr,.rr.r2{color:#cfdeeb}.r3 .rr,.rr.r3{color:#ffd257}
+.hcard button{width:100%;padding:0 6px;min-height:44px;font-size:15px;border-radius:10px;margin-top:3px}.eqs{display:flex;gap:5px;margin:3px 0}.eqs i{width:27px;height:27px;border-radius:7px;border:2px solid var(--c);background:#1b0a13;display:grid;place-items:center}.eqs .ic{width:18px;height:18px}
+.up2{display:inline-flex;align-items:center;justify-content:center;gap:4px}.up2 path{fill:#5a2408}.up2:disabled path{fill:#cfaebb}
+.uf{position:relative;flex:none;width:58px;height:58px;border-radius:14px;padding:4px;background:linear-gradient(145deg,#ffd9a0,#8a5128 45%,#d69555 75%,#6d3d1f)}.uf canvas{width:50px;height:50px;border-radius:10px;background:radial-gradient(#7a4350,#2a121e);display:block}.uf em{min-width:24px;height:23px;font-size:13px}
+.tr{padding:10px 0}.tr>.go,.tr>.alt{padding:0 14px}
+.hd{display:flex;gap:18px;align-items:center;margin:26px 0 8px}.hd>div{flex:1}.hd small{display:block;font-size:14px;color:var(--dim);line-height:1.25}.hd .bar{margin:8px 0 0}.hu{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}.hu .go{flex:none;padding:0 22px}
+.bk{position:absolute;left:14px;top:10px;width:44px;height:44px;border-radius:50%;font-size:28px;line-height:1;background:var(--p3);border:1px solid #a87440}
+/* relief și răspuns la atingere */
+.go,.alt{box-shadow:0 3px 0 #6b3a13,0 5px 9px #0006,inset 0 1px 0 #fff8;transition:filter .12s,scale .12s}.alt{box-shadow:0 3px 0 #1c0912,0 5px 9px #0005,inset 0 1px 0 #ffffff38}.go:disabled,.alt:disabled{box-shadow:inset 0 1px 0 #ffffff1a}
+#stage button{transition:filter .12s,scale .12s}#stage button:not(:disabled):active{scale:.95;filter:brightness(1.22)}
+.go:not(:disabled):active,.alt:not(:disabled):active{translate:0 2px;box-shadow:0 1px 0 #3a1a0c}
+@media(hover:hover){#stage button:not(:disabled):hover{filter:brightness(1.1)}}
+.hf,.hcard .alt{cursor:pointer}
+.mc{display:flex;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:#ffe3b0;white-space:nowrap}.mc span{display:flex;align-items:center;gap:1px}.mc .ic{width:14px;height:14px}.mc .no{color:var(--bad)}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}.stg span{display:flex;flex-direction:column;align-items:center;padding:6px 4px 5px;border-radius:12px;border:1.5px solid rgba(214,160,90,.28);background:rgba(20,8,16,.35)}.stg canvas{width:72px;height:66px;max-width:100%}.stg small{font-size:12px;font-weight:700;margin-top:2px;opacity:.8}.stg .on{border-color:#ffd257;background:rgba(255,200,80,.16);box-shadow:0 0 12px rgba(255,200,80,.25)}.stg .on small{opacity:1;color:#ffd257}.stg .lk canvas{filter:brightness(.42) saturate(.5)}
+#city .gd{z-index:6}#city .gd::before{content:'';position:absolute;left:50%;top:-40px;width:44px;height:53px;margin-left:-22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath d='M13 3h14v20h10L20 45 3 23h10z' fill='%23ffd257' stroke='%233a1508' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M16 6h4v20h-9z' fill='%23fff3b8' opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 4px #000a);animation:gda .55s infinite alternate ease-in-out}#city .gd span{border-color:#ffe14d;box-shadow:0 0 14px #ffd257}@keyframes gda{to{transform:translateY(12px)}}.gdb{position:relative;overflow:visible!important;margin-top:46px!important;opacity:1!important;box-shadow:0 0 0 3px #ffe14d,0 0 18px #ffd257!important}.gdb::before{content:'';position:absolute;left:50%;top:-50px;width:36px;height:43px;margin-left:-18px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath d='M13 3h14v20h10L20 45 3 23h10z' fill='%23ffd257' stroke='%233a1508' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M16 6h4v20h-9z' fill='%23fff3b8' opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat;animation:gda .55s infinite alternate ease-in-out}.tr .gdb{margin-top:0!important}.tr .gdb::before{left:-40px;top:0;margin:0;rotate:-90deg}@media(prefers-reduced-motion:reduce){#city .gd::before,.gdb::before{animation:none}}
+</style>
+</div>
+<script>
+{
+/* ================= DATE DE JOC: aici se reglează echilibrul ================= */
+const $=i=>document.getElementById(i), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sum=a=>{let t=0;for(const v of a)t+=v;return t};
+const RES=['Minerale','Biomasă','Energie'], RC=['#59d6e6','#a9d84a','#ffb03a'];
+const F=[
+ {n:'Coloniștii',d:'Oameni. Economie puternică: +15% resurse.',c:'#3f7fe0',l:'#eef3f5',k:'#1f2a44',a:'#ff9a3d',prod:1.15,time:1,cost:1,atk:1,
+  u:['Bastion','Trăgaș','Rover','Mortar'],h:[['Mara Voss','Bombardament','lovește dur inamicul','hit'],['Dacu Renn','Scut','înjumătățește daunele 6 secunde','shield'],['Rex Orban','Impuls','blochează inamicul 4 secunde','stun']]},
+ {n:'Stupul Vesk',d:'Insecte. Trupe ieftine și rapide de crescut, dar mai slabe.',c:'#b7d437',l:'#e9f29a',k:'#5e1a35',a:'#ff6a3d',prod:1,time:.6,cost:.8,atk:.92,
+  u:['Carapax','Scuipător','Libelar','Bombardier'],h:[['Sszira','Eclozare','readuce 40% din pierderi','heal'],['Tetrak','Frenezie','atac +80% timp de 5 secunde','frenzy'],['Kirrax','Ploaie acidă','lovește dur inamicul','hit']]},
+ {n:'Nomazii Oru',d:'Extratereștri. Puțini și scumpi, dar cu atac +15%.',c:'#8e78d8',l:'#d9fff4',k:'#33295e',a:'#5ff0d0',prod:1,time:1.15,cost:1.15,atk:1.15,
+  u:['Monolit','Meduz','Așchie','Asediator'],h:[['Ilun','Stază','blochează inamicul 4 secunde','stun'],['Veyar','Prismă','lovește dur inamicul','hit'],['Naleth','Regenerare','readuce 40% din pierderi','heal']]}];
+const ROLE=['Greu, bate rapidele','Distanță, bate greii','Rapid, bate distanța și asediul','Asediu, distruge tabere și baze'];
+/* tipuri: 0 greu, 1 distanță, 2 rapid, 3 asediu */
+const HP=[13,7.5,9,8], ATK=[2,3.2,2.6,3.4], BEAT=[[2],[0],[1,3],[]], UC=[[14,6,2],[8,10,4],[8,4,9],[16,8,14]], UT=[.7,.6,.65,1], K=.12;
+const ADV=[0,1,2,3].map(i=>[0,1,2,3].map(j=>BEAT[i].includes(j)?1.5:BEAT[j].includes(i)?.7:1));
+const FORM=[{n:'Linie',d:'echilibrat',atk:1,def:1},{n:'Zid',d:'apărare +25%, atac -10%',atk:.9,def:1.25},{n:'Pană',d:'atac +22%, apărare -12%',atk:1.22,def:.88}];
+const HU=[1,4,7], RANK=['I','II','III','IV'];
+/* echipament: 3 locuri, 4 rarități */
+const SLOT=[['Armă','atac','swords'],['Armură','apărare','shield'],['Relicvă','încărcare abilitate','prism']], RAR=[['Comună','#b9a6c0'],['Rară','#59a6f0'],['Epică','#b57bf0'],['Legendară','#ffb03a']], EQ=[[0,.06,.12,.2,.32],[0,.06,.12,.2,.32],[0,.15,.3,.5,.8]];
+const B={
+ hq:['Centrul de comandă','Dă nivelul maxim al celorlalte clădiri și mărimea armatei.',[120,100,60],360,186,1.35],
+ lab:['Laborator','+6% atac pentru toate trupele, la fiecare nivel.',[80,60,110],240,108,1],
+ depot:['Depozit','Mărește câte resurse poți păstra.',[90,50,20],460,104,1],
+ mine:['Mină','Produce minerale.',[50,40,10],582,196,1],
+ bar:['Cazarmă','Antrenează trupe. Nivelul mărește lotul și viteza.',[80,70,30],142,218,1.12],
+ react:['Reactor','Produce energie.',[70,40,10],284,294,1],
+ farm:['Fermă','Produce biomasă.',[60,20,10],446,292,1],
+ turret:['Turelă','Apără baza când vin raiduri.',[90,20,60],662,288,1]};
+const BK=Object.keys(B), PR={mine:0,farm:1,react:2}, MAXL=12;
+const QUESTS=[
+ ['Ridică Mina la nivelul 2',s=>s.b.mine>=2,()=>guide('mine','#up')],
+ ['Antrenează 15 trupe în Cazarmă',s=>s.st.tr>=15,()=>guide('bar','#tg')],
+ ['Învinge o tabără de nivel 1 pe hartă',s=>s.st.camp>=1,()=>findCamp(1)],
+ ['Ridică Centrul la nivelul 2',s=>s.b.hq>=2,()=>guide('hq','#up')],
+ ['Adună resurse de la un zăcământ',s=>s.st.gat>=1,()=>findNode()],
+ ['Ridică Laboratorul la nivelul 2',s=>s.b.lab>=2,()=>guide('lab','#up')],
+ ['Învinge o tabără de nivel 3',s=>s.st.camp>=3,()=>findCamp(3)],
+ ['Ridică Turela la nivelul 2. Vin raiduri!',s=>s.b.turret>=2,()=>guide('turret','#up')],
+ ['Ridică Centrul la 4, pentru al doilea erou',s=>s.b.hq>=4,()=>guide('hq','#up')],
+ ['Învinge o tabără de nivel 5',s=>s.st.camp>=5,()=>findCamp(5)],
+ ['Echipează un erou cu un obiect',s=>s.eq.some(e=>sum(e)>0),()=>armySheet()],
+ ['Ridică o trupă la rangul II în Laborator',s=>s.tier.some(t=>t>1),()=>guide('lab',S.b.lab<tlab(0)?'#up':'[data-t]')],
+ ['Învinge șeful Matriarha',s=>s.boss.includes(0),()=>findBoss(0)],
+ ['Cucerește prima bază inamică',s=>s.won.length>=1,()=>findBase()],
+ ['Ridică Centrul la 7, pentru al treilea erou',s=>s.b.hq>=7,()=>guide('hq','#up')],
+ ['Învinge o tabără de nivel 8',s=>s.st.camp>=8,()=>findCamp(8)],
+ ['Învinge șeful Colosul K-7',s=>s.boss.includes(1),()=>findBoss(1)],
+ ['Învinge o tabără de nivel 10',s=>s.st.camp>=10,()=>findCamp(10)],
+ ['Învinge șeful Ochiul Orb',s=>s.boss.includes(2),()=>findBoss(2)],
+ ['Cucerește ultima bază inamică',s=>s.won.length>=2,()=>findBase()]];
+const W=3044,H=1700,HOMES=[{x:240,y:748},{x:365,y:300},{x:298,y:1480}],HOME={...HOMES[0]};
+/* coop: ME = eu, NET = camera (null când joc singur). Lumea o calculează gazda; ceilalți trimit comenzi și primesc starea. */
+let ME='me',NET=null,SRV=false,wf=0,pend=[];
+const guest=()=>NET&&!NET.host, mine=()=>armies.filter(a=>a.o===ME), PL=()=>NET?Object.values(NET.pl):[{id:ME,fac:S.fac,slot:0,on:1}], crew=()=>NET?Math.max(1,PL().filter(p=>p.on).length):1, hard=b=>b.t==='boss'||b.t==='base'?1+.45*(crew()-1):1, r1=v=>Math.round(v*10)/10;
+
+/* ================= STARE ================= */
+let S=null, view='', ents=[], armies=[], raid=null, raidT=150, fx=[], shots=[], sel=null, T=0, shake=0;
+const fresh=f=>({v:1,fac:f,res:[260,220,140],b:{hq:1,lab:1,depot:1,mine:1,bar:1,react:1,farm:1,turret:1},build:null,train:null,troops:[12,8,0,0],xp:[0,0,0],tier:[1,1,1,1],inv:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],eq:[[0,0,0],[0,0,0],[0,0,0]],boss:[],q:0,st:{tr:0,camp:0,gat:0},won:[],end:0,t:Date.now()});
+const KEY='praf-rosu-1';
+const packed=()=>{if(!S)return null;const s=JSON.parse(JSON.stringify(S));s.t=Date.now();for(const a of mine().concat(pend)){for(let i=0;i<4;i++)s.troops[i]+=Math.floor(a.c[i]+a.lost[i]*.5);for(let i=0;i<3;i++)s.res[i]+=a.load[i]}return s};
+/* completează salvările mai vechi cu ce a apărut între timp */
+const mig=s=>{const f=fresh(s.fac);for(const k in f)if(s[k]===undefined)s[k]=f[k];while(s.troops.length<4)s.troops.push(0);while(s.xp.length<3)s.xp.push(0);return s};
+const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(packed())):0}catch(e){}};
+const cap=()=>Math.round(500*Math.pow(1.6,S.b.depot-1)+500);
+const prod=k=>2.4*Math.pow(1.38,S.b[k]-1)*F[S.fac].prod*(1+.02*vip());
+const rates=()=>[prod('mine'),prod('farm'),prod('react')];
+const cost=k=>B[k][2].map(c=>Math.round(c*Math.pow(1.62,S.b[k]-1)*(k==='hq'?1.25:1)));
+const btime=k=>Math.round((k==='hq'?9:5)*Math.pow(1.5,S.b[k]-1));
+const can=c=>c.every((v,i)=>S.res[i]>=v);
+const pay=c=>c.forEach((v,i)=>S.res[i]-=v);
+const gain=c=>c.forEach((v,i)=>S.res[i]=Math.max(S.res[i],Math.min(cap(),S.res[i]+v)));
+const acap=()=>30+30*S.b.hq, hl=i=>1+Math.floor(Math.sqrt(S.xp[i]/40)), hopen=i=>S.b.hq>=HU[i], uopen=u=>u<3||S.b.bar>=4;
+const batch=()=>15+10*S.b.bar;
+const ucost=u=>UC[u].map(v=>v*F[S.fac].cost);
+const utime=u=>UT[u]*F[S.fac].time/(1+.12*(S.b.bar-1));
+const patk=h=>F[S.fac].atk*(1+.06*(S.b.lab-1))*(1+HR[h][2]*(hl(h)-1))*(1+EQ[0][S.eq[h][0]]), pdef=h=>1+EQ[1][S.eq[h][1]], prage=h=>1+EQ[2][S.eq[h][2]];
+const tcost=u=>[260,220,260].map(v=>Math.round(v*Math.pow(3.2,S.tier[u]-1))), tlab=u=>S.tier[u]*3;
+function drop(l,min=1){let q=1+(Math.random()<l*.05)+(Math.random()<l*.035)+(Math.random()<l*.015);q=clamp(q,min,4);const k=Math.floor(Math.random()*3);S.inv[k][q-1]++;return SLOT[k][0]+' '+RAR[q-1][0].toLowerCase()}
+const fmt=n=>n>=10000?(n/1000).toFixed(1).replace('.',',')+'k':String(Math.floor(n));
+const tm=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+' s':Math.floor(s/60)+' min '+(s%60?s%60+' s':'')};
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const campN=l=>Math.round(12*Math.pow(1.55,l-1));
+function garrison(l,mix){const n=campN(l),m=(l<5?[[.6,.3,.1,0],[.2,.6,.2,0],[.1,.3,.6,0]]:[[.5,.25,.1,.15],[.2,.5,.15,.15],[.1,.3,.5,.1]])[mix];return m.map(v=>Math.max(0,Math.round(n*v)))}
+const eatk=l=>l<6?1:1+.1*(l-5);
+/* ================= HARTA PICTATĂ: coordonate în pixeli de imagine, înmulțite cu Q ================= */
+const Q=.88, OX2=1527; /* a doua jumătate începe la x + 1527 */
+function world(f=S.fac){
+  wf=f;const o=[0,1,2].filter(i=>i!==f); ents=[];
+  const C=[[270,1240,1],[650,975,1],[680,1390,2],[1040,770,2],[1165,530,3],[1125,1285,3],[1060,195,4],[1085,1750,4],[1500,1185,5],[1490,775,5],[1655,165,6],[1690,1765,6],[2177,975,7],[2275,325,6],[2140,1700,7],[2207,1395,8],[2567,770,8],[2650,1285,9],[2590,190,9],[2590,1745,10],[3170,225,10]];
+  C.forEach(([x,y,l],i)=>ents.push({id:i,t:'camp',x:x*Q,y:y*Q,l,fac:o[i%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l),dead:0,r:48}));
+  const N=[[505,700,0],[110,1360,1],[830,930,2],[745,330,1],[560,1720,0],[900,790,2],[1235,1400,0],[920,1690,1],[1010,590,2],[1215,180,0],[1815,190,1],[1830,1500,2],[2350,1010,0],[2330,1360,1],[2690,860,2],[3080,820,0],[3330,1130,1],[3040,1720,2]];
+  N.forEach(([x,y,k],i)=>{const m=Math.round(380+x*.72);ents.push({id:100+i,t:'node',x:x*Q,y:y*Q,k,max:m,amt:m,dead:0,r:34})});
+  [[1600,535,7,260],[3250,950,10,880]].forEach(([x,y,l,n],i)=>ents.push({id:200+i,t:'base',x:x*Q,y:y*Q,l,fac:o[i],mix:0,atk:eatk(l),c:[.35,.3,.2,.15].map(v=>Math.round(n*v)),dead:S.won.includes(i)?1e12:0,r:74,i}));
+  [['Matriarha',1,1590,1400,5,75],['Colosul K-7',0,2690,525,8,260],['Ochiul Orb',2,3205,1640,10,620]].forEach(([name,fac,x,y,l,n],i)=>ents.push({id:300+i,t:'boss',name,fac,x:x*Q,y:y*Q,l,i,n,c:[n/4,n/4,n/4,n/4],n0:n,atk:1.15+.1*i,def:1.15,dead:0,r:58,cd:5,idle:0}));
+}
+/* drumurile pictate, ca graf: armatele merg pe ele și trec râul doar pe poduri */
+const TRK=[[0,1005,160,1015,390,985],[390,985,420,870,520,810,640,770],[640,770,630,680,650,590,670,520],[670,520,590,450,540,380,650,260,705,170,740,20],[0,440,200,440,400,425,590,450],[670,520,850,500,1000,420,1130,335,1240,322,1355,305,1470,325,1600,340],[1600,340,1700,395,1750,500,1715,630,1620,760,1610,980],[640,770,760,800,900,880,1000,960,1195,980,1310,962,1430,985,1610,980],[1000,960,1045,1060,960,1190,880,1230],[390,985,430,1090,540,1175,750,1215,880,1230,960,1350,1000,1480,1070,1590,1250,1622,1370,1600,1490,1618,1640,1590],[540,1175,530,1290,480,1420,430,1530,330,1620],[1640,1590,1750,1490,1740,1310,1650,1170,1610,980],[1610,980,1760,985,1927,990],
+ [1927,990,1957,1090,2067,1175,2277,1215,2407,1230,2487,1350,2527,1480,2597,1590,2777,1625,2950,1605,3090,1620],[1927,990,1947,870,2047,810,2167,770,2157,680,2177,590,2197,520,2377,500,2527,420,2657,335,2800,320,2960,325,3100,300],[2167,770,2287,800,2427,880,2527,960,2722,985,2900,960,3060,940],[2527,960,2572,1060,2487,1190,2407,1230],[2197,520,2117,450,2070,400],[2067,1175,2057,1290,2007,1420,1957,1530,1990,1620]];
+const NOD=[],LNK=[];{const id=new Map(),at=(x,y)=>{const k=x+','+y;if(!id.has(k)){id.set(k,NOD.length);NOD.push([x*Q,y*Q]);LNK.push([])}return id.get(k)};for(const p of TRK)for(let i=0;i<p.length-2;i+=2){const a=at(p[i],p[i+1]),b=at(p[i+2],p[i+3]),d=Math.hypot(NOD[a][0]-NOD[b][0],NOD[a][1]-NOD[b][1]);LNK[a].push([b,d]);LNK[b].push([a,d])}}
+const lerpT=(t,y)=>{for(let i=0;i<t.length-2;i+=2)if(y<=t[i+2])return t[i+1]+(t[i+3]-t[i+1])*(y-t[i])/(t[i+2]-t[i]);return t[t.length-1]};
+const RIV=[0,1310,150,1350,320,1360,480,1370,620,1400,750,1330,900,1310,1060,1310,1200,1370,1300,1400,1450,1370,1620,1370,1750,1360,1932,1450], LAV=[0,1330,400,1350,650,1310,900,1290,1080,1290,1300,1370,1500,1400,1650,1360,1932,1400];
+/* zona: malul stâng, malul drept, dincolo de stânci, dincolo de lavă */
+const zone=(x,y)=>{const a=x/Q,b=clamp(y/Q,0,1932);return(a>lerpT(RIV,b))+(a>1927)+(a>lerpT(LAV,b)+OX2)};
+function findPath(x,y,X,Y){
+  const z=zone(x,y),Z=zone(X,Y),D=Math.hypot(X-x,Y-y);if(z===Z&&D<230)return[];
+  const cand=(a,b,q)=>NOD.map((n,i)=>[i,Math.hypot(n[0]-a,n[1]-b)]).filter(c=>{const n=NOD[c[0]],v=zone(n[0],n[1]);return v===q||c[1]<40}).sort((p,q)=>p[1]-q[1]).slice(0,4);
+  const A=cand(x,y,z),E=cand(X,Y,Z);if(!A.length||!E.length)return[];
+  const ds=NOD.map(()=>1e9),pv=[],done=[];for(const[i,d]of A)ds[i]=d*1.25;
+  for(;;){let u=-1;for(let i=0;i<ds.length;i++)if(!done[i]&&ds[i]<1e9&&(u<0||ds[i]<ds[u]))u=i;if(u<0)break;done[u]=1;for(const[v,w]of LNK[u])if(ds[u]+w<ds[v]){ds[v]=ds[u]+w;pv[v]=u}}
+  let b=-1,m=1e9;for(const[i,d]of E)if(ds[i]+d*1.25<m){m=ds[i]+d*1.25;b=i}if(b<0||z===Z&&D*1.15<m&&D<420)return[];
+  const r=[];for(let u=b;u!==undefined;u=pv[u])r.unshift(Math.round(NOD[u][0]),Math.round(NOD[u][1]));
+  /* nu mă întorc la primul nod dacă drumul trece deja pe lângă mine */
+  while(r.length>3&&Math.hypot(r[2]-x,r[3]-y)<Math.hypot(r[2]-r[0],r[3]-r[1])&&zone(r[2],r[3])===z)r.splice(0,2);return r;
+}
+const setPath=(o,X,Y)=>{o.pt=findPath(o.x,o.y,X,Y);o.side=0};
+/* un pas pe drum; întoarce true când nu mai sunt puncte de urmat */
+function follow(o,m){while(o.pt&&o.pt.length){const dx=o.pt[0]-o.x,dy=o.pt[1]-o.y,d=Math.hypot(dx,dy);if(d>m){o.x+=dx/d*m;o.y+=dy/d*m;if(Math.abs(dx)>4)o.dir=dx<0?-1:1;return false}o.x=o.pt[0];o.y=o.pt[1];o.pt=o.pt.slice(2);m-=d}return true}
+const pathLen=(o,X,Y)=>{let x=o.x,y=o.y,l=0;const p=(o.pt||[]).concat([X,Y]);for(let i=0;i<p.length;i+=2){l+=Math.hypot(p[i]-x,p[i+1]-y);x=p[i];y=p[i+1]}return l};
+const alive=e=>e.dead<=T;
+
+/* ================= LUPTĂ ================= */
+const TM=(b,i)=>b.tier?1+.2*(b.tier[i]-1):1;
+function dps(a,b){
+  if(a.stun>0)return 0;const n=sum(b.c)||1,bl=b.t==='camp'||b.t==='base',fm=a.form?FORM[a.form].atk:1,df=b.form?FORM[b.form].def:1;let d=0;
+  for(let i=0;i<4;i++)if(a.c[i]>0){let m=0;for(let j=0;j<4;j++)m+=b.c[j]*ADV[i][j];d+=a.c[i]*ATK[i]*TM(a,i)*m/n*(i===3&&bl?1.6:1)}
+  return d*K*(a.atk||1)*fm*(a.frenzy>0?1.8:1)/((b.def||1)*df*hard(b)*(b.shield>0?2:1));
+}
+function hurt(b,d){
+  const w=[1.6,1,1,.7].map((m,i)=>m*b.c[i]),t=sum(w);if(!t)return;
+  for(let i=0;i<4;i++){const l=Math.min(b.c[i],d*w[i]/t/(HP[i]*TM(b,i)));b.c[i]-=l;if(b.lost)b.lost[i]+=l}
+  if(sum(b.c)<.6)b.c=[0,0,0,0];
+}
+/* rulează lupta în avans, ca să estimeze șansele */
+function predict(c,h,e,form=0){
+  const a={c:c.slice(),atk:patk(h),def:pdef(h),tier:S.tier,form},b={c:e.c.slice(),atk:e.atk||1,def:e.def,t:e.t};const n=sum(c);
+  for(let i=0;i<1200&&sum(a.c)>0&&sum(b.c)>0;i++){const x=dps(a,b)*.25,y=dps(b,a)*.25;hurt(b,x);hurt(a,y)}
+  return sum(b.c)>0?-1:sum(a.c)/n;
+}
+function ability(a){
+  if(a.rage<100||!a.foe)return;const kind=F[a.fac].h[a.h][3],f=a.foe;a.rage=0;let t='';
+  if(kind==='hit'){const d=(60+sum(a.c)*3.2)*a.atk;hurt(f,d);t='-'+Math.round(d)}
+  if(kind==='shield')a.shield=6; if(kind==='frenzy')a.frenzy=5; if(kind==='stun')f.stun=4;
+  if(kind==='heal'){let n=0;for(let i=0;i<4;i++){const g=a.lost[i]*.4;a.c[i]+=g;a.lost[i]-=g;n+=g}t='+'+Math.round(n)}
+  const v={v:'ab',fac:a.fac,h:a.h,x:Math.round(a.x),y:Math.round(a.y),fx:Math.round(f.x),fy:Math.round(f.y),t};abFx(v);if(NET)NET.send('all',v);ui();
+}
+function abFx(v){
+  const [,name,,kind]=F[v.fac].h[v.h];
+  if(kind==='hit'){shake=8;const n=v.fac===2?5:7;for(let i=0;i<n;i++){const X=v.fx+(Math.random()-.5)*100,Y=v.fy-8+(Math.random()-.5)*56;shots.push(v.fac===0?{x:X-90,y:Y-330,a:X,b:Y,t:-i*.09,d:.35,f:0,w:6,big:1}:v.fac===1?{x:X-60,y:Y-300,a:X,b:Y,t:-i*.09,d:.45,f:1,w:7,big:1}:{x:v.x,y:v.y-30,a:X,b:Y,t:-i*.08,d:.18,f:2,w:5,big:1})}setTimeout(()=>sfx('boom'),330)}
+  if(kind==='heal')for(let i=0;i<3;i++)spawn('heal',v.x,v.y-16,170,.9,i,i*.25);
+  sfx('power');fx.push({x:v.x,y:v.y-60,s:name+'!',t:0,c:'#ffe14d',big:1});if(v.t)fx.push({x:kind==='hit'?v.fx:v.x,y:(kind==='hit'?v.fy:v.y)-30,s:String(v.t),t:0,c:'#fff'});
+}
+const foes=()=>armies.filter(a=>a.st==='fight');
+
+function step(dt){
+  T+=dt; const now=Date.now();
+  const r=rates();gain(r.map(v=>v*dt)); finish(now);if(guest())return guestStep(dt);
+  for(const e of ents){
+    if(e.dead&&e.dead<=T){e.dead=0;if(e.t==='node')e.amt=e.max;else{e.c=e.t==='boss'?[1,1,1,1].map(()=>e.n/4):garrison(e.l,e.mix)}}
+    if(e.t==='boss'&&!e.dead)bossStep(e,dt);
+    e.stun=Math.max(0,(e.stun||0)-dt);
+  }
+  for(const a of armies.slice()){
+    a.shield=Math.max(0,a.shield-dt);a.frenzy=Math.max(0,a.frenzy-dt);
+    const sp=spd(a); let g=a.tgt;
+    if(a.st==='fight'){
+      const f=a.foe;
+      if(f&&sum(f.c)<=0&&(f===raid||f.t!=='raid'&&!(f.dead>T))){win(a,f);continue}
+      if(!f||sum(f.c)<=0||f.dead>T){home(a);continue}
+      const al=armies.filter(b=>b.foe===f).length;hurt(f,dps(a,f)*(1+.15*(al-1))*dt); if(al>1&&!f.combo){f.combo=1;fx.push({x:f.x,y:f.y-80,s:'Atac combinat +15%',t:0,c:'#7fe3c4',big:1})} if(f.hit!==a&&(!f.hit||!armies.includes(f.hit)||f.hit.foe!==f))f.hit=a;
+      if(f.hit===a)hurt(a,dps(f,a)*dt);
+      a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);
+      if(Math.random()<dt*9)shoot(a,f,a.fac); if(f.hit===a&&!(f.stun>0)&&Math.random()<dt*9)shoot(f,a,f.fac);
+      if(sum(f.c)<=0)win(a,f);
+      if(sum(a.c)<=0){lose(a);continue}
+    }else if(a.st==='gather'){
+      const n=a.node;const room=sum(a.c)*14-sum(a.load);const q=Math.min(n.amt,room,sum(a.c)*.45*dt+2*dt);
+      n.amt-=q;a.load[n.k]+=q;
+      if(n.amt<=.5||room<=1){if(n.amt<=.5)n.dead=T+90;give(a.o,{k:'gat'});home(a)}
+    }else{
+      if(g){if(g.t==='raid'?g!==raid:g.dead>T){home(a);continue}
+        if(g.t==='raid'&&(a.rp=(a.rp||0)-dt)<0){a.rp=1.2;a.pt=findPath(a.x,a.y,g.x,g.y)}
+        /* mă opresc în lateralul țintei, ca formațiile să stea față în față */
+        if(!a.side||a.pt&&a.pt.length>2)a.side=a.x<g.x?-1:1;const nd=g.t==='node';a.tx=g.x+a.side*(nd?46:(g.r||40)+68);a.ty=g.y+(nd||armies.length<2?6:(a.h-1)*78+(a.sl||0)*40)}
+      const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),stop=a.st==='home'?26:a.tgt?12:3;
+      if(a.st==='idle'&&!a.tgt){if(a.re&&!a.re.aim){a.tgt=a.re.dead>T?null:a.re;a.re=null;if(a.tgt)a.st='move'}continue}
+      if(d<=stop){
+        if(a.st==='home'){back(a);continue}
+        if(a.tgt&&a.tgt.t==='node'){if(alive(a.tgt)){a.st='gather';a.node=a.tgt}else a.st='idle';a.tgt=null}
+        else if(a.tgt){a.st='fight';a.foe=a.tgt;a.tgt=null;a.n0=Math.max(a.n0||0,sum(a.c));if(!a.foe.hit&&a.foe.t!=='boss')a.foe.n0=sum(a.foe.c)}
+        else a.st='idle';
+        ui();
+      }else{if(follow(a,sp*dt)){const m=Math.min(d,sp*dt);a.x+=dx/d*m;a.y+=dy/d*m;if(Math.abs(dx)>4)a.dir=dx<0?-1:1}
+        if(raid&&a.st!=='home'&&!a.re&&a.tgt!==raid&&Math.hypot(raid.x-a.x,raid.y-a.y)<70){a.tgt=raid;a.pt=null}}
+    }
+  }
+  raidStep(dt);
+}
+/* fiecare rasă trage altfel: gloanțe, acid aruncat în arc, raze de cristal */
+function shoot(a,b,f){
+  const V=a.v&&a.v.length?a.v[Math.floor(Math.random()*a.v.length)]:null,Z=b.v&&b.v.length?b.v[Math.floor(Math.random()*b.v.length)]:null,big=a.t==='boss';
+  const x=V?V.x:a.x+(Math.random()-.5)*50,y=(V?V.y:a.y+(Math.random()-.5)*34)-16,X=Z?Z.x:b.x+(Math.random()-.5)*60,Y=(Z?Z.y:b.y+(Math.random()-.5)*36)-10,D=X>x?1:-1;
+  if(V&&(V.u===0||V.u===2)&&Math.hypot(X-x,Y-y)<110){V.hit=.22;vfx.push({k:'slash',x:x+D*20,y:y+4,w:26,d:.18,t:0,rot:D,c:F[f].a});return sfx('hit')}
+  const sg=V&&V.u===3||big;if(V)V.re=.16;
+  shots.push({x,y,a:X,b:Y,t:0,d:sg?.5:[.16,.42,.2][f],f,w:sg?6:[2.5,4,2.5][f],arc:sg?46:f===1?26:0,sg});if(f===0)spawn('muzzle',x+D*16,y,sg?54:34,.12,Math.atan2(Y-y,X-x));sfx(f)}
+/* șefii: lovitură anunțată cu un cerc roșu, din care armata se poate feri */
+const BR=95, danger=a=>a.st==='fight'&&a.foe&&a.foe.aim&&Math.hypot(a.x-a.foe.aim.x,(a.y-a.foe.aim.y)*1.6)<BR;
+function bossStep(b,dt){
+  if(!b.hit||b.hit.foe!==b)b.hit=null;
+  if(!b.hit&&!b.aim){b.idle+=dt;if(b.idle>12&&sum(b.c)<b.n)b.c=b.c.map(v=>Math.min(b.n/4,v+b.n*.01*dt));return}
+  b.idle=0;const rg=sum(b.c)<b.n*.5;if(rg&&!b.rg){b.rg=1;b.atk*=1.35;fx.push({x:b.x,y:b.y-120,s:b.name+' s-a înfuriat!',t:0,c:'#ff7b6b',big:1});sfx('alarm')}
+  if(b.aim){b.aim.t-=dt;if(b.aim.t<=0){let any=0;for(const a of armies)if(Math.hypot(a.x-b.aim.x,(a.y-b.aim.y)*1.6)<BR){any=1;let n=0;for(let i=0;i<4;i++){const l=a.c[i]*.18;a.c[i]-=l;a.lost[i]+=l;n+=l}fx.push({x:a.x,y:a.y-40,s:'-'+Math.ceil(n)+' trupe',t:0,c:'#ff7b6b',big:1})}
+      if(!any)fx.push({x:b.aim.x,y:b.aim.y-40,s:'Ferit!',t:0,c:'#7fe3c4',big:1});blast(b);b.aim=null;b.cd=rg?5.5:8;ui()}return}
+  if(b.stun>0)return;b.cd-=dt;if(b.cd<=0&&b.hit){b.aim={x:b.hit.x,y:b.hit.y,t:2.4};sfx('alarm');ui()}
+}
+function dodge(a){if(!danger(a))return;const f=a.foe,up=a.y<f.y&&a.y>190||a.y>H-190;if(f.hit===a)f.hit=null;a.foe=null;a.re=f;a.pt=null;a.st='move';a.tgt=null;a.tx=a.x+(a.x<f.x?-60:60);a.ty=a.y+(up?-130:130);ui()}
+const impact=p=>spawn(['boom','acid','burst'][p.f],p.a,p.b,p.big?120:p.sg?74:[30,40,38][p.f],p.big||p.sg?.55:.3,p.f?Math.random()*6:0);
+/* sunete generate din cod, fără fișiere */
+let ac=null,mute=false,lastS={};try{mute=localStorage.getItem('praf-rosu-mut')==='1'}catch(e){}
+addEventListener('pointerup',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}},true);
+function tone(ty,a,b,d,v,w=0){const o=ac.createOscillator(),h=ac.createGain(),t=ac.currentTime+w;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);h.gain.setValueAtTime(v,t);h.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(h).connect(ac.destination);o.start(t);o.stop(t+d)}
+let nb;function noise(fr,d,v,w=0){if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createGain(),t=ac.currentTime+w;s.buffer=nb;f.type='lowpass';f.frequency.setValueAtTime(fr,t);f.frequency.exponentialRampToValueAtTime(80,t+d);h.gain.setValueAtTime(v,t);h.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(h).connect(ac.destination);s.start(t,Math.random()*.4,d)}
+function sfx(k){
+  if(mute||!ac||ac.state!=='running'||view!=='map'&&typeof k==='number')return;const n=ac.currentTime;if(n-(lastS[k]||-1)<(typeof k==='number'?.13:.05))return;lastS[k]=n;
+  if(k===0)noise(2600,.09,.10);if(k===1){tone('sine',320,90,.16,.09);noise(900,.12,.04)}if(k===2)tone('triangle',1500,420,.14,.06);
+  if(k==='hit')noise(1500,.06,.05);
+  if(k==='boom'){noise(900,.8,.4);tone('sine',120,36,.7,.35)}
+  if(k==='power'){tone('sawtooth',180,720,.4,.06);tone('sine',360,1080,.5,.10)}
+  if(k==='tap')tone('sine',520,680,.06,.06);
+  if(k==='done'){tone('triangle',523,523,.16,.12);tone('triangle',784,784,.28,.12,.12)}
+  if(k==='win')[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.35,.12,i*.11));
+  if(k==='alarm')[0,.28].forEach(w=>tone('square',620,420,.24,.06,w));
+}
+/* recompensele și pierderile sunt evenimente: ajung la proprietarul armatei, local sau prin rețea */
+const give=(o,ev)=>{if(o===ME)onEv(ev);else if(NET)NET.send(o,{e:ev})}, all=ev=>PL().forEach(p=>give(p.id,ev));
+const nameOf=f=>NET&&NET.pl[f]?NET.pl[f].name:'Aliatul';
+function onEv(e){
+  if(e.k==='gat')S.st.gat++;
+  if(e.k==='win'){S.xp[e.h]+=e.xp;if(e.camp)S.st.camp=Math.max(S.st.camp,e.camp);fx.push({x:e.x,y:e.y-40,s:'Victorie! +'+e.n+' din fiecare',t:0,c:'#ffe14d',big:1});
+    const w=e.drop.map(d=>drop(d[0],d[1]));w.forEach((t,i)=>fx.push({x:e.x,y:e.y-74-i*30,s:t+'!',t:-.3,c:'#ffb03a',big:1}));if(e.txt)toast(e.txt+' Ai primit: '+w.join(', '))}
+  if(e.k==='raid'){const g=40+S.b.hq*45;gain([g,g,g]);S.xp[e.h]+=25*S.b.hq;toast('Raid oprit! +'+g+' din fiecare resursă')}
+  if(e.k==='boss'&&!S.boss.includes(e.i))S.boss.push(e.i);
+  if(e.k==='won'&&!S.won.includes(e.i)){S.won.push(e.i);if(S.won.length===2&&!S.end){S.end=1;setTimeout(victory,900)}}
+  if(e.k==='back'){for(let i=0;i<4;i++)S.troops[i]+=Math.round(e.c[i]+e.lost[i]*.5);if(sum(e.load)>1){gain(e.load);toast('Armata s-a întors cu '+fmt(sum(e.load))+' resurse')}}
+  if(e.k==='lost'){e.w.forEach((v,i)=>S.troops[i]+=v);toast('Armata a fost înfrântă. '+sum(e.w)+' răniți s-au întors în bază.')}
+  if(e.k==='gar')S.troops=S.troops.map((v,i)=>Math.max(0,v-e.d[i]));
+  if(e.k==='held'){S.troops=S.troops.map(Math.round);toast('Baza a respins raidul!')}
+  if(e.k==='loot'){S.res=S.res.map(v=>v*.8);S.troops=S.troops.map(Math.floor);toast('Baza a fost jefuită: ai pierdut 20% din resurse')}
+  if(e.k==='alarm'){sfx('alarm');toast('Alertă! Un raid se îndreaptă spre bază')}
+  if(e.k==='gift'){const g=e.r.map(v=>clamp(+v||0,0,5000));gain(g);sfx('done');toast(nameOf(e.f)+' ți-a trimis '+g.map((v,i)=>v?fmt(v)+' '+RES[i].toLowerCase():'').filter(Boolean).join(', '))}
+  if(e.k==='say'&&SAY[e.i])toast(nameOf(e.f)+': '+SAY[e.i]);
+  save();ui();
+}
+const booms=f=>{sfx('win');for(let i=0;i<4;i++)spawn('boom',f.x+(i-1.5)*26,f.y-10-(i%2)*20,110,.6,0,i*.1)};
+const blast=b=>{for(let i=0;i<5;i++)spawn(['boom','acid','burst'][b.fac],b.aim.x+(i-2)*34,b.aim.y+(i%2?18:-14),130,.6,0,i*.05);shake=10;sfx('boom')};
+function win(a,f){
+  booms(f);const A=armies.filter(b=>b.foe===f||b===a||b.re===f),k=A.length;f.hit=null;f.combo=0;f.v=null;
+  if(f===raid){raid=null;raidT=190/crew();A.forEach(b=>give(b.o,{k:'raid',h:b.h}))}
+  else{
+    /* prada se împarte, dar cine luptă împreună primește mai mult în total */
+    const n=Math.round((f.t==='base'?1200+f.l*250:f.t==='boss'?campN(f.l)*9+300:campN(f.l)*5+60)*(1+.35*(k-1))/k);
+    for(const b of A){for(let i=0;i<3;i++)b.load[i]+=n;const e={k:'win',h:b.h,xp:Math.round(f.l*f.l*8+15),x:f.x,y:f.y,n,drop:[]};
+      if(f.t==='base'){e.drop=[[f.l,3]];e.txt='Baza '+F[f.fac].n+' a fost cucerită!'}
+      else if(f.t==='boss'){e.drop=[[f.l,2],[f.l,Math.min(4,f.i+2)]];e.txt=f.name+' a căzut!'}
+      else{e.camp=f.l;if(Math.random()<.25+.05*f.l)e.drop=[[f.l,1]]}
+      give(b.o,e)}
+    if(f.t==='base'){f.dead=1e12;all({k:'won',i:f.i})}
+    else if(f.t==='boss'){f.dead=T+480;f.aim=null;f.rg=0;f.atk=1.15+.1*f.i;all({k:'boss',i:f.i})}
+    else f.dead=T+75;
+  }
+  for(const b of A){b.foe=null;home(b)}
+  save();ui();
+}
+const drain=a=>{armies=armies.filter(b=>b!==a);if(sel===a)sel=null;if(a.foe&&a.foe.hit===a)a.foe.hit=null};
+function lose(a){drain(a);give(a.o,{k:'lost',w:a.lost.map(v=>Math.floor(v*.5))})}
+function home(a){a.re=null;a.st='home';a.tgt=null;if(a.foe){if(a.foe.hit===a)a.foe.hit=null;a.foe=null}a.tx=a.hx;a.ty=a.hy;setPath(a,a.hx,a.hy);ui()}
+function back(a){drain(a);give(a.o,{k:'back',c:a.c.map(r1),lost:a.lost.map(r1),load:a.load.map(Math.round)})}
+const garr=()=>({c:S.troops.map(Math.floor),tier:S.tier,atk:F[S.fac].atk*(1+.06*(S.b.lab-1)),tur:S.b.turret,hq:S.b.hq});
+
+const RSP=62;
+function raidStep(dt){
+  if(!raid){
+    if(S.q<7)return; raidT-=dt; if(raidT>0)return;
+    const e=ents.find(x=>x.t==='base'&&alive(x)),ps=PL().filter(p=>p.on&&(p.id===ME||p.g)),p=ps[Math.floor(Math.random()*ps.length)];if(!e||!p){raidT=60;return}
+    const hq=p.id===ME?S.b.hq:p.g.hq,h=HOMES[p.slot],n=9*hq+6,m=garrison(1,Math.floor(Math.random()*3)),q=sum(m);
+    raid={t:'raid',to:p.id,hx:h.x,hy:h.y,x:e.x,y:e.y+30,pt:[],fac:e.fac,c:m.map(v=>v/q*n),r:20,l:hq,siege:0,d:[0,0,0,0],dt:0};setPath(raid,h.x,h.y);give(p.id,{k:'alarm'});ui();return;
+  }
+  raid.stun=Math.max(0,(raid.stun||0)-dt);
+  if(raid.hit&&raid.hit.foe===raid)return;
+  const dx=raid.hx-raid.x,dy=raid.hy-raid.y,d=Math.hypot(dx,dy);
+  if(d>90){if(follow(raid,RSP*dt)){raid.x+=dx/d*RSP*dt;raid.y+=dy/d*RSP*dt;raid.dir=dx<0?-1:1}return}
+  /* asediul: gazda calculează și pentru garnizoana aliatului, apoi îi trimite pierderile */
+  const own=raid.to===ME,p=own?null:NET&&NET.pl[raid.to];if(!own&&(!p||!p.g||!p.on)){raid=null;raidT=90;ui();return}
+  const G=own?{...garr(),c:S.troops}:p.g,g={tier:G.tier,c:G.c.slice(),lost:[0,0,0,0],atk:G.atk,def:1+.12*G.tur},to=raid.to;raid.siege+=dt;
+  hurt(raid,(dps(g,raid)+G.tur*5)*dt);hurt(g,dps(raid,g)*dt);const nc=g.c.map((v,i)=>v+g.lost[i]*.5),R=raid;
+  if(own)S.troops=nc;else{nc.forEach((v,i)=>R.d[i]+=G.c[i]-v);G.c=nc;R.dt+=dt}
+  const flush=()=>{if(!own&&sum(R.d)>0){give(to,{k:'gar',d:R.d});R.d=[0,0,0,0];R.dt=0}};if(R.dt>.6)flush();
+  siegeFx(dt);
+  if(sum(R.c)<=0){flush();raid=null;raidT=190/crew();give(to,{k:'held'});ui()}
+  else if(sum(nc)<1&&R.siege>6+3*G.tur){flush();raid=null;raidT=190/crew();give(to,{k:'loot'});ui()}
+}
+const siegeFx=dt=>{const p=PL().find(p=>p.id===raid.to),h={x:raid.hx,y:raid.hy-50};if(Math.random()<dt*10)shoot(h,raid,p?p.fac:0);if(Math.random()<dt*8)shoot(raid,h,raid.fac)};
+
+/* ================= REȚEA ================= */
+const SAY=['Atacăm șeful!','Ajutor la bază!','Vin acum!','Așteaptă-mă','Bravo!'];
+const unhook=a=>{if(a.foe&&a.foe.hit===a)a.foe.hit=null;a.foe=null;a.re=null;a.st='move'};
+const NA={ord:(a,t)=>{unhook(a);a.tgt=t;a.tx=t.x;a.ty=t.y;setPath(a,t.x,t.y)},go:(a,p)=>{unhook(a);a.tgt=null;a.tx=clamp(+p[0]||0,20,W);a.ty=clamp(+p[1]||0,40,H-20);setPath(a,a.tx,a.ty)},home:a=>home(a),ab:a=>ability(a),dodge:a=>dodge(a)};
+const ref=o=>!o?null:o===raid?'r':o.id!==undefined?o.id:o.uid, unref=k=>k===null||k===undefined?null:k==='r'?raid:typeof k==='number'?ents.find(e=>e.id===k)||null:armies.find(a=>a.uid===k)||null;
+/* toate comenzile trec pe aici: gazda le execută, oaspetele le trimite */
+function act(t,a,p){if(guest())NET.send('host',{c:[t,a.uid,t==='ord'?ref(p):p]});else{NA[t](a,p);ui()}}
+const AF=['uid','o','sl','fac','h','x','y','tx','ty','st','c','lost','load','rage','shield','frenzy','stun','form','atk','def','pr','tier','n0','hx','hy','pt'];
+const rnd=v=>typeof v==='number'?Math.round(v*100)/100:Array.isArray(v)?v.map(r1):v;
+function snap(full){
+  const E=[];for(const e of ents){const dd=Math.round(e.dead*10)/10,j=e.t==='node'?[e.id,dd,0,0,0,0,0,0,Math.round(e.amt)]:[e.id,dd,e.c.map(r1),ref(e.hit),e.n0||0,e.aim?[Math.round(e.aim.x),Math.round(e.aim.y),r1(e.aim.t)]:0,r1(e.stun||0),e.rg||0,0],q=JSON.stringify(j);if(full||q!==e.js){e.js=q;E.push(j)}}
+  return{s:1,T:Math.round(T*100)/100,wf,E,A:armies.map(a=>[...AF.map(k=>rnd(a[k])),ref(a.foe),ref(a.tgt),ref(a.re),ref(a.node)]),R:raid?[Math.round(raid.x),Math.round(raid.y),raid.fac,raid.c.map(r1),raid.l,raid.to,raid.hx,raid.hy,ref(raid.hit),r1(raid.siege),r1(raid.stun||0),raid.n0||0,raid.pt||[],raid.dir||1]:0,rt:Math.round(raidT)};
+}
+function applySnap(s){
+  if(s.wf!==wf||!NET.synced){armies=[];raid=null;sel=null;world(s.wf);NET.synced=true;NET.warm=false}
+  T=s.T;raidT=s.rt;
+  if(s.R){const q=s.R,n=raid||{t:'raid',r:20,x:q[0],y:q[1],d:[0,0,0,0],dt:0};n.nx=q[0];n.ny=q[1];n.fac=q[2];n.c=q[3];n.l=q[4];n.to=q[5];n.hx=q[6];n.hy=q[7];n.siege=q[9];n.stun=q[10];n.n0=q[11];n.pt=q[12];n.dir=q[13];raid=n}else raid=null;
+  const old=new Map(armies.map(a=>[a.uid,a])),L=AF.length;
+  armies=s.A.map(q=>{const a=old.get(q[0])||{x:q[5],y:q[6],dir:1};AF.forEach((k,i)=>{if(k==='x')a.nx=q[i];else if(k==='y')a.ny=q[i];else a[k]=q[i]});a._=q.slice(L);return a});
+  for(const j of s.E){const e=ents.find(e=>e.id===j[0]);if(!e)continue;if(j[1]>T&&!(e.dead>T)&&e.t!=='node'&&NET.warm)booms(e);e.dead=j[1];if(e.t==='node'){e.amt=j[8];continue}
+    e.c=j[2];e._h=j[3];e.n0=j[4];if(e.aim&&!j[5]&&!(e.dead>T))blast(e);if(j[5]&&!e.aim)sfx('alarm');e.aim=j[5]?{x:j[5][0],y:j[5][1],t:j[5][2]}:null;e.stun=j[6];e.rg=j[7]}
+  NET.warm=true;for(const a of armies)[a.foe,a.tgt,a.re,a.node]=a._.map(unref);for(const e of ents)e.hit=unref(e._h);if(raid)raid.hit=unref(s.R[8]);
+  if(sel&&!armies.includes(sel))sel=null;pend=pend.filter(p=>!armies.some(a=>a.uid===p.uid));ui();
+}
+/* oaspetele doar netezește mișcarea primită și desenează focurile */
+function guestStep(dt){
+  const z=Math.min(1,dt*7),mv=a=>{if(a.nx===undefined)return;const dx=a.nx-a.x;if(Math.abs(dx)>2)a.dir=dx<0?-1:1;a.x+=dx*z;a.y+=(a.ny-a.y)*z};
+  for(const a of armies){mv(a);if(a.st==='fight'&&a.foe){a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);if(Math.random()<dt*9)shoot(a,a.foe,a.fac);if(a.foe.hit===a&&!(a.foe.stun>0)&&Math.random()<dt*9)shoot(a.foe,a,a.foe.fac)}}
+  if(raid){mv(raid);if(!raid.hit&&Math.hypot(raid.hx-raid.x,raid.hy-raid.y)<=95)siegeFx(dt)}
+  for(const e of ents)if(e.aim)e.aim.t=Math.max(0,e.aim.t-dt);
+}
+/* armatele mele se întorc în bază pe loc: la intrare, la ieșire sau dacă pică netul */
+function recall(){for(const a of mine().concat(pend)){for(let i=0;i<4;i++)S.troops[i]+=Math.floor(a.c[i]+a.lost[i]*.5);gain(a.load)}armies=armies.filter(a=>a.o!==ME);pend=[];sel=null}
+const dropOf=o=>{armies=armies.filter(a=>a.o!==o);for(const e of ents)if(e.hit&&!armies.includes(e.hit))e.hit=null;if(raid&&raid.hit&&!armies.includes(raid.hit))raid.hit=null};
+const SES='praf-rosu-camera';
+function onSys(m){
+  const n=NET,o=n.pl,was=n.host,first=n.first;n.pl={};
+  for(const p of m.pl){const q=o[p.id]||{};n.pl[p.id]={...q,...p,offT:p.on?0:q.offT||Date.now()};if(!first&&p.id!==ME){if(!o[p.id]||p.on&&!o[p.id].on)toast(p.name+' a intrat în joc');else if(o[p.id].on&&!p.on)toast(p.name+' s-a deconectat')}}
+  if(!n.pl[ME]){n.gone=true;return}
+  n.hid=m.host;n.host=m.host===ME;n.full=0;Object.assign(HOME,HOMES[n.pl[ME].slot]);
+  if(first){n.first=false;if(n.host)for(const a of armies){a.hx=HOME.x;a.hy=HOME.y}else{recall();armies=[];raid=null;n.synced=false;n.send('host',{c:['clr']})}}
+  else if(n.host&&!was){if(!n.synced){armies=[];raid=null;world();T=0}toast('Tu ții acum partida')}
+  else if(!n.host&&was)n.synced=false; /* am lipsit: preiau lumea de la noua gazdă */
+  n.send('all',{p:garr()});armK='';ui();
+}
+function onMsg(m){
+  if(!NET)return;NET.last=Date.now();if(m.sys===2)return;if(m.sys)return onSys(m);
+  const d=m.d,f=m.f,p=NET.pl[f];if(!d||!p)return;
+  if(d.s&&guest()&&f===NET.hid)applySnap(d);
+  if(d.v==='ab'&&F[d.fac]&&F[d.fac].h[d.h])abFx(d);
+  if(d.e&&typeof d.e==='object')onEv({...d.e,f});
+  if(d.p){if(!p.g||!(raid&&raid.to===f&&raid.siege>0))p.g=d.p;p.hq=+d.p.hq||1}
+  if(d.c&&NET.host){const[t,u,v]=d.c;
+    if(t==='clr'){dropOf(f);NET.full=0;ui()}
+    else if(t==='new'&&u&&Array.isArray(u.c)){if(armies.filter(a=>a.o===f).length>2||armies.some(a=>a.uid===u.uid))return;
+      const h=HOMES[p.slot],a={uid:String(u.uid).slice(0,12),h:clamp(u.h|0,0,2),form:clamp(u.form|0,0,2),tier:u.tier,n0:u.n0,atk:u.atk,def:u.def,pr:u.pr,o:f,sl:p.slot,fac:p.fac,hx:h.x,hy:h.y,x:h.x,y:h.y+20,rage:0,shield:0,frenzy:0,dir:1,st:'idle',c:u.c.map(n=>clamp(+n||0,0,500)),lost:[0,0,0,0],load:[0,0,0]},g=unref(v);armies.push(a);if(g)NA.ord(a,g);else home(a)}
+    else{const a=armies.find(a=>a.uid===u&&a.o===f);if(a&&NA[t]){const g=t==='ord'?unref(v):v;if(t!=='ord'&&t!=='go'||g)NA[t](a,g)}}}
+}
+async function join(name,code,key){
+  const r=await fetch('api/join',{method:'POST',body:JSON.stringify({name,code,key,fac:S.fac})}),j=await r.json();if(!r.ok)throw Error(j.err||'Nu merge acum');
+  if(NET)leave(true);const q=`c=${j.code}&p=${j.id}&k=${j.key}`;
+  const n={q,code:j.code,name,key:j.key,host:j.host,hid:null,pl:{[j.id]:{id:j.id,name,fac:S.fac,slot:0,on:1}},out:[],last:Date.now(),first:true,synced:false,full:0,busy:false,
+    send(to,d){if(n.out.length<150)n.out.push({to,d})},
+    flush(){if(n.busy||!n.out.length)return;const b=n.out;n.out=[];n.busy=true;fetch('api/m?'+q,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(r.status===404)n.gone=true}).catch(()=>{n.out=b.filter(x=>!x.d.s).concat(n.out)}).finally(()=>n.busy=false)}};
+  for(const a of armies)if(a.o===ME)a.o=j.id;if(raid&&raid.to===ME)raid.to=j.id;ME=j.id;NET=n;
+  n.es=new EventSource('api/ev?'+q);n.es.onmessage=v=>{let m;try{m=JSON.parse(v.data)}catch(e){return}if(NET===n)onMsg(m)};
+  try{localStorage.setItem(SES,JSON.stringify({code:j.code,key:j.key,name,t:Date.now()}))}catch(e){}ui();
+}
+function leave(keep){
+  if(!NET)return;const n=NET;recall();n.es.close();if(!keep){fetch('api/leave?'+n.q,{method:'POST'}).catch(()=>{});try{localStorage.removeItem(SES)}catch(e){}}
+  NET=null;ME='me';armies=[];raid=null;raidT=120;T=0;Object.assign(HOME,HOMES[0]);world();save();armK='';ui();
+}
+let nAcc=0,nPres=0;
+function netTick(dt){
+  if(!NET)return;const n=NET;nAcc+=dt;nPres+=dt;
+  if(Date.now()-n.last>20000||n.gone){const c={code:n.code,key:n.key,name:n.name};toast('Conexiunea a picat. Încerc din nou.');leave(true);rejoin(c,0);return}
+  if(n.host)for(const p of PL())if(!p.on&&p.offT&&Date.now()-p.offT>25000&&armies.some(a=>a.o===p.id))dropOf(p.id);
+  if(nPres>2){nPres=0;n.send('all',{p:garr()});for(const p of pend.slice())if(Date.now()-p.pt>8000){for(let i=0;i<4;i++)S.troops[i]+=p.c[i];pend=pend.filter(q=>q!==p);n.send('host',{c:['home',p.uid]})}}
+  if(nAcc>.2){nAcc=0;if(n.host&&crew()>1&&!n.out.some(x=>x.d.s)){n.full-=.2;n.send('all',snap(n.full<=0));if(n.full<=0)n.full=3}n.flush()}
+}
+function rejoin(c,k){if(NET||!S)return;join(c.name,c.code,c.key).then(()=>toast('Reconectat')).catch(e=>{if(k<40&&!/există/.test(e.message))setTimeout(()=>rejoin(c,k+1),4000);else{try{localStorage.removeItem(SES)}catch(_){}toast('Camera s-a închis. Joci singur.')}})}
+let probed=null;
+function coopBoot(){
+  probed=probed||fetch('api/ping').then(r=>r.ok?r.text():'').then(t=>SRV=t==='praf-rosu').catch(()=>false);
+  probed.then(ok=>{if(!ok||!S||NET)return;const c=(new URLSearchParams(location.search).get('c')||'').toUpperCase();let s=null;try{s=JSON.parse(localStorage.getItem(SES))}catch(e){}
+    if(s&&Date.now()-s.t<1800e3&&(!c||c===s.code))return rejoin(s,30);if(c.length===5){coopSheet.code=c;coopSheet()}});
+}
+
+function finish(now){
+  if(S.build&&S.build.e<=now){const k=S.build.k,l=++S.b[k],nw=stg(l)!==stg(l-1);if(nw){need(k,S.fac,stg(l));MORPH={k,t:T+.15}}toast(B[k][0]+': nivelul '+l+(nw?', cu un aspect nou!':''));S.build=null;sfx('done');save();ui()}
+  if(S.train&&S.train.e<=now){S.troops[S.train.u]+=S.train.n;S.st.tr+=S.train.n;toast('+'+S.train.n+' '+F[S.fac].u[S.train.u]);S.train=null;sfx('done');save();ui()}
+}
+
+/* ================= DESEN: unități, clădiri, portrete ================= */
+let g; const col=c=>g.fillStyle=c;
+const d=(p,c)=>{col(c);g.fill(new Path2D(p))}, e=(x,y,a,b,c)=>{col(c);g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);g.fill()};
+const ln=(p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(p))};
+const UNIT=[[
+ ()=>{ln('M24 42L19 57M40 42L45 57','#1f2a44',7);d('M12 55h13v5h-13zM39 55h13v5h-13z','#1f2a44');d('M16 18h30l5 8v14l-6 6H20l-6-7z','#3f7fe0');d('M16 18h12v28h-8l-6-7z','#2c5fb4');d('M27 7h16l3 11H24z','#eef3f5');d('M33 10h11l1 5H33z','#ff9a3d');d('M44 20h14v26l-7 6-7-6z','#eef3f5');d('M51 20h7v26l-7 6z','#b9c8d6');d('M48 28h6v10h-6z','#ff9a3d')},
+ ()=>{ln('M28 42L23 57M36 42L42 57','#1f2a44',6);d('M22 24h20l2 20H20z','#3f7fe0');d('M22 24h8v20H20z','#2c5fb4');d('M14 24h9v16h-9z','#1f2a44');e(33,16,10,10,'#eef3f5');d('M33 11h10v8H33z','#ff9a3d');d('M26 29h34v5H26z','#1f2a44');d('M36 34h6v7h-6z','#1f2a44');d('M42 24h9v5h-9z','#b9c8d6');e(37,34,4,4,'#eef3f5')},
+ ()=>{d('M8 32l10-12h18l8 8h14l3 12H6z','#3f7fe0');d('M6 40h55l-3 6H10z','#2c5fb4');d('M22 23h12l6 7H19z','#ff9a3d');d('M26 12h22v5H26z','#1f2a44');d('M28 16h6v6h-6z','#1f2a44');for(const x of[17,48]){e(x,48,10,10,'#1f2a44');e(x,48,4.5,4.5,'#eef3f5')}}
+],[
+ ()=>{ln('M18 44L11 58M29 46L26 59M40 46L43 59M48 42L55 57','#5e1a35',5);d('M6 42C6 18 20 9 33 9s23 12 23 33z','#8fae22');d('M20 14C28 7 52 10 55 38 46 22 34 16 20 14z','#d9ee6a');d('M6 42h50l-4 6H11z','#5e1a35');ln('M31 10C27 22 27 32 30 42','#5e1a35',2.5);d('M50 30l13-15-3 19-8 9z','#5e1a35');e(53,38,3,3,'#ff6a3d')},
+ ()=>{ln('M27 40L15 57M31 42L30 58M35 40L46 57','#5e1a35',4.5);e(18,34,14,11,'#8fae22');e(15,30,8,5,'#e9f29a');d('M24 40C26 26 32 20 38 14l7 7C40 28 38 36 34 43z','#b7d437');d('M34 6l16-1 8 9-10 7-13-3z','#5e1a35');e(46,11,4,4,'#ff6a3d');ln('M37 26L50 30 45 40','#5e1a35',4);e(59,17,3.5,3.5,'#e9f29a')},
+ ()=>{g.globalAlpha=.75;d('M32 28C16 2 4 4 6 14s14 15 26 14z','#fff');d('M34 28C30 4 44-2 48 8S42 26 34 28z','#e9f29a');g.globalAlpha=1;d('M2 40C14 32 26 30 38 28l4 9C28 40 14 44 2 40z','#8fae22');ln('M12 36l2 5M20 33l2 6','#5e1a35',3);e(42,31,9,8,'#b7d437');e(53,31,8,7,'#5e1a35');e(56,29,4,4,'#ff6a3d');ln('M40 38l-3 8M46 38l1 8','#5e1a35',3);d('M59 34l5 5-8-1z','#5e1a35')}
+],[
+ ()=>{d('M20 6l20-3 8 12-3 34-12 7-15-8z','#8e78d8');d('M40 3l8 12-3 34-12 7 3-40z','#5f4bb0');d('M20 6l20-3-4 13-15 4z','#c9bcf5');e(29,30,7,7,'#33295e');e(29,30,3.6,3.6,'#5ff0d0');d('M4 24l6-6 3 9-5 8zM54 20l7 5-2 10-6-5zM8 46l6-3 1 7z','#5ff0d0')},
+ ()=>{ln('M20 32C14 42 24 46 17 58M29 34C26 44 34 48 28 60M37 34C36 44 44 46 39 58M45 32C48 40 52 44 49 54','#5ff0d0',3.5);d('M10 32C10 12 22 5 32 5s23 8 23 27c-8 5-12-1-15 2-4 4-8-2-12 1-5 3-11 0-18-3z','#8e78d8');d('M18 20C22 9 36 6 44 12 34 10 26 14 18 20z','#d9fff4');e(38,24,6,6,'#33295e');e(39,23,2.6,2.6,'#5ff0d0')},
+ ()=>{d('M2 40C14 34 14 14 30 8c0 10 4 14 12 18l20 8-20 6C32 44 30 52 20 58c2-10-4-16-18-18z','#8e78d8');d('M30 8c0 10 4 14 12 18l20 8H34C26 28 26 16 30 8z','#c9bcf5');d('M14 38l34-4-32 8z','#5ff0d0');e(48,33,2.6,2.6,'#33295e')}
+]];
+const cache={};
+function spr(key,w,h,f,q=3){if(!cache[key]){const c=document.createElement('canvas');c.width=w*q;c.height=h*q;const o=g;g=c.getContext('2d');g.scale(q,q);f();g=o;cache[key]=c}return cache[key]}
+/* toată grafica pictată: dacă o imagine lipsește, jocul folosește desenul din cod */
+const NAMES=['colo','vesk','oru'],IMG={},OBJ=['min','bio','ener','ruin','spire','rocks','mesa','ship'],VX=['boom','muzzle','acid','burst','shield','rage','stasis','heal'];let toLoad=0,loaded=0;
+const art=(k,f)=>{toLoad++;const m=new Image();m.onload=()=>{IMG[k]=m;loaded++};m.onerror=()=>loaded++;m.src='img/'+f+'.webp'};
+NAMES.forEach((n,f)=>{for(let u=0;u<4;u++)art(''+f+u,n+'-'+u);for(const k of BK)art('b'+k+f,n+'-'+k);for(let h=0;h<3;h++)art('h'+f+h,`hero-${f}${h}`)});
+for(const o of OBJ)art('m-'+o,'m-'+o);for(const x of VX)art('x-'+x,'x-'+x);for(const p of['plat','wall','tower','arch','cactus','bush','tree','bones'])art('p-'+p,'p-'+p);for(const c of['0','1','2','nest','post','ring'])art('c-'+c,'c-'+c);art('mapL','mapL');art('mapR','mapR');art('base','bg-base');art('start','bg-start');
+const unit=(f,u,big)=>spr((big?'U':'u')+f+u,66,64,()=>{const m=IMG[''+f+u];if(m){g.imageSmoothingQuality='high';g.drawImage(m,0,0,66,63)}else (UNIT[f][u]||UNIT[f][0])()},big?6:3);
+/* corpul clădirii depinde de rasă, vârful depinde de rol */
+function mass(f,s){
+  e(60,92,50*s,14*s,'#5a1f2a55');
+  if(f===0){d('M22 52h76v34l-10 8H32l-10-8z','#b9c8d6');d('M22 52h34v42H32l-10-8z','#eef3f5');d('M28 42h64l6 10H22z','#3f7fe0');d('M50 70h18v24H50z','#1f2a44');d('M30 62h12v6H30zM76 62h14v6H76z','#ff9a3d')}
+  if(f===1){d('M14 94C10 62 28 40 60 40s50 22 46 54z','#8c2c4c');d('M14 94C10 62 28 40 60 40 40 50 34 72 38 94z','#5e1a35');d('M44 94c0-16 6-24 16-24s16 8 16 24z','#2b0c1a');ln('M28 58C40 50 80 50 92 58M22 74c8-4 14-4 18-2M82 72c6-1 12 0 18 3','#b7d437',3.5);e(90,82,6,7,'#b7d437');e(30,84,5,6,'#b7d437')}
+  if(f===2){d('M26 58l34-18 34 18-8 32-26 8-26-8z','#8e78d8');d('M60 40l34 18-8 32-26 8z','#5f4bb0');d('M26 58l34-18 34 18-34 12z','#d9d0fa');d('M52 74l8 3v18l-10-3zM60 77l8-3 2 18-10 3z','#5ff0d0');d('M12 70l7-8 4 12-6 8zM100 62l8 6-3 12-7-7z','#5ff0d0')}
+}
+const TOP={
+ hq:f=>{d('M54 8h12v36H54z',F[f].k);d('M46 26h28l4 18H42z',F[f].c);d('M46 26h14v18H42z',F[f].l);e(60,8,8,8,'#ffe14d');d('M66 12h24l-6 7 6 7H66z',F[f].a)},
+ lab:f=>{ln('M60 44V30',F[f].k,5);d('M36 12c4 20 26 28 42 16z',F[f].l);d('M50 22c8 8 18 10 28 6L36 12z','#b9a6c0');ln('M56 21L70 6',F[f].k,3);e(71,5,4.5,4.5,'#ffe14d')},
+ depot:f=>{for(const[x,y]of[[38,30],[62,30],[50,14]]){d(`M${x} ${y}h20v18h-20z`,F[f].l);d(`M${x+12} ${y}h8v18h-8z`,'#b9a6c0');d(`M${x} ${y+7}h20v4h-20z`,F[f].a)}},
+ mine:f=>{d('M30 46l8-28 12 8 4 20z','#59d6e6');d('M50 46l10-40 13 14 1 26z','#a8f1f7');d('M62 46l3-30 8 4 1 26z','#2fa9bd');d('M74 46l8-20 9 20z','#59d6e6')},
+ farm:f=>{d('M30 46C30 22 44 12 60 12s30 10 30 34z','#cfeef0');d('M38 46c0-10 4-14 8-18 4 4 6 8 6 18zM54 46c0-14 4-20 8-24 5 5 8 10 8 24zM72 46c0-8 3-12 6-15 4 4 5 8 5 15z','#5f9e2c');ln('M60 12v34M34 30h52','#ffffffaa',2);ln('M30 46C30 22 44 12 60 12s30 10 30 34',F[f].k,3)},
+ react:f=>{d('M40 46l6-10h28l6 10z',F[f].k);e(60,24,19,19,'#ff8a2b');e(57,21,13,13,'#ffd45c');e(54,18,5,5,'#fff6d6');ln('M38 34C44 48 76 48 82 34',F[f].k,4);ln('M38 14C44 0 76 0 82 14',F[f].k,4)},
+ bar:f=>{d('M30 44l6-16h48l6 16z',F[f].k);ln('M42 38L74 6M78 38L46 6',F[f].l,6);ln('M42 38l7-7M78 38l-7-7',F[f].a,7);e(60,22,6,6,'#ffe14d')},
+ turret:f=>{d('M42 46l4-14h28l4 14z',F[f].k);e(58,26,16,13,F[f].c);d('M62 14l38-10 3 9-38 12z',F[f].k);d('M66 25l34-6 2 7-34 7z',F[f].k);e(54,24,6,5,F[f].a)}};
+/* aspectul clădirilor pe etape: 1-3, 4-6, 7-9, 10-12 */
+const stg=l=>clamp(Math.ceil(l/3),1,4),SF=[0,.72,.88,1,1.13],ASK={},BLANK=document.createElement('canvas');BLANK.width=BLANK.height=4;
+const need=(k,f,st)=>{if(st===3)return 1;const id='b'+k+f+st;if(ASK[id])return IMG[id]||ASK[id]===2;ASK[id]=1;toLoad++;const m=new Image(),fin=v=>{loaded++;ASK[id]=v;if(ready&&!$('sheet').hidden)fillC($('sheet'))};m.onload=()=>{IMG[id]=m;fin(1)};m.onerror=()=>fin(2);m.src='img/'+NAMES[f]+'-'+k+'-'+st+'.webp';return 0};
+const bld=(k,f,st=3)=>{if(!need(k,f,st))return BLANK;return spr('b'+k+f+st,120,110,()=>{const m=IMG['b'+k+f+st]||IMG['b'+k+f];if(m){g.imageSmoothingQuality='high';soft(63,92,56,15,'rgba(25,10,5,.55)',.4);g.drawImage(m,0,0,120,110);return}TOP[k](f);mass(f,1);if(k!=='hq')TOP[k](f);else{g.save();g.translate(0,-2);TOP.hq(f);g.restore()}});};
+/* desenează clădirea cu baza pe pământ la (x,y); s = lățimea la etapa 3 */
+const bput=(k,f,st,x,y,s)=>{const w=s*SF[st];ctx.drawImage(bld(k,f,st),x-w/2,y-(1-SF[st])*s*.12-w*.842,w,w*.9167)};
+const FACE=[
+ [()=>{d('M10 64C10 46 54 46 54 64z','#3f7fe0');d('M14 40C8 10 56 8 50 40l-4 10H18z','#4a1f1a');d('M20 24h24v16c0 16-24 16-24 0z','#e5a57f');d('M18 26C22 14 44 14 46 26 38 20 28 26 18 26z','#4a1f1a');d('M24 31h5v3h-5zM35 31h5v3h-5z','#1f2a44');ln('M28 43h8','#8c3a30',2);ln('M40 28l3 12','#ffe14d',2)},
+  ()=>{d('M8 64C10 46 54 46 56 64z','#eef3f5');d('M20 22h24v18c0 16-24 16-24 0z','#a5683f');d('M20 38c2 18 22 18 24 0-6 4-18 4-24 0z','#2a1a18');d('M16 24c0-20 32-20 32 0z','#ff9a3d');d('M14 23h36v4H14z','#c96a1c');e(26,31,5,5,'#59d6e6');e(38,31,5,5,'#59d6e6');ln('M31 31h2','#1f2a44',2)}],
+ [()=>{d('M12 64c4-18 36-18 40 0z','#5e1a35');d('M14 14L6 0l16 10L32-2l10 12L58 0l-8 14z','#ffe14d');d('M12 20C16 4 48 4 52 20L40 50 32 58 24 50z','#b7d437');d('M32 8c10 0 18 4 20 12L40 50l-8 8z','#8fae22');d('M15 22l13 8-6 8zM49 22l-13 8 6 8z','#ff6a3d');ln('M27 50l-4 8M37 50l4 8','#5e1a35',3)},
+  ()=>{d('M6 64c4-20 48-20 52 0z','#8fae22');d('M20 12L4-2l4 22zM44 12L60-2l-4 22z','#2b0c1a');d('M10 26C10 4 54 4 54 26L44 54H20z','#8c2c4c');d('M32 9c14 0 22 6 22 17L44 54H32z','#5e1a35');e(22,30,6,5,'#ffe14d');e(42,30,6,5,'#ffe14d');e(23,31,2,3,'#2b0c1a');e(41,31,2,3,'#2b0c1a');d('M22 46l6 14 4-10 4 10 6-14z','#e9f29a')}],
+ [()=>{d('M14 64c4-16 32-16 36 0z','#33295e');d('M12 26C8-4 56-4 52 26 50 44 40 56 32 56S14 44 12 26z','#c9bcf5');d('M32 4c18 0 21 12 20 22-2 18-12 30-20 30z','#8e78d8');e(23,32,4,7,'#33295e');e(41,32,4,7,'#33295e');e(32,16,5,6,'#5ff0d0');e(23,30,1.6,2.5,'#5ff0d0');e(41,30,1.6,2.5,'#5ff0d0')},
+  ()=>{d('M6 64l10-16h32l10 16z','#5ff0d0');d('M32-2l20 18-4 28-16 14-16-14-4-28z','#5f4bb0');d('M32-2L12 16l4 28 16 14z','#8e78d8');d('M18 24l28-0-4 9H22z','#d9fff4');e(32,28,4,4,'#33295e');d('M32 0l6 12-6 6-6-6z','#5ff0d0')}]];
+const face=(f,h)=>spr('f'+f+h,64,64,()=>{const m=IMG['h'+f+h];if(m){g.imageSmoothingQuality='high';g.drawImage(m,0,0,64,64);return}d('M0 0h64v64H0z',['#f0b28a','#e58a5c','#e9a0a0'][f]);(FACE[f][h]||FACE[f][0])()});
+const put=(c,s)=>{const x=c.getContext('2d');c.width=s.width;c.height=s.height;x.drawImage(s,0,0)};
+const fillC=root=>root.querySelectorAll('canvas[data-s]').forEach(c=>{const[a,b,z]=c.dataset.s.split(',').map((v,i)=>i?+v:v);put(c,a==='b'?bld(BK[b],S.fac,z):a==='u'?unit(b,z,1):face(b,z))});
+
+/* ================= TEREN ================= */
+const smooth=p=>{let s=`M${p[0]} ${p[1]}`;for(let i=2;i<p.length-2;i+=2)s+=`Q${p[i]} ${p[i+1]} ${(p[i]+p[i+2])/2} ${(p[i+1]+p[i+3])/2}`;return new Path2D(s+`L${p[p.length-2]} ${p[p.length-1]}`)};
+let terr;const TW=W;
+function terrain(){
+  const c=document.createElement('canvas'),o=g;
+  if(!IMG.mapL||!IMG.mapR){c.width=TW/2;c.height=H/2;const x=c.getContext('2d');x.fillStyle='#d07a4c';x.fillRect(0,0,c.width,c.height);terr=c;return}
+  c.width=IMG.mapL.width+IMG.mapR.width;c.height=IMG.mapL.height;g=c.getContext('2d');g.drawImage(IMG.mapL,0,0);g.drawImage(IMG.mapR,IMG.mapL.width,0);
+  g.scale(c.width/TW,c.height/H);const r=rng(5);
+  /* lângă obiecte: umbră, praf și pietre, ca să pară așezate pe teren */
+  for(const n of ents.concat(HOMES.map(h=>({...h,t:'home'})))){const w={node:44,camp:66,boss:92,base:120,home:120}[n.t];if(n.t!=='home')soft(n.x+w*.12,n.y+12,w*1.2,w*.5,'rgba(70,26,14,.36)',.3);
+    for(let i=0;i<w/6;i++){const t=r()*TAU,z=.85+r()*.4;pebble(n.x+Math.cos(t)*w*z,n.y+10+Math.sin(t)*w*.44*z,1.6+r()*3.4,r())}}
+  g=o;terr=c;IMG.mapL=IMG.mapL;
+}
+/* decor desenat pe rând cu trupele, ca armatele să treacă și prin spatele lui */
+let PROPS=null;
+function props(){
+  const P=[],r=rng(77),add=(k,x,y,w)=>P.push({k,x:x*Q,y:y*Q,w:w*Q});
+  /* lanțul de stânci care ascunde îmbinarea, cu arcul ca poartă pe drumul din mijloc */
+  for(const q of[['tower',1955,130,170],['wall',1955,270,290],['plat',1950,440,270],['tower',1975,560,170],['plat',1915,705,300],['wall',1920,880,270],['arch',1925,1062,300],['plat',1920,1215,300],['tower',1965,1310,165],['wall',1945,1450,250],['plat',1940,1620,260],['tower',1950,1755,180],['plat',1935,1915,270]])add(...q);
+  for(const q of[['bones',760,1870,210],['bones',2290,1800,230],['bones',3300,1330,220],['arch',870,190,230],['tower',60,1560,170],['tower',1255,640,120],['tower',2380,640,150]])add(...q);
+  const pts=[];for(const t of TRK)for(let i=0;i<t.length-2;i+=2)for(let u=0;u<1;u+=.12)pts.push([(t[i]+(t[i+2]-t[i])*u),(t[i+1]+(t[i+3]-t[i+1])*u)]);
+  for(let i=0;i<900&&P.length<118;i++){const x=30+r()*3390,y=60+r()*1850,z=zone(x*Q,y*Q),k=x>2900?'tree':x>2350?(r()<.7?'tree':'bush'):r()<.45?'cactus':r()<.88?'bush':'tree',w={cactus:78,bush:84,tree:118}[k]*(.75+r()*.55);
+    if(Math.abs(x-lerpT(RIV,y))<92||Math.abs(x-OX2-lerpT(LAV,y))<130||x>2330&&x<2480||pts.some(p=>Math.hypot(p[0]-x,p[1]-y+8)<46+w*.2)||ents.concat(HOMES.map(h=>({...h,r:150}))).some(e=>Math.hypot(e.x/Q-x,(e.y/Q-y)*1.2)<(e.r||40)+92)||P.some(p=>Math.hypot(p.x/Q-x,p.y/Q-y)<(p.w/Q+w)*.42))continue;add(k,x,y,w)}
+  PROPS=P;
+}
+const prop=p=>{const m=IMG['p-'+p.k];if(m)ctx.drawImage(m,p.x-p.w/2,p.y-p.w*.93,p.w,p.w)};
+/* apa curge, lava pulsează */
+function mapLife(s,inV){
+  g=ctx;for(let i=0;i<34;i++){const y=((i*57+T*26)%1932),x=lerpT(RIV,y)+Math.sin(i*2.7+y*.02)*26;if(!inV({x:x*Q,y:y*Q},20))continue;const a=.28+.22*Math.sin(T*2+i);ctx.strokeStyle=`rgba(215,255,248,${a.toFixed(2)})`;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x*Q-7,y*Q);ctx.quadraticCurveTo(x*Q,y*Q+4,x*Q+8,y*Q+1);ctx.stroke()}
+  ctx.globalCompositeOperation='lighter';for(const[x,y,z]of[[1290,860,80],[1290,1140,85],[1430,1430,110],[1380,1800,100],[1790,500,60],[1810,1330,60],[1420,560,80],[870,1600,60],[1350,480,50]]){const X=(x+OX2)*Q,Y=y*Q;if(inV({x:X,y:Y},120)){const a=.13+.07*Math.sin(T*1.7+x);soft(X,Y,z*Q*1.3,z*Q*1.5,`rgba(255,110,30,${a.toFixed(3)})`,.1)}
+    for(let i=0;i<3;i++){const t=(T*.22+i/3+x*.01)%1,ex=X+Math.sin(T+i*3+x)*22,ey=Y-t*110;if(inV({x:ex,y:ey},10))e(ex,ey,1.8,1.8,`rgba(255,180,80,${(.8*(1-t)).toFixed(2)})`)}}
+  ctx.globalCompositeOperation='source-over';
+}
+/* zona bazei mele: elipsă verde, ca pe machetă */
+function homeRing(h,me){const c=me?'120,230,90':'110,215,235';ctx.fillStyle=`rgba(${c},.13)`;ctx.strokeStyle=`rgba(${c},${(.65+.2*Math.sin(T*2)).toFixed(2)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(h.x,h.y+4,150,82,0,0,TAU);ctx.fill();ctx.stroke()}
+
+/* ================= CANVAS & CAMERĂ ================= */
+const cv=$('cv'),ctx=cv.getContext('2d');let VW=0,VH=0,D=1,cam={x:HOME.x+130,y:HOME.y,z:.8},ROT=false,OX=0,OY=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){D=Math.min(2.5,devicePixelRatio||1);const w=innerWidth,h=innerHeight,st=$('stage');OX=OY=0;ROT=h>w&&matchMedia('(pointer:coarse)').matches;
+  if(ROT){VW=h;VH=w}else{VW=w;VH=h>w*.72?Math.round(w*.6):h;OY=Math.round((h-VH)/2)}
+  st.classList.toggle('rot',ROT);st.style.cssText=`width:${VW}px;height:${VH}px;transform:${ROT?`translate(${w}px,0) rotate(90deg)`:`translate(0,${OY}px)`}`;cv.width=VW*D;cv.height=VH*D;layout()}
+let WIDE=false,CS=1,CX=0,CY=0;
+function layout(){
+  const cs=getComputedStyle($('hud')),pd=k=>parseFloat(cs['padding'+k])||0,l=pd('Left'),sw=VW-l-pd('Right'),top=(S?46:0)+pd('Top'),h=VH-top-76-pd('Bottom');WIDE=sw>735;CS=Math.max(.05,Math.min(sw/724,h/296,1.7));CX=l+(sw-720*CS)/2;CY=top+(h-296*CS)/2+3*CS;cg=null;
+  for(const b of $('city').children){const q=B[b.dataset.k],s=96*q[5]*CS;b.style.cssText=`left:${CX+q[3]*CS}px;top:${CY+q[4]*CS}px;width:${s}px;height:${s*.88}px`}
+}
+/* simboluri aurii, folosite și în HTML, și pe hartă */
+const GL={base:'M12 1.500l3 5h3v4h2L22.500 21h-7.500v-4.500a3 3 0 0 0-6 0V21H1.500L4 10.500h2v-4h3z',map:'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8.700 5.400v10.900l6.600 2.400V7.900z',swords:'M2.500 2.500l4.500 1L18 14.500l1.800-1.800 1.700 1.700-2.900 2.900 3.400 3.400-1.300 1.300-3.400-3.400-2.900 2.900-1.700-1.700 1.800-1.800L3.500 7zM21.500 2.500l-1 4.500-5 4.300-2.800-2.800L17 3.500zM8.300 12.900l2.800 2.800-1.600 1.500 1.800 1.800-1.700 1.700-2.900-2.900L3.300 22 2 20.700l3.400-3.400-2.900-2.900 1.700-1.700L6 14.500z',ally:'M12 1l9 3.500V12c0 5.500-4 9-9 11-5-2-9-5.500-9-11V4.500zM12 6l-1.900 3.900-4.200.6 3.100 3-.8 4.200L12 15.700l3.800 2-.8-4.200 3.100-3-4.200-.6z',bag:'M8 6V4.500A2.500 2.500 0 0 1 10.500 2h3A2.500 2.500 0 0 1 16 4.500V6h2a3 3 0 0 1 3 3v12.500H3V9a3 3 0 0 1 3-3zM10 6h4V4.300h-4zM5 11.500v1.800h5v2.400h4v-2.400h5v-1.800z',quest:'M6 2h14a2 2 0 0 1 2 2v3h-4v12a3 3 0 0 1-3 3H4a2 2 0 0 1-2-2v-2h3V4a2 2 0 0 1 1-2zM8 6.500v1.900h7V6.500zM8 10.500v1.900h7v-1.900zM8 14.500v1.900h5v-1.900z',flask:'M8.500 2h7v2H14v5l6.300 10a2 2 0 0 1-1.800 3h-13a2 2 0 0 1-1.800-3L10 9V4H8.500zM8.600 15l-1.900 3.500h10.600L15.400 15z',crate:'M2 4h20v5H2zM3 10.300h18V21H3zM9 12.500v2h6v-2z',foe:'M3 2c0 4 1 5 3 6.200a7 7 0 0 1 12 0C20 7 21 6 21 2c2 5 1.300 9-2 11 0 3-1 4.200-3 5.200V22H8v-3.800C6 17.200 5 16 5 13 1.700 11 1 7 3 2zM7.500 11.500l3.500 1.700a2 2 0 0 1-3.500-1.700zM16.500 11.500L13 13.200a2 2 0 0 0 3.500-1.700z',gem:'M7 3h10l5 7-10 12L2 10z',leaf:'M3 21C1.500 9 8 2 21 2c0 13-5 19-14 17l4-7z',bolt:'M14 1L4 13h6l-2 10L20 9h-7z',up:'M12 3l9 10h-5v8H8v-8H3z'};
+const svg=(n,z=22)=>`<svg class="gl" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#gg)" fill-rule="evenodd" d="${GL[n]}"/></svg>`;
+const GP={};const glyph=(n,x,y,z,c)=>{const p=GP[n]=GP[n]||new Path2D(GL[n]);ctx.save();ctx.translate(x-z/2,y-z/2);ctx.scale(z/24,z/24);ctx.fillStyle=c;ctx.fill(p,'evenodd');ctx.restore()};
+const BI={hq:'base',lab:'flask',depot:'crate',mine:'gem',bar:'swords',react:'bolt',farm:'leaf',turret:'ally'};
+/* etichetă de hartă: insignă rotundă și panglică închisă cu bordură de bronz; păstrează mărimea la orice zoom */
+let TAGS=[];const tag=(...a)=>TAGS.push(a);
+function drawTag(x,y,t,sub,gl,c,hot){
+  const k=clamp(1/cam.z,.8,1.75);ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.textAlign='left';ctx.font='700 13px Barlow,sans-serif';const a=ctx.measureText(t).width;ctx.font='600 12px Barlow,sans-serif';const b=sub?ctx.measureText(sub).width:0,w=Math.max(a,b)+38,h=sub?31:22,X=-w/2,Y=-h/2;
+  ctx.beginPath();ctx.moveTo(X+10,Y);ctx.lineTo(X+w-7,Y);ctx.lineTo(X+w,0);ctx.lineTo(X+w-7,-Y);ctx.lineTo(X+10,-Y);ctx.closePath();ctx.fillStyle=hot===2?'rgba(38,86,40,.95)':hot?'rgba(74,22,20,.93)':'rgba(42,18,30,.9)';if(hot===2){ctx.shadowColor='#8dff6a';ctx.shadowBlur=12}ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=hot===2?'#a9f08a':hot?'#ffd257':'#c98f4c';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.beginPath();ctx.arc(X+11,0,12.500,0,TAU);ctx.fillStyle='#e0a95e';ctx.fill();ctx.beginPath();ctx.arc(X+11,0,10.700,0,TAU);ctx.fillStyle=c;ctx.fill();glyph(gl,X+11,0,13,'#fff6e4');
+  ctx.font='700 13px Barlow,sans-serif';ctx.fillStyle=hot===1||hot===true?'#ffd257':'#fff3e6';ctx.fillText(t,X+28,sub?-2:4.500);if(sub){ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle='#e6b98a';ctx.fillText(sub,X+28,11)}ctx.restore()}
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+/* ruta: puncte fine de-a lungul drumului, săgeată la capăt și timpul rămas */
+function route(o,X,Y,c,sp){
+  const p=[o.x,o.y].concat(o.pt||[],[X,Y]),D2=pathLen(o,X,Y);if(D2<40)return;const P=smooth(p.length===4?[p[0],p[1],(p[0]+p[2])/2+(p[3]-p[1])*.1,(p[1]+p[3])/2-(p[2]-p[0])*.1,p[2],p[3]]:p),k=clamp(1/cam.z,.8,1.6),n=p.length;
+  ctx.save();ctx.lineCap=ctx.lineJoin='round';ctx.setLineDash([.1,10*k]);ctx.lineDashOffset=still?0:-T*22;for(const[q,w]of[['rgba(42,18,30,.6)',6.500],[c,3.800]]){ctx.strokeStyle=q;ctx.lineWidth=w*k;ctx.stroke(P)}ctx.setLineDash([]);
+  ctx.translate(X,Y);ctx.rotate(Math.atan2(Y-p[n-3],X-p[n-4]));ctx.scale(k,k);ctx.fillStyle=c;ctx.strokeStyle='#2a121e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-12,-8);ctx.lineTo(-8,0);ctx.lineTo(-12,8);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+  /* timpul stă pe drum, puțin în fața armatei */
+  let l=Math.min(D2*.5,150*k),x=p[0],y=p[1];for(let i=2;i<n;i+=2){const d=Math.hypot(p[i]-x,p[i+1]-y);if(d>=l||i===n-2){const t=Math.min(1,l/(d||1));x+=(p[i]-x)*t;y+=(p[i+1]-y)*t;break}l-=d;x=p[i];y=p[i+1]}
+  ctx.save();ctx.translate(x,y-16*k);ctx.scale(k,k);label(mmss(D2/sp),0,4,c==='#ff5a4d'?'#ffb3aa':'#ffd257',13,'rgba(42,18,30,.92)');ctx.restore()}
+const spd=a=>(84+42*(a.c[2]-a.c[3])/(sum(a.c)||1))*(a.re?3:1)*(a.st==='home'?1.5:1);
+/* profil: nivel din experiența eroilor, VIP din misiuni și șefi, putere din tot ce ai */
+const xpAll=()=>S.xp[0]+S.xp[1]+S.xp[2], plv=()=>1+Math.floor(Math.sqrt(xpAll()/60)), vip=()=>Math.min(12,Math.floor(S.q/2)+S.boss.length);
+const power=()=>{let p=0;for(let i=0;i<4;i++){let n=S.troops[i];for(const a of mine())n+=a.c[i];p+=n*[12,11,11,14][i]*(1+.2*(S.tier[i]-1))}for(const k of BK)p+=90*Math.pow(S.b[k],1.7);for(let h=0;h<3;h++)if(hopen(h))p+=hl(h)*120+S.eq[h].reduce((a,v)=>a+v*v*90,0);return Math.round(p)};
+const dots=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.');
+const k1=v=>v<1000?String(Math.floor(v)):(Math.floor(v/100)/10).toFixed(v<10000?1:0).replace('.',',')+'k';
+let vfx=[];
+const vx=(k,x,y,w,al=1,rot=0)=>{const m=IMG['x-'+k];if(!m)return;ctx.save();ctx.globalAlpha=clamp(al,0,1);ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(m,-w/2,-w/2,w,w);ctx.restore()};
+const spawn=(k,x,y,w,d,rot=0,wait=0)=>vfx.push({k,x,y,w,d,rot,t:-wait});
+const label=(s,x,y,c,z,bg)=>{ctx.lineWidth=1.2;ctx.strokeStyle='#d59a55';ctx.font=`700 ${z}px Barlow,sans-serif`;ctx.textAlign='center';if(bg){const w=ctx.measureText(s).width;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2-7,y-z*.95,w+14,z*1.35,z*.6);ctx.fill();ctx.stroke()}ctx.fillStyle=c;ctx.fillText(s,x,y)};
+/* fiecare armată e desenată ca trupe separate, așezate în formație; numărul lor urmează pierderile din luptă */
+let dead=[];
+const BX=[36,-12,14,-44];
+function troop(b,f,cx,cy,face,foe,dt,size){
+  const n=sum(b.c),k=n?clamp(Math.round(3+Math.sqrt(n)*1.3),3,size||24):0,v=b.v=b.v||[],F2=b.form||0;
+  for(let u=0;u<4;u++){const want=b.c[u]>.4?Math.max(1,Math.round(b.c[u]/n*k)):0;let have=v.filter(q=>q.u===u);
+    while(have.length>want){const q=have.pop();v.splice(v.indexOf(q),1);if(foe)dead.push({f,u,x:q.x,y:q.y,t:0,face})}
+    for(let i=have.length;i<want;i++){const q={u,x:cx,y:cy,s:Math.random()*6,hit:0,re:0};v.push(q)}
+    have=v.filter(q=>q.u===u);const per=F2===1&&u===0?8:u===2?6:5;
+    have.forEach((q,i)=>{const row=Math.floor(i/per),m=Math.min(per,have.length-row*per),ly=(i%per-(m-1)/2)*(u===2&&F2!==1?21:F2===1?11:14);let lx=BX[u]-row*17;if(F2===2)lx+=14-Math.abs(ly)*.75;
+      let tx=cx+face*lx,ty=cy+ly+(i%2)*3;
+      if(foe&&(u===0||u===2)){const mx=cx+(foe.x-cx)*.5,my=cy+(foe.y-cy)*.5;tx=mx-face*(12+row*20+(i%2)*12);ty=my+ly*1.75}
+      if(q.hit>0){tx+=face*10;q.hit-=dt}if(q.re>0){tx-=face*5;q.re-=dt}
+      const z=Math.min(1,dt*(foe?5:8)),ox=q.x;q.x+=(tx-q.x)*z;q.y+=(ty-q.y)*z;q.mv=Math.abs(tx-ox)>2.5})}
+}
+function drawTroop(b,f,face,busy){
+  for(const q of b.v.slice().sort((p,q)=>p.y-q.y)){const w=q.u===3?54:q.u===0?44:40,h=still?0:Math.abs(Math.sin(T*(busy?10:8)+q.s))*(busy||q.mv?3.2:.8);
+    e(q.x,q.y+7,w*.3,4.5,'#5a1f2a66');ctx.save();ctx.translate(q.x,q.y-h);ctx.scale(face,1);if(q.hit>0)ctx.rotate(.16);ctx.drawImage(unit(f,q.u),-w/2,-w*.76,w,w*.97);ctx.restore()}
+}
+const hpbar=(x,y,w,p,c)=>{ctx.fillStyle='#2b1424';ctx.fillRect(x-w/2-2,y-2,w+4,9);ctx.fillStyle=c;ctx.fillRect(x-w/2,y,w*clamp(p,0,1),5)};
+function group(a,f,ring,face){
+  g=ctx;const fight=a.foe||a.hit&&a.hit.foe===a?(a.foe||a.hit):null;
+  ctx.strokeStyle=ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(a.x,a.y+6,66,38,0,0,TAU);ctx.stroke();ctx.fillStyle=ring+'22';ctx.fill();
+  if(a.frenzy>0)vx('rage',a.x,a.y-12,190,.95);
+  troop(a,f,a.x,a.y,face,fight,FD,armies.length>2?15:armies.length>1?19:24);drawTroop(a,f,face,!!fight||a.st==='move'||a.st==='home');
+  if(fight&&a.n0)hpbar(a.x,a.y-64,80,sum(a.c)/a.n0,ring==='#d3263a'?'#ff5a4d':'#7fe3c4');
+  if(a.stun>0)vx('stasis',a.x,a.y-10,170,1,T*.6);
+  if(a.shield>0)vx('shield',a.x,a.y-16,180,.75+.15*Math.sin(T*6));
+}
+let FD=.016;
+function drawMap(){
+  const s=cam.z=Math.max(cam.z,VW/TW,VH/H);cam.x=clamp(cam.x,VW/2/s,TW-VW/2/s);cam.y=clamp(cam.y,VH/2/s,H-VH/2/s);
+  ctx.fillStyle='#8a3a30';ctx.fillRect(0,0,VW,VH);ctx.save();
+  if(shake>0&&!still)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);if(!terr)terrain();{const k=terr.width/TW,x=cam.x-VW/2/s,y=cam.y-VH/2/s;ctx.drawImage(terr,x*k,y*k,VW/s*k,VH/s*k,x,y,VW/s,VH/s)}g=ctx;
+  const inV=(o,m=170)=>Math.abs(o.x-cam.x)<VW/2/s+m&&Math.abs(o.y-cam.y)<VH/2/s+m;if(!PROPS)props();if(!still)mapLife(s,inV);
+  for(const p of PL())homeRing(HOMES[p.slot],p.id===ME);
+  for(const a of armies)if(a.st!=='fight'&&a.st!=='gather'&&(a.tgt||a.st==='move'||a.st==='home'))route(a,a.tx,a.ty,a.o===ME?'#ffe14d':'#7fe3f5',spd(a));
+  if(raid&&!raid.hit)route(raid,raid.hx,raid.hy,'#ff5a4d',RSP);
+  for(const b of ents)if(b.aim){const q=1-b.aim.t/2.4;ctx.fillStyle='#e0182d44';ctx.strokeStyle='#ff3b30';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(b.aim.x,b.aim.y,BR,BR/1.6,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#ff3b3088';ctx.beginPath();ctx.ellipse(b.aim.x,b.aim.y,BR*q,BR/1.6*q,0,0,TAU);ctx.fill()}
+  for(const p of dead){const t=p.t/.9;ctx.save();ctx.globalAlpha=1-t;ctx.translate(p.x-p.face*t*14,p.y);ctx.rotate(-p.face*Math.min(1.4,t*4));ctx.drawImage(unit(p.f,p.u),-20,-30,40,39);ctx.restore()}
+  const list=PROPS.filter(p=>inV(p,p.w)).map(p=>[p.y-6,()=>prop(p)]);list.push(...ents.filter(n=>inV(n)).map(n=>[n.y,()=>ent(n)]));for(const p of PL()){const h=HOMES[p.slot],f=p.fac,me=p.id===ME;list.push([h.y,()=>{ctx.globalAlpha=p.on?1:.5;
+    const q=me?S.b:{hq:p.hq||1,bar:p.hq||1,turret:p.hq||1};bput('turret',f,stg(q.turret),h.x-78,h.y+19,84);bput('bar',f,stg(q.bar),h.x+80,h.y+19,84);bput('hq',f,stg(q.hq),h.x,h.y+21,150);ctx.globalAlpha=1;tag(h.x,h.y-122,me?'Baza ta':'Baza lui '+p.name,'','base',me?'#3f9a4e':'#2d8ba0',me?2:0)}])}
+  for(const a of armies)list.push([a.y,()=>{group(a,a.fac,sel===a?'#ffe14d':a.o===ME?'#ffffff':'#7fe3f5',a.foe?(a.foe.x<a.x?-1:1):a.dir);label((a.o===ME?'':nameOf(a.o)+' ')+Math.ceil(sum(a.c)),a.x,a.y+62,a.o===ME?'#ffd257':'#9beeff',15,'rgba(42,18,30,.92)')}]);
+  if(raid)list.push([raid.y,()=>{group(raid,raid.fac,'#d3263a',raid.hit?(raid.hit.x<raid.x?-1:1):raid.dir||-1);label('Raid '+Math.ceil(sum(raid.c)),raid.x,raid.y+62,'#fff',15,'rgba(150,24,30,.94)')}]);
+  TAGS=[];list.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());TAGS.sort((a,b)=>(a[6]?1:0)-(b[6]?1:0)).forEach(t=>drawTag(...t));
+  for(const p of shots){if(p.t<0)continue;const t=p.t/p.d,x=p.x+(p.a-p.x)*t,y=p.y+(p.b-p.y)*t-(p.arc||0)*4*t*(1-t);
+    if(p.sg&&p.f!==1){e(x,y,p.w+3,p.w+3,F[p.f].a+'88');e(x,y,p.w,p.w,'#fff3c4')}
+    else if(p.f===1){e(x,y,p.w+1.5,p.w+1.5,'#3f6b12');e(x-1,y-1,p.w,p.w,'#c6f04a')}
+    else{const q=Math.max(0,t-(p.f===2?.6:.3));ctx.lineCap='round';for(const[c,w]of p.f===2?[['#5ff0d066',p.w*3],['#d9fff4',p.w]]:[['#ff9a3d88',p.w*2],['#fff3c4',p.w*.8]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p.x+(p.a-p.x)*q,p.y+(p.b-p.y)*q);ctx.lineTo(x,y);ctx.stroke()}}}
+  for(const p of vfx){if(p.t<0)continue;const t=p.t/p.d;if(p.k==='slash'){ctx.globalAlpha=1-t;ctx.strokeStyle='#fff6e0';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x-p.rot*8,p.y,16,20,0,p.rot>0?-1.1+t:Math.PI-1.1+t,p.rot>0?.5+t:Math.PI+.5+t);ctx.stroke();ctx.globalAlpha=1;continue}vx(p.k,p.x,p.y,p.w*(p.k==='muzzle'?1:.45+.75*Math.sqrt(t)),t<.5?1:2-2*t,p.rot)}
+  for(const p of fx){if(p.t<0)continue;ctx.globalAlpha=clamp(2.2-p.t*1.2,0,1);label(p.s,p.x,p.y-Math.max(0,p.t)*26,p.c,p.big?20:17,'#2b1424');ctx.globalAlpha=1}
+  ctx.restore();
+}
+function ent(n){
+  const M=(t,w)=>IMG['m-'+t]&&(ctx.drawImage(IMG['m-'+t],n.x-w/2,n.y+16-w,w,w),1);
+  if(n.t==='node'){
+    if(!alive(n))return;if(!M(['min','bio','ener'][n.k],88)){const c=RC[n.k];e(n.x+6,n.y+8,34,12,'#8a3a3055');
+    if(n.k===0){d(`M${n.x-26} ${n.y+8}l8-34 12 8 3 26z`,c);d(`M${n.x-6} ${n.y+10}l8-50 14 14 2 36z`,'#a8f1f7');d(`M${n.x+14} ${n.y+10}l8-26 9 26z`,'#2fa9bd')}
+    if(n.k===1)for(const[x,y,s]of[[-16,4,13],[14,6,15],[0,-8,17]]){d(`M${n.x+x-4} ${n.y+y}h8v10h-8z`,'#f2e3c8');e(n.x+x,n.y+y-4,s,s*.8,'#6f9e2a');e(n.x+x-3,n.y+y-8,s*.55,s*.35,c)}
+    if(n.k===2){e(n.x,n.y+4,30,14,'#8a2f22');e(n.x,n.y+3,23,10,'#ff8a2b');e(n.x-2,n.y+2,14,6,'#ffe08a');for(let i=0;i<3;i++){const t=(T*.5+i/3)%1;ctx.globalAlpha=(1-t)*.6;e(n.x+(i-1)*9,n.y-t*44,6+t*8,6+t*8,'#ffd9a8');ctx.globalAlpha=1}}}
+    tag(n.x,n.y+38,RES[n.k],fmt(n.amt),['gem','leaf','bolt'][n.k],['#1f7f95','#4d8a2a','#c06a1c'][n.k]);return}
+  const hit=n.hit&&n.hit.foe===n?n.hit:null,hf=hit?(hit.x<n.x?-1:1):-1;
+  const guard=k=>{if(!hit){n.v=null;return}troop(n,n.fac,n.x+hf*26,n.y+4,hf,hit,FD,k);drawTroop(n,n.fac,hf,1);if(n.n0)hpbar(n.x,n.y-(n.t==='base'?122:66),n.t==='base'?120:84,sum(n.c)/n.n0,'#ff5a4d')};
+  if(n.t==='boss'){
+    if(!alive(n)){M('ruin',120);return}
+    const w=165+n.i*18,b=still?0:Math.sin(T*2.4)*4;e(n.x,n.y+10,w*.42,w*.14,'#3a0f1a88');if(n.rg)vx('rage',n.x,n.y-26,w*1.5,.9);
+    ctx.save();ctx.translate(n.x+(n.aim?Math.sin(T*40)*2:0),n.y-b);ctx.scale(hf,1);ctx.drawImage(unit(n.fac,0,1),-w/2,-w*.86,w,w*.97);ctx.restore();
+    if(n.stun>0)vx('stasis',n.x,n.y-30,w*1.2,1,T*.6);
+    hpbar(n.x,n.y-w*.86-12,130,sum(n.c)/n.n,'#ff5a4d');tag(n.x,n.y+52,n.name,'Șef  ·  viață '+Math.ceil(sum(n.c)/n.n*100)+'%','foe','#c2501c',true);return}
+  if(n.t==='base'){
+    const on=alive(n),f=on?n.fac:S.fac;e(n.x,n.y+8,120,42,F[f].k+'66');const st=n.x>2000?4:3;bput('turret',f,st,n.x-86,n.y+25,84);bput('react',f,st,n.x+86,n.y+25,84);bput('hq',f,st,n.x,n.y+23,st>3?146:160);
+    tag(n.x,n.y+60,on?F[n.fac].n:'Bază cucerită',on?'Bază  ·  '+Math.ceil(sum(n.c)):'',on?'foe':'base',on?'#a81f2c':'#3f9a4e',!on);if(on)guard(26);return}
+  if(!alive(n)){M('ruin',112)||e(n.x,n.y,34,13,'#6b2a2a88');return}
+  const cs=n.l<3?n.l-1:n.l<4?2:['post','nest','ring'][n.fac],cw=[112,134,146][cs]||132+n.l*5,ci=IMG['c-'+cs];
+  if(ci)ctx.drawImage(ci,n.x-cw/2,n.y+34-cw,cw,cw);else ctx.drawImage(bld('bar',n.fac),n.x-38,n.y-52,76,70);
+  if(hit)guard(18);else{n.v=null;const m=n.c.indexOf(Math.max(...n.c)),z=cw*.42;for(const[q,u,f]of[[-1,m,1],[1,(m+1)%3,-1]]){const b=still?0:Math.abs(Math.sin(T*1.6+n.id+q));e(n.x+q*z,n.y+27,12,4,'rgba(25,10,5,.4)');ctx.save();ctx.translate(n.x+q*z,n.y+26-b);ctx.scale(-f,1);ctx.drawImage(unit(n.fac,u),-19,-31,38,37);ctx.restore()}}
+  if(n.stun>0)vx('stasis',n.x,n.y-10,150,1,T*.6);
+  tag(n.x,n.y+52,n.l<3?'Tabără':n.l<4?'Palisadă':['Avanpost','Cuib','Cerc de piatră'][n.fac],'Nivel '+n.l+'  ·  '+Math.ceil(sum(n.c)),'foe','#a81f2c');
+}
+function sky(hz){
+  g=ctx;const k=ctx.createLinearGradient(0,0,0,hz);k.addColorStop(0,'#f2a56f');k.addColorStop(1,'#ffd9a0');ctx.fillStyle=k;ctx.fillRect(0,0,VW,hz+2);
+  const R=Math.min(VW,560)*.17,px=VW*.7;e(px,hz*.62,R,R,'#f7c08a');e(px-R*.12,hz*.62-R*.06,R*.84,R*.86,'#fbd3a2');ctx.save();ctx.translate(px,hz*.62);ctx.rotate(-.35);ctx.strokeStyle='#e5865a';ctx.lineWidth=R*.09;ctx.beginPath();ctx.ellipse(0,0,R*1.6,R*.32,0,-.35,Math.PI+.35);ctx.stroke();ctx.restore();
+  const m=(b,h,c,o)=>{let p=`M0 ${b}`;for(let x=-60+o;x<VW+80;x+=150)p+=`L${x} ${b}L${x+22} ${b-h}L${x+74} ${b-h-7}L${x+92} ${b-h*.4}L${x+124} ${b-h*.45}L${x+140} ${b}`;d(p+`L${VW} ${b}z`,c)};
+  m(hz,hz*.24,'#e8946a',20);m(hz+4,hz*.14,'#c9633f',-50);
+}
+const cover=(m,ay)=>{const z=Math.max(VW/m.width,VH/m.height),w=m.width*z,h=m.height*z;ctx.imageSmoothingQuality='high';ctx.drawImage(m,(VW-w)/2,(VH-h)*ay,w,h)};
+/* solul bazei: se desenează o singură dată (drumuri, pământ bătătorit, umbre, pietricele) */
+const PATHS={lab:[240,106,262,150,300,162],depot:[460,102,452,150,420,162],bar:[142,214,210,234,274,190],mine:[580,190,520,216,447,188],react:[285,290,298,245,322,208],farm:[445,288,436,240,400,208],turret:[658,284,560,264,438,202]};
+const LINKS=[[150,226,186,290,268,292],[604,200,652,232,660,268],[224,112,150,136,138,200],[-40,300,70,300,128,228],[770,140,660,170,606,188],[462,294,560,316,650,290]];
+const qp=(p,t)=>{const u=1-t;return[u*u*p[0]+2*u*t*p[2]+t*t*p[4],u*u*p[1]+2*u*t*p[3]+t*t*p[5]]};
+const soft=(x,y,a,b,c,m=.35)=>{const k=g.createRadialGradient(0,0,0,0,0,1);k.addColorStop(0,c);k.addColorStop(m,c);k.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.save();g.translate(x,y);g.scale(a,b);g.fillStyle=k;g.fillRect(-1,-1,2,2);g.restore()};
+const pebble=(x,y,s,r)=>{e(x+s*.3,y+s*.35,s*1.1,s*.5,'rgba(60,20,10,.35)');e(x,y,s,s*.68,['#a85f41','#c07a55','#8d4a35'][Math.floor(r*3)]);e(x-s*.2,y-s*.25,s*.55,s*.3,'rgba(255,214,170,.45)')};
+/* drum organic: margini moi, urme și pietre, nu o linie dreaptă */
+function road(path,w,al=1){g.lineCap=g.lineJoin='round';for(const[k,c]of[[1.7,'rgba(110,48,24,.10)'],[1.35,'rgba(120,56,30,.16)'],[1,'rgba(240,186,132,.34)'],[.72,'rgba(248,204,152,.30)'],[.3,'rgba(255,224,180,.16)']]){g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w*k;g.stroke(path)}g.globalAlpha=1}
+let cg=null;
+function cityGround(){
+  cg=document.createElement('canvas');cg.width=VW*D;cg.height=VH*D;const o=g;g=cg.getContext('2d');g.scale(D,D);const r=rng(23);
+  if(IMG.base){const m=IMG.base,z=Math.max(VW/m.width,VH/m.height)*1.04,w=m.width*z,h=m.height*z;g.imageSmoothingQuality='high';g.drawImage(m,(VW-w)/2,(VH-h)*.3,w,h)}else{g.fillStyle='#d9774f';g.fillRect(0,0,VW,VH)}
+  g.save();g.translate(CX,CY);g.scale(CS,CS);
+  soft(360,196,330,120,'rgba(236,170,118,.22)',.2);
+  for(const l of LINKS)road(new Path2D(`M${l[0]} ${l[1]}Q${l[2]} ${l[3]} ${l[4]} ${l[5]}`),13,.8);
+  for(const k in PATHS){const l=PATHS[k];road(new Path2D(`M${l[0]} ${l[1]}Q${l[2]} ${l[3]} ${l[4]} ${l[5]}`),19)}
+  const ring=new Path2D();ring.ellipse(360,176,98,38,0,0,TAU);road(ring,22);
+  for(const l of Object.values(PATHS).concat(LINKS))for(let i=0;i<9;i++){const t=r(),[x,y]=qp(l,t),s=r()<.5?-1:1;pebble(x+(r()-.5)*6,y+s*(9+r()*7),1+r()*2.2,r())}
+  for(let i=0;i<26;i++){const t=r()*TAU;pebble(360+Math.cos(t)*(108+r()*10),176+Math.sin(t)*(45+r()*6),1.2+r()*2.4,r())}
+  /* urme mici de pași pe poteci */
+  for(const l of Object.values(PATHS))for(let i=1;i<14;i++){const[x,y]=qp(l,i/14);e(x+(i%2?3:-3),y,1.7,1,'rgba(110,50,28,.28)')}
+  for(const k of BK){const q=B[k],s=q[5],x=q[3],y=q[4]-9;soft(x,y+3,78*s,30*s,'rgba(150,76,46,.42)',.45);soft(x-8,y+2,60*s,20*s,'rgba(236,176,124,.30)',.3);
+    soft(x+5,y,62*s,20*s,'rgba(25,10,5,.55)',.38);for(let i=0;i<15;i++){const t=r()*TAU;pebble(x+Math.cos(t)*(58+r()*16)*s,y+Math.sin(t)*(20+r()*7)*s+2,1.2+r()*2.8,r())}
+    if(S.fac)for(let i=0;i<2;i++){const t=r()*TAU,a=x+Math.cos(t)*64*s,b=y+Math.sin(t)*22*s+3;d(`M${a} ${b}l${2+r()*2} ${-3-r()*3} 3 4z`,S.fac===1?'#7d4038':'#8f7ad0')}}
+  g.restore();g=o;
+}
+/* viața mărunță a bazei */
+function cityLife(){
+  const f=S.fac,q=k=>[B[k][3],B[k][4]];g=ctx;
+  const PK=['mine','farm','react','bar','lab','turret','depot'];
+  for(let i=0;i<9;i++){const k=PK[i%7],l=PATHS[k],sp=.055+(i%3)*.012,u=(T*sp+i*.37)%2,t=u<1?u:2-u,[x,y]=qp(l,t),[x2]=qp(l,clamp(t+(u<1?.03:-.03),0,1)),w=f===1?17:15,car=k in PR&&u<1;
+    e(x,y+2,w*.32,2.4,'rgba(25,10,5,.4)');ctx.save();ctx.translate(x,y-Math.abs(Math.sin(T*9+i))*1.2);ctx.scale(x2<x?-1:1,1);ctx.drawImage(unit(f,f===1?0:f===2?2:1),-w/2,-w*.85,w,w*.97);ctx.restore();if(car){const c=RC[PR[k]];e(x,y-w*.95,2.8,2.8,c);e(x-.8,y-w*.95-.9,1,1,'#fff')}}
+}
+function cityFx(){
+  g=ctx;const x=0,y=0,f=S.fac,on=(k,fn)=>{const st=stg(S.b[k]);ctx.save();ctx.translate(B[k][3],B[k][4]);ctx.scale(SF[st],SF[st]);fn(st);ctx.restore()};
+  on('react',st=>{ctx.globalCompositeOperation='lighter';const h=st<2?42:62,w=st<2?20:30;soft(x,y-h,w+Math.sin(T*3)*3,w-2+Math.sin(T*3)*3,'rgba(255,130,30,.28)',.1);
+    for(let i=0;i<5;i++){const t=(T*.32+i/5)%1;soft(x+Math.sin(i*4+T)*9*w/30+(i-2)*8*w/30,y-h-18-t*36,5+t*9,5+t*9,`rgba(255,150,70,${(.30*(1-t)).toFixed(3)})`,.1)}});
+  on('mine',st=>{ctx.globalCompositeOperation='lighter';const P=st<2?[[[5,-20],[11,-26]],[[-14,-52],[20,-50]],[[13,-62],[22,-68]]][f]:f?[[-26,-52],[4,-82],[24,-58],[-8,-66],[14,-44]]:[[22,-52],[30,-60],[34,-46]];
+    P.forEach((p,i)=>{const t=(T*.55+i*.37)%1,s=Math.sin(t*Math.PI)*(st<2?4.5:6),a=p[0],b=p[1];ctx.strokeStyle=`rgba(210,255,255,${Math.sin(t*Math.PI)})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(a-s,b);ctx.lineTo(a+s,b);ctx.moveTo(a,b-s);ctx.lineTo(a,b+s);ctx.stroke()})});
+  on('farm',st=>{ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const t=(T*.16+i/5)%1;e(x+Math.sin(T*.8+i*2)*24,y-(st<2?22:40)-t*46,1.5,1.5,`rgba(170,255,130,${(1-t).toFixed(2)})`)}});
+  on('lab',st=>{if(st<2)return;const ax=f===0&&st===2?-12:22,ay=f===0&&st===2?-72:-80;for(let i=0;i<3;i++){const t=(T*.5+i/3)%1;ctx.strokeStyle=`rgba(150,240,255,${(.7*(1-t)).toFixed(2)})`;ctx.lineWidth=1.6;ctx.beginPath();if(ax<0)ctx.arc(ax-8,ay,4+t*17,2.9,4.3);else ctx.arc(ax,ay,4+t*17,-1.1,.25);ctx.stroke()}
+    const a=T*1.1,dx=x+Math.cos(a)*46,dy=y-58+Math.sin(a)*13;e(dx,dy,3.4,2.4,F[f].k);e(dx,dy-.6,2,1.4,F[f].a);e(dx,dy+34,3,1.2,'rgba(25,10,5,.22)')});
+  on('turret',()=>{if(T%1.6<.5)e(x+2,y-86,2.4,2.4,'#ff5038')});
+}
+/* transformarea: clădirea veche tremură și se aprinde, apoi apare cea nouă */
+let MORPH=null;
+function cityB(k,q,st,s0){
+  const x=q[3],y=q[4]-s0*.018,m=MORPH&&MORPH.k===k?(T-MORPH.t)/1.7:2;
+  if(st===4){const a=.2+.06*Math.sin(T*1.6+x);ctx.save();ctx.globalCompositeOperation='lighter';soft(x,y-s0*.12,s0*.8,s0*.3,`rgba(255,190,70,${a.toFixed(3)})`,.3);ctx.restore()}
+  if(GD&&GD.k===k){const u=still?.4:T*.9%1;for(const o of[u,(u+.5)%1]){ctx.strokeStyle=`rgba(255,225,80,${(1-o).toFixed(2)})`;ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(x,y-8,s0*(.36+.3*o),s0*(.14+.12*o),0,0,TAU);ctx.stroke()}}
+  if(m<0||m>=1||still){bput(k,S.fac,st,x,y,s0)}
+  else{const a=clamp(m/.38,0,1),n=clamp((m-.38)/.62,0,1);
+    if(!n)bput(k,S.fac,Math.max(1,st-1),x+Math.sin(T*70)*2.2*a,y,s0*(1-.06*a));
+    else{const p=1+.28*Math.exp(-n*7)*Math.cos(n*16);ctx.save();ctx.translate(x,y);ctx.scale(2-p,p);bput(k,S.fac,st,0,0,s0);ctx.restore()}
+    ctx.save();ctx.globalCompositeOperation='lighter';soft(x,y-s0*.35,s0*(.35+.6*a),s0*(.35+.6*a),`rgba(255,225,150,${(n?(1-n)**2:a*.8).toFixed(3)})`,.3);ctx.restore();
+    if(n){ctx.strokeStyle=`rgba(255,215,110,${(1-n).toFixed(2)})`;ctx.lineWidth=5*(1-n)+.5;ctx.beginPath();ctx.ellipse(x,y-6,s0*(.4+n*.75),s0*(.16+n*.3),0,0,TAU);ctx.stroke();
+      for(let i=0;i<16;i++){const u=i*2.4,v=.5+(i*37%10)/12;e(x+Math.cos(u)*s0*.8*n*v,y-s0*.3+Math.sin(u)*s0*.35*n*v-s0*.8*n*(1-n)*v,2.8*(1-n),2.8*(1-n),i%3?'#ffd257':'#fff')}
+      for(let i=0;i<8;i++){const u=i/8*TAU;soft(x+Math.cos(u)*s0*(.4+n*.35),y-4+Math.sin(u)*s0*.16,s0*.16*(1+n),s0*.1*(1+n),`rgba(238,180,130,${(.5*(1-n)).toFixed(2)})`,.2)}}}
+}
+function drawCity(){
+  if(!cg)cityGround();ctx.drawImage(cg,0,0,VW,VH);ctx.save();ctx.translate(CX,CY);ctx.scale(CS,CS);g=ctx;
+  const n=S.troops,un=[];for(let u=0;u<4;u++)for(let i=0;i<Math.min(4,Math.ceil(n[u]/12));i++)un.push(u);
+  const pr=()=>un.forEach((u,i)=>{const x=34+(i%8)*13+(i>7?6:0),y=262+Math.floor(i/8)*17,b=still?0:Math.max(0,Math.sin(T*3+i*1.7))*2;e(x,y+1,8,3,'rgba(25,10,5,.4)');ctx.drawImage(unit(S.fac,u),x-12,y-21-b,24,23)});
+  let lf=0;for(const k of BK.slice().sort((a,b)=>B[a][4]-B[b][4])){const q=B[k],st=stg(S.b[k]),s0=104*q[5]*(1+.025*((S.b[k]-1)%3)),s=s0*SF[st];if(!lf&&q[4]>195){lf=1;cityLife()}
+    cityB(k,q,st,s0);
+    const pb=(o,y,c)=>{const p=clamp(1-(o.e-Date.now())/o.d,0,1);col('#d9a05a');ctx.fillRect(q[3]-36,y-1,72,10);col('#2a121e');ctx.fillRect(q[3]-35,y,70,8);col(c);ctx.fillRect(q[3]-34,y+1,68*p,6)};
+    if(S.build&&S.build.k===k)pb(S.build,q[4]-s*.92,'#ffd257');if(k==='bar'&&S.train)pb(S.train,q[4]-s*.8,'#7fe3c4')}
+  pr();if(!still)cityFx();ctx.restore();
+}
+function drawIntro(){
+  if(IMG.start){cover(IMG.start,.55);return}
+  const hz=VH*.42;ctx.fillStyle='#d9774f';ctx.fillRect(0,0,VW,VH);sky(hz);col('#d9774f');ctx.fillRect(0,hz,VW,VH);
+  const z=Math.min(VH*.4,VW*.2);[[0,0,.5],[2,0,.86],[1,0,.68]].forEach(([f,u,o],i)=>{const x=VW*o,y=hz+VH*(i===2?.1:.06),b=still?0:Math.sin(T*2+i*2)*3,s=z*(i===2?1.15:1);e(x,y+4,s*.4,s*.1,'#8a3a3077');ctx.save();ctx.translate(x,y-b);if(o>.8)ctx.scale(-1,1);ctx.drawImage(unit(f,u,1),-s/2,-s*.92,s,s);ctx.restore()});
+}
+
+/* ================= CONTROL TACTIL ================= */
+const at=v=>ROT?[v.clientY,VH-v.clientX]:[v.clientX-OX,v.clientY-OY];
+/* glisoarele native nu știu de scena rotită, deci le conducem noi */
+for(const n of['touchstart','touchmove'])document.addEventListener(n,v=>{const i=v.target;if(!ROT||i.type!=='range')return;v.preventDefault();const b=i.getBoundingClientRect(),f=clamp((v.touches[0].clientY-b.top-9)/(b.height-18),0,1);i.value=Math.round(+i.min+f*(i.max-i.min));i.dispatchEvent(new Event('input',{bubbles:true}))},{passive:false});
+const pt=new Map();let moved=0,pinch=0;
+cv.addEventListener('pointerdown',v=>{pt.set(v.pointerId,at(v));moved=pt.size>1?99:0;pinch=0;try{cv.setPointerCapture(v.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',v=>{const p=pt.get(v.pointerId);if(!p||view!=='map')return;const q=at(v),dx=q[0]-p[0],dy=q[1]-p[1];p[0]=q[0];p[1]=q[1];moved+=Math.abs(dx)+Math.abs(dy);
+  if(pt.size===1){if(moved>8){cam.x-=dx/cam.z;cam.y-=dy/cam.z}}
+  else{const[a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.z=clamp(cam.z*q/pinch,.4,1.6);pinch=q;cam.x-=dx/2/cam.z;cam.y-=dy/2/cam.z}});
+cv.addEventListener('pointerup',v=>{const n=pt.size;pt.delete(v.pointerId);pinch=0;if(n===1&&moved<=8&&view==='map'&&S){const q=at(v);tap((q[0]-VW/2)/cam.z+cam.x,(q[1]-VH/2)/cam.z+cam.y)}});
+cv.addEventListener('pointercancel',v=>{pt.delete(v.pointerId);pinch=0});
+cv.addEventListener('wheel',v=>{if(view==='map')cam.z=clamp(cam.z*Math.exp(-v.deltaY*.001),.4,1.6)},{passive:true});
+function tap(x,y){
+  const near=(o,r)=>Math.hypot(o.x-x,(o.y-14)-y)<Math.max(r,26/cam.z);
+  const a=mine().find(a=>near(a,46));if(a){sel=sel===a?null:a;ui();return}
+  if(raid&&near(raid,48))return target(raid);
+  const n=ents.filter(n=>alive(n)&&near(n,n.r+12)).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0];if(n)return target(n);
+  if(Math.hypot(HOME.x-x,HOME.y-30-y)<80){if(sel&&armies.includes(sel)){act('home',sel);sel=null;ui()}else go('city');return}
+  const al=PL().find(p=>p.id!==ME&&Math.hypot(HOMES[p.slot].x-x,HOMES[p.slot].y-30-y)<80);if(al)return allySheet(al.id);
+  if(sel)act('go',sel,[Math.round(x),Math.round(y)]);
+}
+function order(a,t){close();act('ord',a,t);ui()}
+
+/* ================= INTERFAȚĂ ================= */
+const ico=(n,z)=>`<img class="ic" src="img/i-${n}.webp" alt=""${z?` style="width:${z}px;height:${z}px"`:''}>`,icon=i=>ico(['min','bio','ener'][i]);
+const AI=[['missile','shield','ener'],['egg','claw','bio'],['glass','prism','min']];
+const costs=c=>`<div class="cost">${c.map((v,i)=>`<span class="${S.res[i]<v?'no':''}">${icon(i)}${fmt(v)}</span>`).join('')}</div>`;
+let tt;const toast=s=>{const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+let sh=null,sig='';
+function sheet(fn,sg){sh={fn,sg};sig='';$('shade').hidden=$('sheet').hidden=false;$('sheet').scrollTop=0;sheetUp()}
+function close(){sh=null;$('shade').hidden=$('sheet').hidden=true}
+function sheetUp(){if(!sh)return;const n=sh.sg();if(n!==sig){sig=n;const r=sh.fn();$('sheet').classList.toggle('wide',!!r.w);$('sheet').innerHTML='<button id="x" aria-label="Închide">✕</button>'+r.h;$('x').onclick=close;fillC($('sheet'));r.on&&r.on()}
+  $('sheet').querySelectorAll('[data-e]').forEach(b=>{const l=(+b.dataset.e-Date.now())/1000,q=+b.dataset.d/1000;b.firstChild.style.width=clamp(100-l/q*100,0,100)+'%';b.lastChild.textContent=tm(l)})}
+const bar=o=>`<div class="bar" data-e="${o.e}" data-d="${o.d}"><i></i><b></b></div>`;
+
+let GD=null;
+function guide(k,sel){close();if(view!=='city')go('city');GD=null;const b=sel==='#up'?S.build:sel==='#tg'?S.train:null;
+  if(b&&(b.k===k||sel==='#tg')){toast((sel==='#tg'?'Trupele se antrenează deja: încă ':B[k][0]+' se construiește deja: încă ')+tm(Math.max(1,Math.ceil((b.e-Date.now())/1000))));return}
+  GD={k,sel};ui()}
+/* după deschiderea ferestrei, săgeata trece pe buton */
+function guideBtn(k){if(!GD)return;if(GD.k!==k){GD=null;ui();return}const b=$('sheet').querySelector(GD.sel);if(!b)return;b.classList.add('gdb');const s=$('sheet');s.scrollTop=Math.max(0,b.offsetTop+b.offsetHeight+16-s.clientHeight);b.addEventListener('click',()=>{GD=null;ui()})}
+function openB(k){
+  if(view!=='city')go('city');
+  let u=0,n=0;const effect=()=>{const l=S.b[k];if(k in PR)return`Acum ${prod(k).toFixed(1).replace('.',',')}/s, apoi ${(prod(k)*1.38).toFixed(1).replace('.',',')}/s.`;
+    return{hq:`Armată de maximum ${acap()} trupe, apoi ${acap()+30}.${l<4?' La nivelul 4 primești al doilea erou.':l<7?' La nivelul 7 primești al treilea erou.':''}`,lab:`Bonus de atac acum: ${6*(l-1)}%.`,depot:`Capacitate acum: ${fmt(cap())} din fiecare.`,bar:`Lot de maximum ${batch()} trupe.`,turret:`Apărare acum: +${12*l}%.`}[k]};
+  sheet(()=>{
+    const l=S.b[k],c=cost(k),lock=k!=='hq'&&l>S.b.hq,b=S.build;const sg=`<div class="stg">${[1,2,3,4].map(i=>`<span class="${i===stg(l)?'on':i>stg(l)?'lk':''}"><canvas data-s="b,${BK.indexOf(k)},${i}"></canvas><small>${['1–3','4–6','7–9','10–12'][i-1]}</small></span>`).join('')}</div>`;let h=`<h2>${B[k][0]}, nivel ${l}</h2><p>${B[k][1]} ${effect()}</p>${k==='bar'?'':sg}`;
+    if(k==='bar'){
+      if(S.train)h+=`<h3>Se antrenează: ${S.train.n} ${F[S.fac].u[S.train.u]}</h3>`+bar(S.train);
+      else h+=`<div class="hs">${[0,1,2,3].map(i=>`<button data-u="${i}" class="${i===u?'on':''}" ${uopen(i)?'':'disabled'} aria-label="${F[S.fac].u[i]}"><canvas data-s="u,${S.fac},${i}"></canvas></button>`).join('')}</div><b id="un"></b><input type="range" id="tn" min="0" aria-label="Număr de trupe"><div id="tc"></div><button class="go w" id="tg"></button>`;
+      if(!uopen(3))h+=`<p>${F[S.fac].u[3]} se deblochează la Cazarmă nivel 4.</p>`;h+='<h3 style="margin-top:16px">Îmbunătățire</h3>'+sg}
+    if(b&&b.k===k)h+=bar(b);
+    else if(l>=MAXL)h+='<p>Nivel maxim atins.</p>';
+    else h+=costs(c)+`<button class="go w" id="up" ${lock||b||!can(c)?'disabled':''}>${lock?'Ridică întâi Centrul de comandă':b?'Constructorii sunt ocupați':can(c)?ico('hammer')+'Îmbunătățește '+ico('clock')+tm(btime(k)):'Resurse insuficiente'}</button>`;
+    if(k==='lab')h+='<h3 style="margin:20px 0 4px">Rangul trupelor</h3><p>Fiecare rang dă +20% viață și atac.</p>'+[0,1,2,3].map(i=>{const t=S.tier[i],q=tcost(i),nl=tlab(i);return`<div class="tr"><canvas data-s="u,${S.fac},${i}"></canvas><div><b>${F[S.fac].u[i]}, rang ${RANK[t-1]}</b>${t<4?costs(q):'<small>Rang maxim</small>'}</div>${t<4?`<button class="go" data-t="${i}" ${l<nl||!can(q)?'disabled':''}>${l<nl?'Nivel '+nl:'Rang '+RANK[t]}</button>`:''}</div>`}).join('');
+    return{h,on(){guideBtn(k);
+      $('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,q=tcost(i);if(!can(q)||S.b.lab<tlab(i))return;pay(q);S.tier[i]++;sfx('done');toast(F[S.fac].u[i]+': rang '+RANK[S.tier[i]-1]);save();ui();sheetUp()});
+      const up=$('up');if(up)up.onclick=()=>{if(S.build||!can(c))return;pay(c);const t=btime(k)*1000;S.build={k,e:Date.now()+t,d:t};save();ui();if(k!=='bar')close();else sheetUp()};
+      const r=$('tn');if(!r)return;const mx=()=>Math.min(batch(),...ucost(u).map((v,i)=>Math.floor(S.res[i]/v)));
+      const dr=()=>{r.max=Math.max(0,mx());r.value=n;n=+r.value;$('un').textContent=`${F[S.fac].u[u]}: ${ROLE[u].toLowerCase()}`;$('tc').innerHTML=costs(ucost(u).map(v=>Math.ceil(v*n)));$('tg').disabled=n<1;$('tg').innerHTML=n<1?'Resurse insuficiente':`Antrenează ${n} ${ico('clock')}${tm(utime(u)*n)}`};
+      n=n||mx();dr();r.oninput=()=>{n=+r.value;dr()};
+      $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{u=+b.dataset.u;n=mx();$('sheet').querySelectorAll('[data-u]').forEach(q=>q.classList.toggle('on',q===b));dr()});
+      $('tg').onclick=()=>{const c=ucost(u).map(v=>v*n);if(n<1||!can(c))return;pay(c);const t=utime(u)*n*1000;S.train={u,n,e:Date.now()+t,d:t};n=0;save();ui();sheetUp()};
+    }}
+  },()=>[S.b[k],S.b.hq,S.build&&S.build.k,S.train&&S.train.e,k==='lab'?S.tier.map((t,i)=>t+''+can(tcost(i))):'',S.b[k]<MAXL&&cost(k).map((v,i)=>S.res[i]>=v)].join());
+}
+const comp=(c,f)=>`<div class="cost">${c.map((v,i)=>v>=.5?`<span><canvas data-s="u,${f},${i}" style="width:26px;height:26px"></canvas>${F[f].u[i]} ${Math.ceil(v)}</span>`:'').join('')}</div>`;
+function target(t){
+  if(t.t!=='node'&&sel&&armies.includes(sel)||t.t==='node'&&sel&&armies.includes(sel)){order(sel,t);return}
+  const node=t.t==='node',name=node?'Zăcământ: '+RES[t.k].toLowerCase():t===raid?'Raid inamic':t.t==='base'?'Baza '+F[t.fac].n:t.t==='boss'?'Șef: '+t.name:'Tabără de nivel '+t.l;
+  let form=target.form||0,h=[0,1,2].find(i=>hopen(i)&&!mine().concat(pend).some(a=>a.h===i)),c=null;
+  const auto=()=>{let m=acap();const s=S.troops.map(Math.floor),n=sum(s);if(n<=m)return s;return s.map(v=>Math.floor(v*m/n))};
+  sheet(()=>{
+    if(t===raid||t.t!=='node'){} let q=`<h2>${name}</h2>`+(node?`<p>Conține ${fmt(t.amt)}. Armata adună și se întoarce singură.</p>`:t.t==='boss'?`<p>Putere cât ${Math.ceil(sum(t.c))} de trupe. Când apare cercul roșu, apasă „Ferește”.</p>`:comp(t.c,t.fac));
+    if(mine().length)q+=mine().map((a,i)=>`<button class="alt w" data-a="${i}">Trimite armata lui ${F[S.fac].h[a.h][0]} (${Math.ceil(sum(a.c))})</button>`).join('');
+    if(h===undefined)return{h:q+'<p>Toți eroii sunt deja pe hartă.</p>',on:bindA};
+    if(sum(S.troops)<1)return{h:q+'<p>Nu ai trupe în bază. Antrenează în Cazarmă.</p><button class="go w" id="tb">Mergi la Cazarmă</button>',on(){bindA();$('tb').onclick=()=>openB('bar')}};
+    c=c||auto();
+    q+=`<div class="hs h3">${[0,1,2].map(i=>{const x=F[S.fac].h[i],o=mine().concat(pend).some(a=>a.h===i);return`<button data-h="${i}" class="${i===h?'on':''}" ${!hopen(i)||o?'disabled':''}><canvas data-s="f,${S.fac},${i}"></canvas><span>${x[0].split(' ')[0]}<br><small>${hopen(i)?'nivel '+hl(i):'Centru '+HU[i]}</small></span></button>`}).join('')}</div>`;
+    q+=`<div class="fo">${FORM.map((f,i)=>`<button data-o="${i}" class="${i===form?'on':''}">${f.n}</button>`).join('')}<small id="fd"></small></div>`;
+    q+=[0,1,2,3].map(i=>`<div class="ur" ${S.troops[i]<1?'hidden':''}><canvas data-s="u,${S.fac},${i}"></canvas><div><b>${F[S.fac].u[i]}</b><small>${ROLE[i].split(', ')[1]}</small></div><output id="o${i}"></output><input type="range" id="s${i}" min="0" max="${Math.floor(S.troops[i])}" value="${c[i]}" aria-label="${F[S.fac].u[i]}"></div>`).join('');
+    q+=`<div id="ft"><div class="odds" id="od"></div><button class="go w" id="snd"></button></div>`;
+    return{h:q,on(){bindA();const dr=()=>{c.forEach((v,i)=>{$('o'+i).textContent=v;$('s'+i).value=v});$('fd').textContent=FORM[form].d;const n=sum(c);$('snd').disabled=!n;$('snd').innerHTML=`${ico(node?'hammer':'swords')}${node?'Adună':'Atacă'} cu ${n} din maximum ${acap()}`;
+        if(!node&&n){const p=predict(c,h,t,form);$('od').textContent=p<0?'Estimare: înfrângere':p>.75?'Estimare: victorie ușoară':p>.4?'Estimare: victorie cu pierderi':'Estimare: la limită';$('od').style.color=p<0?'var(--bad)':p>.4?'var(--good)':'var(--hot)'}else $('od').textContent=''};
+      dr();$('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{form=target.form=+b.dataset.o;$('sheet').querySelectorAll('[data-o]').forEach(q=>q.classList.toggle('on',q===b));dr()});[0,1,2,3].forEach(i=>$('s'+i).oninput=v=>{c[i]=Math.min(+v.target.value,acap()-sum(c)+c[i]);dr()});
+      $('sheet').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;$('sheet').querySelectorAll('[data-h]').forEach(q=>q.classList.toggle('on',q===b));dr()});
+      $('snd').onclick=()=>{if(!sum(c)||c.some((v,i)=>v>S.troops[i]))return;c.forEach((v,i)=>S.troops[i]-=v);const a={uid:Math.random().toString(36).slice(2,10),o:ME,sl:PL().find(p=>p.id===ME).slot,fac:S.fac,hx:HOME.x,hy:HOME.y,pr:prage(h),h,c:c.slice(),lost:[0,0,0,0],load:[0,0,0],form,tier:S.tier.slice(),n0:sum(c),x:HOME.x,y:HOME.y+20,rage:0,shield:0,frenzy:0,dir:1,atk:patk(h),def:pdef(h),st:'move'};if(guest()){a.pt=Date.now();pend.push(a);NET.send('host',{c:['new',{uid:a.uid,h:a.h,c:a.c,form:a.form,tier:a.tier,n0:a.n0,atk:a.atk,def:a.def,pr:a.pr},ref(t)]});close();save();ui()}else{armies.push(a);order(a,t)}if(view!=='map')go('map')};
+    }}
+  },()=>[mine().length,h,S.troops.map(Math.floor)].join());
+  function bindA(){$('sheet').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>order(mine()[+b.dataset.a],t))}
+}
+/* raritatea eroului dă rama portretului și cât atac primește la fiecare nivel */
+const HR=[['Rar','r1',.04],['Epic','r2',.045],['Legendar','r3',.05]];
+const hcost=h=>[150,130,170].map(v=>Math.round(v*Math.pow(1.3,hl(h)-1))), hcap=()=>S.b.hq*3;
+/* un upgrade de erou costă resurse și îl duce exact la nivelul următor */
+function heroUp(h){const c=hcost(h),l=hl(h);if(!can(c)||l>=hcap())return;pay(c);S.xp[h]=Math.max(S.xp[h],40*l*l);sfx('done');toast(F[S.fac].h[h][0]+': nivelul '+hl(h));save();ui();sheetUp()}
+function rankUp(i){const q=tcost(i);if(S.tier[i]>3||!can(q)||S.b.lab<tlab(i))return;pay(q);S.tier[i]++;sfx('done');toast(F[S.fac].u[i]+': rang '+RANK[S.tier[i]-1]);save();ui();sheetUp()}
+const hframe=(i,big)=>`<span class="hf ${HR[i][1]} ${big?'big':''} ${hopen(i)?'':'lk'}"><canvas data-s="f,${S.fac},${i}"></canvas><em>${hopen(i)?hl(i):svg('ally',14)}</em></span>`;
+const upBtn=h=>{const l=hl(h),mx=l>=hcap(),ok=can(hcost(h));return`<button class="go up2" data-hu="${h}" ${mx||!ok?'disabled':''}>${svg('up',14)}${mx?'Centru '+(S.b.hq+1):'Upgrade'}</button>`};
+const bindH=()=>{$('sheet').querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>heroUp(+b.dataset.hu));$('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>heroSheet(+b.dataset.w))};
+const hsig=()=>[S.troops.map(Math.floor),S.b.hq,S.b.lab,S.xp,S.eq,S.tier,[0,1,2].map(h=>can(hcost(h))),[0,1,2,3].map(i=>can(tcost(i)))].join();
+function armySheet(){sheet(()=>({w:1,h:`<h2>Armata ta</h2><div class="hc">${F[S.fac].h.map((x,i)=>`<div class="hcard ${HR[i][1]}">${hframe(i)}<b>${x[0]}</b><small class="rr">${HR[i][0]}</small>${hopen(i)?`<small>${x[1]}</small><span class="eqs">${S.eq[i].map((e,k)=>`<i style="--c:${e?RAR[e-1][1]:'#6b4350'}">${ico(SLOT[k][2],18)}</i>`).join('')}</span><button class="alt" data-w="${i}">Echipează</button><span class="mc">${hcost(i).map((v,j)=>`<span class="${S.res[j]<v?'no':''}">${icon(j)}${k1(v)}</span>`).join('')}</span>${upBtn(i)}`:`<small>Se deblochează la Centru nivel ${HU[i]}</small>`}</div>`).join('')}</div><h3 style="margin:16px 0 6px">Trupe în bază</h3>`+[0,1,2,3].map(i=>{const t=S.tier[i],nl=tlab(i);return`<div class="tr"><span class="uf"><canvas data-s="u,${S.fac},${i}"></canvas><em>${RANK[t-1]}</em></span><div><b>${F[S.fac].u[i]}  ·  ${Math.floor(S.troops[i])}</b><small>${ROLE[i]}</small>${t<4&&S.b.lab>=nl?costs(tcost(i)):''}</div>${t<4?`<button class="go up2" data-t="${i}" ${S.b.lab<nl||!can(tcost(i))?'disabled':''}>${S.b.lab<nl?'Laborator '+nl:svg('up',14)+'Upgrade'}</button>`:'<small>Rang maxim</small>'}</div>`}).join('')+'<button class="alt w" id="tb">Antrenează trupe</button>',on(){bindH();$('tb').onclick=()=>openB('bar');$('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>rankUp(+b.dataset.t))}}),hsig)}
+function heroSheet(h){const x=F[S.fac].h[h];sheet(()=>{const l=hl(h),a=(l-1)*(l-1)*40,b=l*l*40;
+  let q=`<button class="bk" id="bk" aria-label="Înapoi la armată">‹</button><h2 style="padding-left:44px">${x[0]}</h2><div class="hd">${hframe(h,1)}<div><b class="rr ${HR[h][1]}">${HR[h][0]}, nivel ${l}</b><small>${x[1]}: ${x[2]}</small><small>Fiecare nivel dă +${String(HR[h][2]*100).replace('.',',')}% atac</small><div class="bar"><i style="width:${(S.xp[h]-a)/(b-a)*100}%"></i><b>${Math.floor(S.xp[h]-a)} / ${b-a} experiență</b></div></div></div><div class="hu">${l<hcap()?costs(hcost(h)):'<small>Ridică întâi Centrul de comandă</small>'}${upBtn(h)}</div>`;
+  q+=SLOT.map((s,k)=>{const e=S.eq[h][k];return`<div class="tr"><span class="it" style="--c:${e?RAR[e-1][1]:'#5d3150'}">${ico(s[2],36)}</span><div><b>${s[0]}${e?' '+RAR[e-1][0].toLowerCase():': gol'}</b><small>${e?'+'+Math.round(EQ[k][e]*100)+'% '+s[1]:'crește '+s[1]}</small><div class="cost">${S.inv[k].map((n,i)=>n?`<button class="pk" style="--c:${RAR[i][1]}" data-k="${k}" data-r="${i+1}">${RAR[i][0]} +${Math.round(EQ[k][i+1]*100)}% (${n})</button>`:'').join('')}</div></div></div>`}).join('');
+  const m=S.inv.some(v=>v[0]>2||v[1]>2||v[2]>2);q+=`<button class="alt w" id="mg" ${m?'':'disabled'}>${m?'Combină câte 3 identice într-unul mai bun':'Adună 3 obiecte identice ca să le combini'}</button><p>Obiectele cad din tabere, baze și mai ales de la șefi. Se schimbă la următoarea plecare din bază.</p>`;
+  return{w:1,h:q,on(){bindH();$('bk').onclick=armySheet;$('sheet').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,v=+b.dataset.r,o=S.eq[h][k];S.inv[k][v-1]--;if(o)S.inv[k][o-1]++;S.eq[h][k]=v;sfx('done');save();ui();sheetUp()});
+    $('mg').onclick=()=>{for(const v of S.inv)for(let i=0;i<3;i++)while(v[i]>2){v[i]-=3;v[i+1]++}sfx('done');save();sheetUp()}}}},()=>JSON.stringify([h,S.inv,hsig()]))}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function menu(){let q=0;sheet(()=>({h:`<h2>Profil</h2><div class="avs">${[0,1,2].map(i=>`<button data-av="${i}" class="${i===ava()?'on':''}" ${hopen(i)?'':'disabled'} aria-label="${F[S.fac].h[i][0]}"><canvas data-s="f,${S.fac},${i}"></canvas></button>`).join('')}</div><div class="st"><div><b>${plv()}</b><small>Nivel</small></div><div><b>${vip()}</b><small>VIP, +${2*vip()}% resurse</small></div><div><b>${dots(power())}</b><small>Putere</small></div></div><button class="go w" id="cp">${NET?'Camera ta: '+NET.code:'Joacă cu prietenii'}</button><button class="alt w" id="mu">Sunet: ${mute?'oprit':'pornit'}</button><button class="alt w" id="ex">Mută progresul pe alt dispozitiv</button><button class="alt w" id="rs">${q?'Sigur? Șterge tot și alege altă rasă':'Joc nou'}</button><p style="margin-top:14px">Progresul se salvează în acest browser. Cât timp ești plecat, baza produce resurse până la 8 ore.</p>`,on(){$('sheet').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.av=+b.dataset.av;save();ui();sheetUp()});$('cp').onclick=coopSheet;$('ex').onclick=moveSheet;$('mu').onclick=()=>{mute=!mute;try{localStorage.setItem('praf-rosu-mut',mute?'1':'0')}catch(e){}sig='';sheetUp()};$('rs').onclick=()=>{if(!q){q=1;sig='';sheetUp();return}leave();try{localStorage.removeItem(KEY)}catch(e){}S=null;armies=[];raid=null;close();intro()}}}),()=>'m'+q+ava())}
+const lsName=()=>{try{return localStorage.getItem('praf-rosu-nume')||''}catch(e){return''}};
+function copy(t,ok){const f=()=>toast('Nu pot copia aici. Selectează textul și copiază-l.');try{navigator.clipboard.writeText(t).then(()=>toast(ok),f)}catch(e){f()}}
+function coopSheet(){
+  sheet(()=>{
+    if(!SRV)return{h:'<h2>Joacă cu prietenii</h2><p>Modul în echipă merge doar pe site-ul jocului, unde rulează serverul. Aici joci singur.</p>'};
+    if(!NET)return{h:`<h2>Joacă cu prietenii</h2><p>Până la 3 jucători pe aceeași hartă. Baza și trupele tale rămân ale tale.</p><label>Numele tău<input id="cn" maxlength="14" autocomplete="off" value="${esc(lsName())}"></label><button class="go w" id="cc">Creează o cameră</button><label style="margin-top:14px">Ai primit un cod?<input id="ck" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Cod din 5 semne" value="${esc(coopSheet.code||'')}"></label><button class="alt w" id="ci">Intră în cameră</button>`,
+      on(){const run=async code=>{const n=$('cn').value.trim()||'Jucător',bs=[$('cc'),$('ci')];try{localStorage.setItem('praf-rosu-nume',n)}catch(e){}bs.forEach(b=>b.disabled=true);try{await join(n,code);coopSheet.code='';sheetUp()}catch(e){toast(e instanceof TypeError?'Serverul nu răspunde. Încearcă din nou.':e.message);bs.forEach(b=>b.disabled=false)}};
+        $('cc').onclick=()=>run();$('ci').onclick=()=>{const c=$('ck').value.trim().toUpperCase();c.length===5?run(c):toast('Codul are 5 semne')}}};
+    const link=location.origin+location.pathname+'?c='+NET.code;
+    return{h:`<h2>Camera ${NET.code}</h2><p>Trimite linkul sau codul. Prietenii intră din orice browser.</p><button class="go w" id="sh">Trimite linkul</button>`+PL().map(p=>`<div class="tr"><canvas data-s="u,${p.fac},0"></canvas><div><b>${esc(p.name)}${p.id===ME?' (tu)':''}</b><small>${F[p.fac].n}${p.on?'':', deconectat'}${p.id===NET.hid?', ține partida':''}</small></div>${p.id!==ME?`<button class="alt" data-g="${p.id}">Ajută</button>`:''}</div>`).join('')+`<h3 style="margin:14px 0 6px">Mesaje rapide</h3><div class="cost">${SAY.map((t,i)=>`<button class="pk" style="--c:var(--p3)" data-y="${i}">${t}</button>`).join('')}</div><button class="alt w" id="lv">Ieși din cameră</button>`,
+      on(){$('sh').onclick=()=>{if(navigator.share)navigator.share({title:'Praf Roșu',text:'Hai în echipă! Cod: '+NET.code,url:link}).catch(()=>{});else copy(link,'Link copiat')};$('lv').onclick=()=>{leave();close();toast('Ai ieșit din cameră')};
+        $('sheet').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>allySheet(b.dataset.g));$('sheet').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{NET.send('all',{e:{k:'say',i:+b.dataset.y}});toast('Trimis: '+SAY[b.dataset.y])})}}
+  },()=>NET?JSON.stringify([NET.code,NET.hid,PL().map(p=>[p.id,p.on,p.name])]):'x'+SRV)}
+function allySheet(id){let am=200;sheet(()=>{const p=NET&&NET.pl[id];if(!p)return{h:'<h2>Aliatul a plecat</h2>'};
+  return{h:`<h2>Baza lui ${esc(p.name)}</h2><p>${F[p.fac].n}, Centru nivel ${p.hq||1}. Trimite-i resurse din ale tale.</p><div class="fo">${[200,500,1000].map(v=>`<button data-v="${v}" class="${v===am?'on':''}">${v}</button>`).join('')}</div>`+RES.map((n,i)=>`<button class="alt w" data-r="${i}" ${S.res[i]<am?'disabled':''}>${icon(i)} Trimite ${am} ${n.toLowerCase()}</button>`).join(''),
+    on(){$('sheet').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{am=+b.dataset.v;sheetUp()});$('sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,q=[0,0,0];if(S.res[i]<am)return;q[i]=am;pay(q);NET.send(id,{e:{k:'gift',r:q}});toast('Trimis lui '+p.name);save();ui();sheetUp()})}}},()=>JSON.stringify([am,S.res.map(v=>v>=am),!!(NET&&NET.pl[id])]))}
+function moveSheet(){const pk=()=>btoa(unescape(encodeURIComponent(JSON.stringify(packed()))));sheet(()=>({h:'<h2>Mută progresul</h2><p>Copiază codul de aici și lipește-l în joc pe celălalt dispozitiv sau pe site.</p><button class="go w" id="m1">Copiază codul meu</button><label style="margin-top:16px">Lipește un cod<textarea id="m2" rows="3" autocomplete="off"></textarea></label><button class="alt w" id="m3">Încarcă progresul din cod</button><p>Încărcarea înlocuiește progresul de aici.</p>',on(){$('m1').onclick=()=>copy(pk(),'Cod copiat');$('m3').onclick=()=>{let o;try{o=JSON.parse(decodeURIComponent(escape(atob($('m2').value.trim()))))}catch(e){}if(!valid(o))return toast('Codul nu e bun');leave();S=o;S.t=Math.min(Date.now(),+S.t||0);save();close();start();toast('Progres încărcat')}}}),()=>'mv')}
+function victory(){sheet(()=>({h:`<h2>Planeta e a ta!</h2><img src="img/win.webp" alt="" style="width:100%;height:190px;object-fit:cover;object-position:50% 45%;border-radius:12px;margin-top:10px"><p>Ai cucerit ambele baze inamice. Poți continua să construiești sau poți încerca altă rasă.</p><button class="go w" id="vk">Continuă</button><button class="alt w" id="vn">Joc nou</button>`,on(){$('vk').onclick=close;$('vn').onclick=menu}}),()=>'v')}
+
+const jump=(o)=>{go('map');cam.x=o.x+20;cam.y=o.y;cam.z=Math.max(cam.z,.8)};
+const findCamp=l=>{const c=ents.filter(n=>n.t==='camp'&&n.l>=l);const o=c.find(alive)||c[0];jump(o)};
+const findNode=()=>jump(ents.find(n=>n.t==='node'&&alive(n))||HOME);
+const findBoss=i=>jump(ents.find(n=>n.t==='boss'&&n.i===i));
+const findBase=()=>jump(ents.find(n=>n.t==='base'&&alive(n))||HOME);
+function go(v){view=v;if(v!=='city')GD=null;$('city').hidden=v!=='city';if(v==='city')close();ui()}
+let armK='';
+function ui(){
+  if(!S)return;$('n-city').classList.toggle('on',view==='city');$('n-map').classList.toggle('on',view==='map');
+  const q=QUESTS[S.q],el=$('quest');
+  if(q){const ok=q[1](S),r=60+S.q*45,k=S.q+(ok?'!':'');if(el.dataset.k!==k){el.dataset.k=k;if(ok)el.classList.remove('min');el.innerHTML=`${svg('quest',26)}<h4>Misiune curentă</h4><span>${q[0]}</span><button class="go">${ok?'Ia răsplata +'+r:'Mergi'}</button><button class="qx" aria-label="Restrânge misiunea">✕</button>`;el.querySelector('.qx').onclick=()=>el.classList.toggle('min');el.querySelector('.go').onclick=()=>{if(!q[1](S))return q[2]();gain([r,r,r]);S.q++;if(S.q===7)raidT=70;toast('+'+r+' din fiecare resursă');save();ui()}}}
+  el.hidden=!q;
+  const my=mine(),ak=view+'|'+my.map(a=>a.h+a.st+a.uid+(sel===a)+danger(a));if(ak!==armK){armK=ak;
+  $('arm').innerHTML=view!=='map'?'':my.map((a,i)=>`<div class="am ${sel===a?'sel':''}"><button data-i="${i}"><canvas data-s="f,${S.fac},${a.h}"></canvas><span><b data-n="${i}"></b><small>${a.form?FORM[a.form].n+', ':''}${{fight:F[S.fac].h[a.h][1],gather:'Adună',home:'Se întoarce',idle:'Așteaptă'}[a.st]||'În marș'}</small></span></button>${a.st==='fight'?`<button class="ab" data-b="${i}">${ico(AI[S.fac][a.h],34)}</button>`:''}${danger(a)?`<button class="hm dg" data-d="${i}">Ferește</button>`:a.st!=='home'?`<button class="hm" data-m="${i}">Acasă</button>`:''}</div>`).join('');
+  fillC($('arm'));const L=my.map(a=>a.uid),AU=i=>armies.find(a=>a.uid===L[i]),AC=(t,i)=>{const a=AU(i);if(a)act(t,a)};
+  $('arm').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const a=AU(b.dataset.i);if(!a)return;sel=sel===a?null:a;if(sel){cam.x=a.x;cam.y=a.y}ui()});
+  $('arm').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>AC('ab',b.dataset.b));
+  $('arm').classList.toggle('tri',my.length>2);
+  $('arm').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>AC('dodge',b.dataset.d));
+  $('arm').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(sel===AU(b.dataset.m))sel=null;AC('home',b.dataset.m);ui()});
+  }
+  for(const b of $('city').children){const k=b.dataset.k;b.className=S.build&&S.build.k===k?'bz':!S.build&&S.b[k]<MAXL&&(k==='hq'||S.b[k]<=S.b.hq)&&can(cost(k))?'up':'';if(GD&&GD.k===k)b.classList.add('gd'); b.querySelector('i').textContent=S.b[k]}
+  live();
+}
+function live(){
+  const my=mine();{const l=plv(),a=60*(l-1)**2,b=60*l*l;$('plv').innerHTML='Lvl '+l+' <em>VIP '+vip()+'</em>';$('pxp').style.width=(xpAll()-a)/(b-a)*100+'%';$('pow').innerHTML=(CS&&WIDE?'Putere: ':svg('swords',12))+dots(power());if($('avc').dataset.k!==S.fac+'.'+ava()+ready){$('avc').dataset.k=S.fac+'.'+ava()+ready;put($('avc'),face(S.fac,ava()))}
+  const bd=(k,t)=>{const e=$('n-'+k).lastChild;e.hidden=!t;if(e.textContent!==String(t||''))e.textContent=t||''};bd('ally',NET?crew():0);bd('inv',S.inv.reduce((a,v)=>a+sum(v),0));bd('quests',QUESTS[S.q]&&QUESTS[S.q][1](S)?'!':0)}
+  const r=rates(),c=cap();S.res.forEach((v,i)=>{const e=$('r'+i),f=v>=c;e.querySelector('b').textContent=k1(v);e.classList.toggle('full',f);e.querySelector('.pb i').style.width=clamp(v/c*100,0,100)+'%';const t=f?' PLIN':'/'+(c>=1000?(c/1000).toFixed(c<9950?1:0).replace('.0','').replace('.',',')+'k':c);if(e.querySelector('small').textContent!==t)e.querySelector('small').textContent=t;e.title=RES[i]+': +'+r[i].toFixed(1).replace('.',',')+'/s'});
+  $('arm').querySelectorAll('[data-n]').forEach(b=>{const a=my[b.dataset.n];if(a)b.textContent=Math.ceil(sum(a.c))});
+  $('arm').querySelectorAll('[data-b]').forEach(b=>{const a=my[b.dataset.b];if(a){b.style.setProperty('--a',a.rage+'%');b.disabled=a.rage<100;b.setAttribute('aria-label',F[S.fac].h[a.h][1])}});
+  $('mw').hidden=view!=='map';if(view==='map')mini();
+  const w=$('warn');w.hidden=!raid;if(raid){const m=pathLen(raid,raid.hx,raid.hy)-90,al=raid.to!==ME;w.textContent=al&&!raid.hit?(m>0?'Raid spre baza lui '+nameOf(raid.to):'Baza lui '+nameOf(raid.to)+' este atacată!'):raid.hit?'Raidul a fost interceptat':m>0?'Raid în '+tm(m/RSP):'Baza este atacată!'}
+}
+$('top').innerHTML=RES.map((n,i)=>`<div class="r fr" id="r${i}">${icon(i)}<span><b></b><i class="pb"><i style="background:${RC[i]}"></i></i><small></small></span><button class="plus" aria-label="Mărește depozitul de ${n.toLowerCase()}">+</button></div>`).join('');
+$('top').querySelectorAll('.plus').forEach(b=>b.onclick=()=>openB('depot'));
+$('mn').innerHTML='<span class="av"><canvas id="avc"></canvas></span><span class="pi"><b id="plv"></b><i class="pb"><i id="pxp"></i></i><small id="pow"></small></span>';
+const NAV=[['city','Bază','base'],['map','Hartă','map'],['army','Armată','swords'],['ally','Alianță','ally'],['inv','Inventar','bag'],['quests','Misiuni','quest']];
+$('nav').innerHTML='<svg id="nb" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M2 66C30 62 34 40 46 20 54 7 62 3 78 3H522c16 0 24 4 32 17 12 20 16 42 44 46z" fill="url(#ng)" stroke="url(#gb)" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M52 60C58 40 62 9 82 9H518c20 0 24 31 30 51" fill="none" stroke="#e8b56a" stroke-opacity=".28" stroke-width="1.500" vector-effect="non-scaling-stroke"/></svg><div>'+NAV.map(n=>`<button id="n-${n[0]}">${svg(n[2],25)}<span>${n[1]}</span><em hidden></em></button>`).join('')+'</div>';
+$('city').innerHTML=BK.map(k=>`<button data-k="${k}"><span>${svg(BI[k],15)}${{hq:'Centru',bar:'Cazarmă'}[k]||B[k][0]}<small>Lvl <i></i></small><u>${svg('up',13)}</u></span></button>`).join('');
+for(const b of $('city').children)b.onclick=()=>openB(b.dataset.k);
+/* mini-hartă rotundă: arată tot înălțimea lumii în jurul camerei */
+function mini(){const c=$('mini'),x=c.getContext('2d'),N=c.width,q=N/H,ox=clamp(cam.x-H/2,-160,TW-H+160);x.clearRect(0,0,N,N);x.save();x.beginPath();x.arc(N/2,N/2,N/2-1,0,TAU);x.clip();x.fillStyle='#b4633f';x.fillRect(0,0,N,N);if(terr)x.drawImage(terr,-ox*q,0,TW*q,N);x.fillStyle='rgba(42,18,30,.22)';x.fillRect(0,0,N,N);
+  const p=(o,k,z,sh)=>{const a=(o.x-ox)*q,b=o.y*q;x.fillStyle=k;x.strokeStyle='#2a121e';x.lineWidth=1.500;x.beginPath();if(sh==='d'){x.moveTo(a,b-z);x.lineTo(a+z,b);x.lineTo(a,b+z);x.lineTo(a-z,b);x.closePath()}else x.arc(a,b,z,0,TAU);x.stroke();x.fill()};
+  for(const n of ents)if(alive(n)){if(n.t==='node')p(n,RC[n.k],3.200,'d');else p(n,n.t==='boss'?'#ffb03a':'#ff3f35',n.t==='camp'?3.600:7)}for(const o of PL())p(HOMES[o.slot],o.id===ME?'#5dff8a':'#7fe3f5',7);for(const a of armies)p(a,a.o===ME?'#fff':'#7fe3f5',4);if(raid)p(raid,'#ff00aa',5);
+  x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect((cam.x-VW/2/cam.z-ox)*q,(cam.y-VH/2/cam.z)*q,VW/cam.z*q,VH/cam.z*q);x.restore();$('xy').textContent=`X: ${Math.round(cam.x/4)}, Y: ${Math.round(cam.y/4)}`}
+$('mini').onclick=v=>{const c=$('mini'),p=at(v);let x=0,y=0;for(let n=c;n&&n!==$('stage');n=n.offsetParent){x+=n.offsetLeft+(n!==c?n.clientLeft:0);y+=n.offsetTop+(n!==c?n.clientTop:0)}const ox=clamp(cam.x-H/2,-160,TW-H+160);cam.x=ox+(p[0]-x)/c.offsetWidth*H;cam.y=(p[1]-y)/c.offsetHeight*H};
+function invSheet(){sheet(()=>{const tot=S.inv.reduce((a,v)=>a+sum(v),0),m=S.inv.some(v=>v[0]>2||v[1]>2||v[2]>2);return{h:`<h2>Inventar</h2><p>${tot?'Ai '+tot+' obiecte nefolosite. Le pui pe eroi sau le combini.':'Încă nu ai obiecte. Cad din tabere, baze și mai ales de la șefi.'}</p><div class="gr">${S.inv.map((v,k)=>v.map((n,i)=>`<div class="ic2 ${n?'':'no'}" style="--c:${RAR[i][1]}">${ico(SLOT[k][2],36)}<b>${n}</b><small>${RAR[i][0]}</small></div>`).join('')).join('')}</div><button class="go w" id="mg" ${m?'':'disabled'}>${m?'Combină câte 3 identice':'Îți trebuie 3 obiecte identice'}</button><h3 style="margin:16px 0 4px">Echipează un erou</h3>`+F[S.fac].h.map((x,i)=>`<div class="tr"><canvas data-s="f,${S.fac},${i}" style="border-radius:10px"></canvas><div><b>${x[0]}</b><small>${hopen(i)?S.eq[i].map((e,k)=>e?SLOT[k][0]+' '+RAR[e-1][0].toLowerCase():'').filter(Boolean).join(', ')||'fără echipament':'Centru nivel '+HU[i]}</small></div>${hopen(i)?`<button class="alt" data-w="${i}">Echipare</button>`:''}</div>`).join(''),
+  on(){$('mg').onclick=()=>{for(const v of S.inv)for(let i=0;i<3;i++)while(v[i]>2){v[i]-=3;v[i+1]++}sfx('done');save();sheetUp()};$('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>heroSheet(+b.dataset.w))}}},()=>JSON.stringify([S.inv,S.eq,S.b.hq]))}
+function questSheet(){sheet(()=>({h:`<h2>Misiuni</h2><p>${S.q} din ${QUESTS.length} terminate. La fiecare două misiuni crește nivelul VIP.</p>`+QUESTS.map((q,i)=>i<S.q-2||i>S.q+5?'':`<div class="tr ${i>S.q?'dim':''}"><span class="qd ${i<S.q?'ok':''}">${i<S.q?'✓':i+1}</span><div><b>${q[0]}</b><small>Răsplată: ${60+i*45} din fiecare resursă</small></div>${i===S.q?`<button class="go" id="qg">${q[1](S)?'Ia':'Mergi'}</button>`:''}</div>`).join(''),on(){const b=$('qg');if(b)b.onclick=()=>{close();$('quest').querySelector('.go').click()}}}),()=>S.q+'|'+(QUESTS[S.q]?QUESTS[S.q][1](S):''))}
+const ava=()=>clamp(S.av|0,0,2);
+$('n-city').onclick=()=>go('city');$('n-map').onclick=()=>{if(view==='map'){cam.x=HOME.x+130;cam.y=HOME.y}go('map');close()};$('n-army').onclick=armySheet;$('n-ally').onclick=coopSheet;$('n-inv').onclick=invSheet;$('n-quests').onclick=questSheet;$('mn').onclick=menu;$('shade').onclick=close;
+document.addEventListener('click',v=>v.target.closest('button')&&sfx('tap'));
+addEventListener('keydown',v=>{if(v.key==='Escape')close()});
+
+function intro(){view='intro';$('hud').hidden=true;$('city').hidden=true;$('intro').hidden=false;
+  cards()}
+function cards(){
+  $('facs').innerHTML=F.map((f,i)=>`<button data-f="${i}"><canvas width="312" height="252"></canvas><span><h2>${f.n}</h2><small>${f.d}</small></span></button>`).join('');
+  [...$('facs').children].forEach((b,i)=>{const x=b.firstChild.getContext('2d');x.fillStyle=['#7fb4e8','#e58a5c','#cbbcf2'][i];x.fillRect(0,0,312,252);x.drawImage(unit(i,2,1),4,20,130,126);x.drawImage(unit(i,1,1),176,20,130,126);x.drawImage(unit(i,0,1),66,62,184,178);b.onclick=()=>{S=fresh(i);save();start()}})}
+function start(){
+  $('intro').hidden=true;$('hud').hidden=false;T=0;armies=[];pend=[];dead=[];PROPS=null;raid=null;raidT=S.q>=7?120:150;sel=null;$('quest').dataset.k='';
+  world();terr=null;
+  const aw=clamp((Date.now()-S.t)/1000,0,28800);if(aw>5){const r=rates().map(v=>v*aw);gain(r);if(aw>120)toast('Bine ai revenit! Baza a produs cât ai lipsit.')}
+  finish(Date.now());layout();go('city');coopBoot();
+}
+const valid=s=>s&&s.v===1&&F[s.fac]&&Array.isArray(s.res)&&s.b&&s.troops&&mig(s);
+function boot(x){let s=valid(x)?x:null;if(!s)try{const p=JSON.parse(localStorage.getItem(KEY));if(valid(p))s=p}catch(e){}size();if(s){S=s;start()}else intro()}
+let last=performance.now(),acc=0,sv=0;
+let ready=false;const t0=performance.now();let fw=-1,fh=-1,bad=0;
+function frame(n){
+  requestAnimationFrame(frame); /* prima linie: o eroare într-un cadru nu mai oprește jocul */
+  if(innerWidth!==fw||innerHeight!==fh){fw=innerWidth;fh=innerHeight;size()}
+  if(!ready){if(S)for(const k of BK)need(k,S.fac,stg(S.b[k]));$('lb').style.width=loaded/toLoad*100+'%';if(loaded<toLoad&&n-t0<9000){last=n;return}ready=true;$('load').hidden=true;for(const k in cache)delete cache[k];terr=null;armK='';if(S)ui();else if(view==='intro'){cards();for(const f of[0,1,2])for(const k of BK)need(k,f,1)}}
+  if(VW<50||VH<50||!S&&view!=='intro'){last=n;return} /* salvarea poate veni după primul cadru */
+  try{paint(n)}catch(x){if(!bad++){console.error(x);toast('Eroare de desen: '+x.message)}}
+}
+function paint(n){
+  let dt=clamp((n-last)/1000,0,.1);const gap=(n-last)/1000;last=n;
+  if(S){if(gap>2)gain(rates().map(v=>v*Math.min(gap,28800)));step(dt);netTick(Math.min(gap,1))}else T+=dt;
+  shake=Math.max(0,shake-dt*20);for(const p of shots){p.t+=dt;if(p.t>=p.d)impact(p)}shots=shots.filter(p=>p.t<p.d);for(const p of vfx)p.t+=dt;vfx=vfx.filter(p=>p.t<p.d).slice(-70);if(view!=='map')vfx=[];for(const p of fx)p.t+=dt;for(const p of dead)p.t+=dt;dead=dead.filter(p=>p.t<.9).slice(-60);FD=dt;fx=fx.filter(p=>p.t<1.8);
+  ctx.setTransform(D,0,0,D,0,0);if(view==='map')drawMap();else if(view==='city')drawCity();else drawIntro();
+  acc+=dt;sv+=dt;if(S&&acc>.25){acc=0;live();sheetUp()}if(S&&sv>2){sv=0;ui();save()}}
+addEventListener('resize',size);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({s:packed()}));
+if(hot&&hot.ready)hot.ready(x=>boot(x&&x.s));else boot(hot&&hot.data&&hot.data.s);
+requestAnimationFrame(frame);
+window.__g={get NET(){return NET},get HOME(){return HOME},get T(){return T},get pend(){return pend},join,leave,act,onEv,garr,get S(){return S},get armies(){return armies},get ents(){return ents},step,target,openB,go,jump,cam,get raid(){return raid},get vfx(){return vfx},heroSheet,armySheet,dodge,danger,uopen,patk,TC:tcost,victory,predict,ability,QUESTS,cost,can,setRaid(v){raidT=v}};
+}
+</script>
+</body>
+</html>

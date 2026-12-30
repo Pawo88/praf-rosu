@@ -1,0 +1,8 @@
+{
+  "name": "praf-rosu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Praf Roșu, joc de strategie cu coop",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
