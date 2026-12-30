@@ -231,6 +231,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--hot);margin:0;touch-
 #night{position:fixed;inset:0;background:#10123a;opacity:0;pointer-events:none}#night[hidden]{display:none}
 #pop{position:absolute;left:50%;top:calc(56px + var(--t));transform:translateX(-50%);z-index:5;width:min(420px,56%);padding:9px 12px 10px;border-radius:12px;background:linear-gradient(#4a2432f7,#260f1af7);border:2px solid #ffd257;box-shadow:0 0 22px #ffb03a88;pointer-events:auto;animation:popin .3s}#pop[hidden]{display:none}#pop b{display:block;font-size:17px;color:#ffd98a}#pop small{display:block;font-size:14px;line-height:1.25;margin-top:2px}#pop span{display:flex;gap:8px;margin-top:8px}#pop button{flex:1;min-height:40px;font-size:16px;padding:4px 10px}@keyframes popin{from{opacity:0;transform:translate(-50%,-14px)}}
 .r.full b{color:#ff9b86}#nav{transform:translateX(-50%) scale(.88);transform-origin:50% 100%}
+body:has(#pop:not([hidden])) #toast{margin-top:128px}
 </style>
 </div>
 <script>
@@ -262,7 +263,7 @@ const B={
  react:['Reactor','Produce energie.',[70,40,10],284,294,1],
  farm:['Fermă','Produce biomasă.',[60,20,10],446,292,1],
  turret:['Turelă','Apără baza când vin raiduri.',[90,20,60],662,288,1]};
-const BK=Object.keys(B), PR={mine:0,farm:1,react:2}, MAXL=12;
+const BK=Object.keys(B), PR={mine:0,farm:1,react:2}, MAXL=15;
 const QUESTS=[
  ['Ridică Mina la nivelul 2',s=>s.b.mine>=2,()=>guide('mine','#up')],
  ['Antrenează 15 trupe în Cazarmă',s=>s.st.tr>=15,()=>guide('bar','#tg')],
@@ -285,7 +286,15 @@ const QUESTS=[
  ['Învinge șeful Gardianul Orb',s=>s.boss.includes(2),()=>findBoss(2)],
  ['Cucerește ultima bază inamică',s=>s.won.length>=2,()=>findBase()],
  ['Învinge Magmatar, șeful de echipă',s=>s.boss.includes(3),()=>findBoss(3)],
- ['Ridică Centrul la nivelul 12',s=>s.b.hq>=12,()=>guide('hq','#up')]];
+ ['Ridică Centrul la nivelul 12',s=>s.b.hq>=12,()=>guide('hq','#up')],
+ ['Percheziționează 3 epave',s=>(s.st.wr||0)>=3,()=>jump(ents.find(n=>n.wr&&alive(n)&&seen(n))||ents.find(n=>n.wr&&alive(n))||HOME)],
+ ['Cercetează 4 tehnologii',s=>sum(s.tech)>=4,()=>guide('lab',S.b.lab<3?'#up':'[data-tc]')],
+ ['Oprește 6 raiduri',s=>(s.st.raid||0)>=6,()=>toast('Raidurile vin singure. Ține trupe în bază!')],
+ ['Învinge Matriarha de nivel 2',s=>s.bl[0]>=2,()=>findBoss(0)],
+ ['Prinde o caravană',s=>(s.st.car||0)>=1,()=>toast('Caravanele apar pe hartă din când în când')],
+ ['Învinge Colosul K-7 de nivel 3',s=>s.bl[1]>=3,()=>findBoss(1)],
+ ['Ridică Centrul la nivelul 15',s=>s.b.hq>=15,()=>guide('hq','#up')],
+ ['Învinge Magmatar de nivel 3',s=>s.bl[3]>=3,()=>findBoss(3)]];
 const W=5005,H=1594,HOMES=[{x:480,y:1130},{x:615,y:395},{x:890,y:1345}],HOME={...HOMES[0]};
 /* coop: ME = eu, NET = camera (null când joc singur). Lumea o calculează gazda; ceilalți trimit comenzi și primesc starea. */
 let ME='me',NET=null,SRV=false,wf=0,pend=[];
@@ -293,11 +302,11 @@ const guest=()=>NET&&!NET.host, mine=()=>armies.filter(a=>a.o===ME), PL=()=>NET?
 
 /* ================= STARE ================= */
 let S=null, view='', ents=[], armies=[], raid=null, raidT=150, fx=[], shots=[], sel=null, T=0, shake=0;
-const fresh=f=>({v:1,fac:f,res:[260,220,140],b:{hq:1,lab:1,depot:1,mine:1,bar:1,react:1,farm:1,turret:1},build:null,train:null,troops:[12,8,0,0],xp:[0,0,0],tier:[1,1,1,1],inv:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],eq:[[0,0,0],[0,0,0],[0,0,0]],boss:[],q:0,st:{tr:0,camp:0,gat:0},won:[],end:0,fog:'',t:Date.now()});
+const fresh=f=>({v:1,fac:f,res:[260,220,140],b:{hq:1,lab:1,depot:1,mine:1,bar:1,react:1,farm:1,turret:1},build:null,train:null,troops:[12,8,0,0],xp:[0,0,0],tier:[1,1,1,1],inv:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],eq:[[0,0,0],[0,0,0],[0,0,0]],boss:[],q:0,st:{tr:0,camp:0,gat:0},won:[],end:0,bl:[0,0,0,0],rw:0,tech:[0,0,0,0,0],fog:'',t:Date.now()});
 const KEY='praf-rosu-1';
 const packed=()=>{if(!S)return null;const s=JSON.parse(JSON.stringify(S));s.t=Date.now();for(const a of mine().concat(pend)){for(let i=0;i<4;i++)s.troops[i]+=Math.floor(a.c[i]+a.lost[i]*.5);for(let i=0;i<3;i++)s.res[i]+=a.load[i]}return s};
 /* completează salvările mai vechi cu ce a apărut între timp */
-const mig=s=>{const f=fresh(s.fac);for(const k in f)if(s[k]===undefined)s[k]=f[k];while(s.troops.length<4)s.troops.push(0);while(s.xp.length<3)s.xp.push(0);return s};
+const mig=s=>{if(!s.bl)s.bl=[0,1,2,3].map(i=>(s.boss||[]).includes(i)?1:0);const f=fresh(s.fac);for(const k in f)if(s[k]===undefined)s[k]=f[k];while(s.troops.length<4)s.troops.push(0);while(s.xp.length<3)s.xp.push(0);return s};
 const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(packed())):0}catch(e){}};
 const cap=()=>Math.round(500*Math.pow(1.6,S.b.depot-1)+500);
 const prod=k=>2.4*Math.pow(1.38,S.b[k]-1)*F[S.fac].prod*(1+.02*vip());
@@ -307,13 +316,12 @@ const btime=k=>Math.round((k==='hq'?9:5)*Math.pow(1.5,S.b[k]-1));
 const can=c=>c.every((v,i)=>S.res[i]>=v);
 const pay=c=>c.forEach((v,i)=>S.res[i]-=v);
 const gain=c=>c.forEach((v,i)=>S.res[i]=Math.max(S.res[i],Math.min(cap(),S.res[i]+v)));
-const acap=()=>30+30*S.b.hq, hl=i=>1+Math.floor(Math.sqrt(S.xp[i]/40)), hopen=i=>S.b.hq>=HU[i], uopen=u=>u<3||S.b.bar>=4;
+const acap=()=>30+30*S.b.hq+15*S.tech[2], hl=i=>1+Math.floor(Math.sqrt(S.xp[i]/40)), hopen=i=>S.b.hq>=HU[i], uopen=u=>u<3||S.b.bar>=4;
 const batch=()=>15+10*S.b.bar;
 const ucost=u=>UC[u].map(v=>v*F[S.fac].cost);
 const utime=u=>UT[u]*F[S.fac].time/(1+.12*(S.b.bar-1));
 const patk=h=>F[S.fac].atk*(1+.06*(S.b.lab-1))*(1+HR[h][2]*(hl(h)-1))*(1+EQ[0][S.eq[h][0]]), pdef=h=>1+EQ[1][S.eq[h][1]], prage=h=>1+EQ[2][S.eq[h][2]];
 const tcost=u=>[260,220,260].map(v=>Math.round(v*Math.pow(3.2,S.tier[u]-1))), tlab=u=>S.tier[u]*3;
-function drop(l,min=1){let q=1+(Math.random()<l*.05)+(Math.random()<l*.035)+(Math.random()<l*.015);q=clamp(q,min,4);const k=Math.floor(Math.random()*3);S.inv[k][q-1]++;return SLOT[k][0]+' '+RAR[q-1][0].toLowerCase()}
 const fmt=n=>n>=10000?(n/1000).toFixed(1).replace('.',',')+'k':String(Math.floor(n));
 const tm=s=>{s=Math.max(0,Math.ceil(s));return s<60?s+' s':Math.floor(s/60)+' min '+(s%60?s%60+' s':'')};
 
@@ -326,14 +334,16 @@ const Q=1.1, MX=4880, mir=p=>p.map((v,i)=>i%2?v:MX-v);
 function world(f=S.fac){
   wf=f;const o=[0,1,2].filter(i=>i!==f); ents=[];
   const C=[[985,845,1],[1040,325,1],[565,1245,2],[1410,205,2],[1500,455,3],[1430,625,3],[1185,1335,4],[1545,1345,4],[2045,665,5],[2100,205,5],[2780,205,6],[2820,470,6],[2850,680,6],[2875,985,7],[2735,1385,7],[3390,455,8],[3470,205,8],[3450,625,9],[3695,1335,9],[3840,325,10],[4440,560,10]];
-  C.forEach(([x,y,l],i)=>ents.push({id:i,t:'camp',x:x*Q,y:y*Q,l,fac:o[i%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l),dead:0,r:48}));
+  C.forEach(([x,y,l],i)=>ents.push({id:i,t:'camp',x:x*Q,y:y*Q,l,fac:o[i%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l),tier:Array(4).fill(RT(l)),dead:0,r:48}));
   const N=[[765,885,0],[390,850,1],[850,325,2],[455,525,1],[1000,1200,0],[1240,215,2],[1290,640,0],[1650,470,1],[1640,900,2],[1370,1340,0],[2010,975,1],[2150,1385,2],[2560,1000,0],[2925,850,1],[3240,900,2],[3240,470,0],[3640,215,1],[3335,1340,2]];
   N.forEach(([x,y,k],i)=>{const m=Math.round(420+x*.6);ents.push({id:100+i,t:'node',x:x*Q,y:y*Q,k,max:m,amt:m,dead:0,r:38})});
-  [[2050,465,7,260],[4310,345,10,880]].forEach(([x,y,l,n],i)=>ents.push({id:200+i,t:'base',x:x*Q,y:y*Q,l,fac:o[i],mix:0,atk:eatk(l),c:[.35,.3,.2,.15].map(v=>Math.round(n*v)),dead:S.won.includes(i)?1e12:0,r:74,i}));
-  [['Matriarha',1,1495,1000,5,75],['Colosul K-7',0,3390,1000,8,260],['Gardianul Orb',2,3945,850,10,620],['Magmatar',0,4400,1060,12,740]].forEach(([name,fac,x,y,l,n],i)=>ents.push({id:300+i,t:'boss',name,fac,x:x*Q,y:y*Q,l,i,n,c:[n/4,n/4,n/4,n/4],n0:n,atk:1.15+.1*i,def:1.15,dead:0,r:62,cd:5,idle:0}));
+  [[2050,465,7,260],[4310,345,10,880]].forEach(([x,y,l,n],i)=>ents.push({id:200+i,t:'base',x:x*Q,y:y*Q,l,fac:o[i],mix:0,atk:eatk(l),c:[.35,.3,.2,.15].map(v=>Math.round(n*v)),dead:S.won.includes(i)?1e12:0,r:74,i,tier:Array(4).fill(RT(l))}));
+  [['Matriarha',1,1495,1000,5,75],['Colosul K-7',0,3390,1000,8,260],['Gardianul Orb',2,3945,850,10,620],['Magmatar',0,4400,1060,12,740]].forEach(([name,fac,x,y,l,n],i)=>ents.push({id:300+i,t:'boss',name,fac,x:x*Q,y:y*Q,l,i,n,c:[n/4,n/4,n/4,n/4],n0:n,atk:1.15+.1*i,def:1.15,dead:0,r:62,cd:5,idle:0}));for(const b of ents)if(b.t==='boss'){setBoss(b,S.bl[b.i]);b.c=[1,1,1,1].map(()=>b.n/4);b.n0=b.n}
   /* evenimente: stau ascunse până le pornește gazda */
   [[600,610],[1330,470],[1330,1130],[2010,840],[2870,840],[3560,1130],[3560,470],[4260,620]].forEach(([x,y],i)=>ents.push({id:400+i,t:'node',ev:1,x:x*Q,y:y*Q,k:i%3,max:0,amt:0,dead:1e12,r:42}));
-  [[1130,585,2],[1000,1120,3],[2210,640,5],[2670,640,7],[3520,1150,8],[4210,650,10]].forEach(([x,y,l],i)=>ents.push({id:500+i,t:'camp',ev:1,x:x*Q,y:y*Q,l,fac:o[(i+1)%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l)*1.1,dead:1e12,r:48}));
+  [[1130,585,2],[1000,1120,3],[2210,640,5],[2670,640,7],[3520,1150,8],[4210,650,10]].forEach(([x,y,l],i)=>ents.push({id:500+i,t:'camp',ev:1,x:x*Q,y:y*Q,l,fac:o[(i+1)%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l)*1.1,tier:Array(4).fill(RT(l)),dead:1e12,r:48}));
+  ents.push({id:600,t:'camp',ev:1,mv:1,x:2255,y:560,l:3,fac:o[0],mix:2,c:[0,0,0,0],atk:1,tier:[1,1,1,1],dead:1e12,r:40,pt:[]});
+  [[700,640],[330,930],[1160,930],[1660,250],[1960,430],[760,1360],[2260,920],[2580,620],[3060,330],[3130,1240],[3640,730],[4130,1250],[4620,830]].forEach(([x,y],i)=>ents.push({id:700+i,t:'node',ev:1,wr:1,x:x*Q,y:y*Q,k:i%3,max:1,amt:1,dead:0,r:38}));
 }
 const TR0=[[890,590,1000,660,1180,720,1330,765,1570,765,1740,745,1910,760,2120,772],[890,590,960,510,1100,498,1230,455,1400,350,1500,325,1640,318,1785,292,1930,315,2100,330,2200,440,2215,540,2130,660,2120,772],[2120,772,2300,780,2440,795],[890,590,800,680,670,750,600,850,600,930,660,1005,830,1050,1080,1080,1230,1040,1250,1080],[890,590,840,540,760,470,710,400,780,320,860,280,930,230],[1570,765,1400,820,1340,880,1270,1000,1250,1080,1310,1170,1420,1230,1630,1240,1810,1205,2010,1250,2130,1215,2200,1130,2170,1000,2120,880,2120,772],[1330,765,1330,830,1340,880],[830,1050,1100,1100,1280,1190,1360,1300,1380,1430],[1420,1230,1360,1300],[600,850,440,850],[660,1005,540,1000,430,1050],[660,1005,670,1100,580,1230],[710,400,560,470,450,510],[1500,325,1450,270,1400,215],[2100,330,2090,260,2110,215],[2130,1215,2230,1240,2330,1330,2440,1420],[1500,325,1560,400],[1290,1040,1400,1030],[1290,700,1330,765]];
 const TRK=TR0.concat(TR0.map(mir));
@@ -341,6 +351,44 @@ const NOD=[],LNK=[];{const id=new Map(),at=(x,y)=>{const k=x+','+y;if(!id.has(k)
 const lerpT=(t,y)=>{for(let i=0;i<t.length-2;i+=2)if(y<=t[i+2])return t[i+1]+(t[i+3]-t[i+1])*(y-t[i])/(t[i+2]-t[i]);return t[t.length-1]};
 const RIV=[0,1785,100,1720,200,1800,300,1785,400,1800,500,1840,600,1730,700,1710,800,1740,900,1730,1000,1800,1100,1830,1200,1810,1449,1810], LAV=[0,1770,100,1745,250,1790,340,1790,480,1810,560,1820,690,1710,800,1740,930,1740,1080,1830,1180,1790,1300,1790,1449,1810];
 const zone=(x,y)=>{const a=x/Q,b=clamp(y/Q,0,1449);return(a>lerpT(RIV,b))+(a>MX-lerpT(LAV,b))};
+/* ================= DIFICULTATE: aici se reglează cât de greu e jocul ================= */
+const RT=l=>clamp(Math.ceil(l/3),1,4);
+const BN=[130,380,800,1000];
+/* șeful pornește de la nivelul 1 și revine după fiecare înfrângere cu viață dublă și atac mai mare */
+function setBoss(e,lv){e.bl=clamp(lv|0,0,7);e.n=BN[e.i]*Math.pow(2,e.bl);e.atk=(1.2+.1*e.i)*Math.pow(1.1,e.bl)}
+/* fiecare zăcământ e păzit de cea mai apropiată tabără; cele de lângă bazele jucătorilor sunt libere */
+function guardOf(n){if(n.t!=='node'||n.ev)return null;if(n.g===undefined){n.g=null;if(!HOMES.some(h=>Math.hypot(h.x-n.x,h.y-n.y)<430)){let m=560;for(const c of ents)if(c.t==='camp'&&!c.ev){const d=Math.hypot(c.x-n.x,c.y-n.y);if(d<m){m=d;n.g=c}}}}return n.g&&alive(n.g)?n.g:null}
+const busyAt=c=>armies.some(a=>{const n=a.node&&a.st==='gather'?a.node:a.tgt;return n&&n.t==='node'&&n.g===c});
+/* după misiune: acasă sau rămâne pe loc, cum a ales jucătorul */
+function done(a){if(!a.stay)return home(a);if(a.foe&&a.foe.hit===a)a.foe.hit=null;a.st='idle';a.foe=a.tgt=a.re=a.node=a.pt=null;ui()}
+/* raidul crește odată cu armata și cu câte raiduri ai oprit deja */
+function raidSize(g){const w=g.rw||0,big=w%3===2,t=+g.tot||sum(g.c);return{big,n:Math.round(Math.max(9*g.hq+6,t*Math.min(1.1,.5+.05*w))*(big?1.4:1))}}
+const totT=()=>{let n=sum(S.troops);for(const a of mine())n+=sum(a.c);return Math.floor(n)};
+/* prada: nimic nu mai e garantat, iar norocul crește cu nivelul inamicului */
+function drop(l,luck=1,min=1){const r=Math.random(),a=Math.min(.22,.004*l*luck),b=a+Math.min(.36,.014*l*luck),c=b+Math.min(.4,.05*l*luck),q=Math.max(min,r<a?4:r<b?3:r<c?2:1),k=Math.floor(Math.random()*3);S.inv[k][q-1]++;return SLOT[k][0]+' '+RAR[q-1][0].toLowerCase()}
+function bonus(l){const r=Math.random();if(r<.4){const g=Math.round(120+l*110);gain([g,g,g]);return'+'+g+' din fiecare resursă'}if(r<.7){const u=Math.floor(Math.random()*(uopen(3)?4:3)),n=4+Math.round(l*2.5);S.troops[u]+=n;return n+' '+F[S.fac].u[u]+' ți s-au alăturat'}const h=[0,1,2].filter(hopen),i=h[Math.floor(Math.random()*h.length)],x=20+l*l*4;S.xp[i]+=x;return F[S.fac].h[i][0]+' +'+x+' experiență'}
+const TECH=[['Marș forțat','armatele merg cu 8% mai repede'],['Care de luptă','+15% încărcătură și viteză de adunat'],['Logistică','+15 trupe în fiecare armată'],['Medici de câmp','+12% răniți recuperați'],['Fortificații','turela trage ca și cum ar avea un nivel în plus']];
+const techC=i=>[320,280,340].map(v=>Math.round(v*Math.pow(2.1,S.tech[i]))),techL=i=>1+2*(S.tech[i]+1);
+const techHtml=()=>'<h3 style="margin:20px 0 4px">Tehnologii</h3>'+TECH.map((q,i)=>{const t=S.tech[i];return`<div class="tr"><span class="qd ${t>4?'ok':''}">${t}/5</span><div><b>${q[0]}</b><small>Pe nivel: ${q[1]}</small>${t<5?costs(techC(i)):''}</div>${t<5?`<button class="go" data-tc="${i}" ${S.b.lab<techL(i)||!can(techC(i))?'disabled':''}>${S.b.lab<techL(i)?'Nivel '+techL(i):'Cercetează'}</button>`:''}</div>`}).join('');
+const techOn=()=>$('sheet').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tc,c=techC(i);if(S.tech[i]>4||S.b.lab<techL(i)||!can(c))return;pay(c);S.tech[i]++;sfx('done');toast(TECH[i][0]+': nivelul '+S.tech[i]);save();ui();sheetUp()});
+/* Șefii: 3 înfățișări (nivelul 1, 2, 3 și peste), fiecare cu poziție de bază + 4 cadre de atac: pregătire, lovitură, impact, revenire.
+   BS: [picioare x, picioare y, lățime, înălțime] în unități de hartă */
+const BS={"0-0-0":[53.4,115.0,108.2,120.7],"0-1-0":[89.6,181.7,184.6,192.0],"0-2-0":[111.0,208.5,230.2,221.2],"1-0-0":[51.1,127.5,124.0,133.0],"1-1-0":[88.0,197.1,185.2,207.2],"1-2-0":[110.5,230.0,245.1,240.8],"2-0-0":[49.9,115.4,102.1,118.8],"2-1-0":[99.4,194.5,201.6,201.6],"2-2-0":[113.3,240.9,246.5,261.2],"3-0-0":[74.7,117.8,142.0,126.2],"3-1-0":[112.4,201.8,199.0,211.9],"3-2-0":[120.4,237.8,250.3,259.3],"2-0-1":[69.5,142.6,137.9,147.8],"2-0-2":[42.5,117.2,137.5,122.8],"2-0-3":[39.3,104.5,137.9,114.8],"2-0-4":[48.5,116.0,149.4,120.8],"0-0-1":[57.5,116.1,120.4,121.8],"0-0-2":[49.1,115.1,134.4,120.7],"0-0-3":[50.2,111.9,144.9,117.9],"0-0-4":[58.2,114.0,117.5,120.7],"3-0-1":[72.6,98.2,150.5,106.8],"3-0-2":[80.4,105.1,170.8,112.4],"3-0-3":[82.2,105.5,173.4,114.2],"3-0-4":[70.9,112.9,135.8,120.6],"1-0-1":[38.2,124.2,97.2,130.8],"1-0-2":[37.4,124.2,134.2,130.8],"1-0-3":[49.8,124.6,160.8,131.3],"1-0-4":[48.6,124.2,138.3,130.8],"2-1-1":[106.2,219.1,211.0,226.5],"2-1-2":[69.2,190.8,227.8,200.9],"2-1-3":[113.6,177.4,293.0,193.5],"2-1-4":[96.8,188.8,269.5,196.2],"0-1-1":[109.4,167.5,232.7,175.1],"0-1-2":[100.1,183.8,207.7,201.3],"0-1-3":[96.6,183.3,230.4,198.4],"0-1-4":[97.2,179.2,192.0,195.5],"3-1-1":[89.5,204.3,206.2,214.5],"3-1-2":[95.8,203.1,246.9,210.7],"3-1-3":[104.1,192.3,275.4,217.7],"3-1-4":[86.3,198.0,179.6,208.2],"1-1-1":[88.0,187.6,207.8,196.3],"1-1-2":[93.2,187.6,259.4,196.3],"1-1-3":[87.4,187.0,272.1,195.7],"1-1-4":[92.6,187.0,204.4,195.7],"2-2-1":[116.1,280.7,273.6,290.3],"2-2-2":[124.1,270.1,335.2,278.0],"2-2-3":[136.4,263.9,379.2,293.0],"2-2-4":[121.4,268.3,307.9,274.5],"0-2-1":[112.5,191.6,223.8,201.5],"0-2-2":[119.3,193.5,246.7,205.9],"0-2-3":[122.4,197.2,270.1,210.2],"0-2-4":[103.2,194.1,217.6,202.8],"3-2-2":[118.5,251.5,275.4,267.7],"3-2-3":[170.8,248.5,323.8,273.8],"3-2-4":[125.4,256.2,229.2,268.5],"1-2-1":[100.8,202.2,216.1,211.9],"1-2-2":[95.2,214.7,246.7,224.5],"1-2-3":[140.4,230.0,350.9,239.7],"1-2-4":[98.0,230.0,242.5,240.4],"3-2-1":[125.4,256.2,229.2,268.5]}, BASK={};
+const bform=n=>Math.min(2,n.bl||0),bgrow=n=>1+.07*clamp((n.bl||0)-2,0,4),bh=n=>BS[n.i+'-'+bform(n)+'-0'][3]*bgrow(n);
+function bimg(k){if(k==='3-2-1')k='3-2-4';if(!BASK[k]){BASK[k]=1;const m=new Image();m.onload=()=>{IMG['bs'+k]=m};m.onerror=()=>setTimeout(()=>{delete BASK[k]},4000);m.src='img/bs-'+k+'.webp'}return IMG['bs'+k]}
+/* cadrul curent: cercul roșu ține pregătirea, apoi vine lovitura; între ele atacă în ritmul lui */
+const BEATS=[[.42,1],[.58,2],[.84,3],[1.12,4]],BT=[1.5,1.25,1.9,1.8];
+function bframe(n){if(!alive(n)||n.stun>0)return 0;if(n.aim||pendHz(n))return 1;const s=T-(n.slam===undefined?-9:n.slam);if(s>=0&&s<.95)return s<.1?2:s<.62?3:4;if(!n.hit||n.hit.foe!==n)return 0;const t=(T+n.i*.37)%BT[n.i];for(const[e,f]of BEATS)if(t<e)return f;return 0}
+function drawBoss(n,hf){
+  const f=n.i+'-'+bform(n)+'-',k=bframe(n);if(n.hit||n.aim)for(let i=1;i<5;i++)bimg(f+i);
+  let key=f+k,m=bimg(key);if(!m){key=f+0;m=bimg(key)}if(!m)return;
+  const q=BS[key],z=bgrow(n),br=k||still?0:Math.sin(T*2.2+n.i)*.014,go=k===2?9:k===3?13:k===1?-5:0;
+  ctx.save();ctx.translate(n.x+(n.aim?Math.sin(T*40)*2:0)+hf*go,n.y+18);ctx.scale(hf*z*(1-br*.5),z*(1+br));ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);ctx.restore()}
+function bossAura(n,w){const f=(n.bl||0)-2;if(f<1)return;const c=f>2?'255,60,40':'255,190,40';ctx.globalCompositeOperation='lighter';soft(n.x,n.y-50,w*.72,w*.62,`rgba(${c},${(.3+.08*Math.sin(T*2.6)).toFixed(2)})`,.2);for(let i=0;i<6;i++){const t=(T*.35+i/6)%1;soft(n.x+Math.sin(i*2.4)*w*.42,n.y+10-t*150,7,11,`rgba(${c},${(.9*(1-t)).toFixed(2)})`,.2)}ctx.globalCompositeOperation='source-over'}
+/* focul șefului pornește doar în cadrele de lovitură; robotul trage, ceilalți lovesc direct */
+function bossShoot(b,a,sh){const k=bframe(b);if(k!==2&&k!==3||Math.random()>.75)return;const V=a.v&&a.v.length?a.v[Math.floor(Math.random()*a.v.length)]:a,hf=a.x<b.x?-1:1,X=V.x+(Math.random()-.5)*24,Y=V.y-8;
+  if(b.i===1){const h=bh(b);shots.push({x:b.x+hf*h*.5,y:b.y+18-h*.45,a:X,b:Y,t:0,d:.2,f:0,w:3.5,arc:0});sfx(0)}else{impact({f:b.fac,a:X,b:Y,sg:Math.random()<.4});sfx('hit')}}
+function wreckArt(n){soft(n.x,n.y+14,70,30,'rgba(18,10,10,.5)',.3);ctx.save();ctx.translate(n.x,n.y);ctx.rotate(n.id%2?.16:-.14);bput(['depot','bar','lab'][n.id%3],n.id%3,1,0,20,96);ctx.restore();ctx.globalCompositeOperation='lighter';soft(n.x,n.y-6,46,40,`rgba(255,205,90,${(.2+.14*Math.sin(T*3+n.id)).toFixed(2)})`,.1);ctx.globalCompositeOperation='source-over'}
 function findPath(x,y,X,Y){
   const z=zone(x,y),Z=zone(X,Y),D=Math.hypot(X-x,Y-y);if(z===Z&&D<230)return[];
   const cand=(a,b,q)=>NOD.map((n,i)=>[i,Math.hypot(n[0]-a,n[1]-b)]).filter(c=>{const n=NOD[c[0]],v=zone(n[0],n[1]);return v===q||c[1]<40}).sort((p,q)=>p[1]-q[1]).slice(0,4);
@@ -372,13 +420,13 @@ function hurt(b,d){
 }
 /* rulează lupta în avans, ca să estimeze șansele */
 function predict(c,h,e,form=0){
-  const a={c:c.slice(),atk:patk(h),def:pdef(h),tier:S.tier,form},b={c:e.c.slice(),atk:e.atk||1,def:e.def,t:e.t};const n=sum(c);
+  const a={c:c.slice(),atk:patk(h),def:pdef(h),tier:S.tier,form},b={c:e.c.slice(),atk:e.atk||1,def:e.def,t:e.t,tier:e.tier};const n=sum(c);
   for(let i=0;i<1200&&sum(a.c)>0&&sum(b.c)>0;i++){const x=dps(a,b)*.25,y=dps(b,a)*.25;hurt(b,x);hurt(a,y)}
   return sum(b.c)>0?-1:sum(a.c)/n;
 }
 function ability(a){
   if(a.rage<100||!a.foe)return;const kind=F[a.fac].h[a.h][3],f=a.foe;a.rage=0;let t='';
-  if(kind==='hit'){const d=(60+sum(a.c)*3.2)*a.atk;hurt(f,d);t='-'+Math.round(d)}
+  if(kind==='hit'){const d=(60+sum(a.c)*3.2)*a.atk;if(f.br>0)f.br=Math.max(0,f.br-3);hurt(f,d);t='-'+Math.round(d)}
   if(kind==='shield')a.shield=6; if(kind==='frenzy')a.frenzy=5; if(kind==='stun')f.stun=4;
   if(kind==='heal'){let n=0;for(let i=0;i<4;i++){const g=a.lost[i]*.4;a.c[i]+=g;a.lost[i]-=g;n+=g}t='+'+Math.round(n)}
   const v={v:'ab',fac:a.fac,h:a.h,x:Math.round(a.x),y:Math.round(a.y),fx:Math.round(f.x),fy:Math.round(f.y),t};abFx(v);if(NET)NET.send('all',v);ui();
@@ -395,37 +443,38 @@ function step(dt){
   T+=dt; const now=Date.now();
   const r=rates();gain(r.map(v=>v*dt)); finish(now);if(guest())return guestStep(dt);
   for(const e of ents){
-    if(e.dead&&e.dead<=T){e.dead=0;if(e.t==='node')e.amt=e.max;else{e.c=e.t==='boss'?[1,1,1,1].map(()=>e.n/4):garrison(e.l,e.mix)}}
+    if(e.dead&&e.dead<=T&&e.t==='camp'&&!e.ev&&busyAt(e))e.dead=T+6;
+    if(e.dead&&e.dead<=T){e.dead=0;if(e.t==='node')e.amt=e.max;else{e.c=e.t==='boss'?[1,1,1,1].map(()=>e.n/4):garrison(e.l,e.mix).map(v=>Math.round(v*(1+.15*(e.vet||0))))}}
     if(e.t==='boss'&&!e.dead)bossStep(e,dt);
     e.stun=Math.max(0,(e.stun||0)-dt);
   }
   for(const a of armies.slice()){
-    a.shield=Math.max(0,a.shield-dt);a.frenzy=Math.max(0,a.frenzy-dt);
+    a.shield=Math.max(0,a.shield-dt);a.stun=Math.max(0,(a.stun||0)-dt);a.frenzy=Math.max(0,a.frenzy-dt);
     const sp=spd(a); let g=a.tgt;
     if(a.st==='fight'){
       const f=a.foe;
       if(f&&sum(f.c)<=0&&(f===raid||f.t!=='raid'&&!(f.dead>T))){win(a,f);continue}
-      if(!f||sum(f.c)<=0||f.dead>T){home(a);continue}
-      const al=armies.filter(b=>b.foe===f).length;hurt(f,dps(a,f)*(shut(f)?.12:1)*(1+.15*(al-1))*dt); if(al>1&&!f.combo){f.combo=1;fx.push({x:f.x,y:f.y-80,s:'Atac combinat +15%',t:0,c:'#7fe3c4',big:1})} if(f.hit!==a&&(!f.hit||!armies.includes(f.hit)||f.hit.foe!==f))f.hit=a;
+      if(!f||sum(f.c)<=0||f.dead>T){done(a);continue}
+      const al=armies.filter(b=>b.foe===f).length;(f.t==='boss'?hitBoss:hurt)(f,dps(a,f)*(shut(f)?.12:1)*(1+.15*(al-1))*dt); if(al>1&&!f.combo){f.combo=1;fx.push({x:f.x,y:f.y-80,s:'Atac combinat +15%',t:0,c:'#7fe3c4',big:1})} if(f.hit!==a&&(!f.hit||!armies.includes(f.hit)||f.hit.foe!==f))f.hit=a;
       if(f.hit===a)hurt(a,dps(f,a)*(shut(f)?.15:1)*dt);
-      a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);
-      if(Math.random()<dt*9)shoot(a,f,a.fac); if(f.hit===a&&!(f.stun>0)&&Math.random()<dt*9)shoot(f,a,f.fac);
+      if(!(a.stun>0))a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);
+      if(!(a.stun>0)&&Math.random()<dt*9)shoot(a,f,a.fac); if(f.hit===a&&!(f.stun>0)&&Math.random()<dt*9)shoot(f,a,f.fac);
       if(sum(f.c)<=0)win(a,f);
       if(sum(a.c)<=0){lose(a);continue}
     }else if(a.st==='gather'){
-      const n=a.node;const room=sum(a.c)*14-sum(a.load);const q=Math.min(n.amt,room,sum(a.c)*.45*dt+2*dt);
+      const n=a.node;const ld=a.ld||1,room=sum(a.c)*14*ld-sum(a.load);const q=Math.min(n.amt,Math.max(0,room),(sum(a.c)*.45+2)*ld*dt);
       n.amt-=q;a.load[n.k]+=q;
-      if(n.amt<=.5||room<=1){if(n.amt<=.5)n.dead=n.ev?1e12:T+90;give(a.o,{k:'gat',ev:n.ev&&n.amt<=.5?1:0});home(a)}
+      if(n.amt<=.5||room<=1){if(n.amt<=.5)n.dead=n.ev?1e12:T+90;give(a.o,{k:'gat',ev:n.ev?1:0,st:a.stay?1:0,full:room<=1?1:0});done(a)}
     }else{
-      if(g){if(g.t==='raid'?g!==raid:g.dead>T){home(a);continue}
-        if(g.t==='raid'&&(a.rp=(a.rp||0)-dt)<0){a.rp=1.2;a.pt=findPath(a.x,a.y,g.x,g.y)}
+      if(g){if(g.t==='raid'?g!==raid:g.dead>T){done(a);continue}
+        if((g.t==='raid'||g.mv)&&(a.rp=(a.rp||0)-dt)<0){a.rp=1.2;a.pt=findPath(a.x,a.y,g.x,g.y)}
         /* mă opresc în lateralul țintei, ca formațiile să stea față în față */
-        if(!a.side||a.pt&&a.pt.length>2)a.side=a.x<g.x?-1:1;const nd=g.t==='node';a.tx=g.x+a.side*(nd?46:(g.r||40)+68);a.ty=g.y+(nd||armies.length<2?6:(a.h-1)*78+(a.sl||0)*40)}
+        if(!a.side||!g.hz&&a.pt&&a.pt.length>2)a.side=a.x<g.x?-1:1;const nd=g.t==='node';a.tx=g.x+a.side*(nd?46:(g.r||40)+68);a.ty=g.y+(nd||armies.length<2?6:(a.h-1)*78+(a.sl||0)*40)}
       const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),stop=a.st==='home'?26:a.tgt?12:3;
-      if(a.st==='idle'&&!a.tgt){if(a.re&&!a.re.aim){a.tgt=a.re.dead>T?null:a.re;a.re=null;if(a.tgt)a.st='move'}continue}
+      if(a.st==='idle'&&!a.tgt){if(a.re&&!a.re.aim&&!pendHz(a.re)){a.tgt=a.re.dead>T?null:a.re;if(a.tgt){const b=a.tgt,sd=a.x<b.x?-1:1,c=q=>(b.hz||[]).some(z=>inHz({x:b.x+q*((b.r||40)+68),y:b.y+(armies.length<2?6:(a.h-1)*78+(a.sl||0)*40)},z,10));a.side=c(sd)&&!c(-sd)?-sd:sd}a.re=null;if(a.tgt)a.st='move'}continue}
       if(d<=stop){
         if(a.st==='home'){back(a);continue}
-        if(a.tgt&&a.tgt.t==='node'){if(alive(a.tgt)){a.st='gather';a.node=a.tgt}else a.st='idle';a.tgt=null}
+        if(a.tgt&&a.tgt.t==='node'){const n=a.tgt;if(!alive(n))done(a);else if(n.wr){n.dead=T+540+Math.random()*240;const bad=Math.random()<.22;if(bad)for(let i=0;i<4;i++){const l=a.c[i]*.12;a.c[i]-=l;a.lost[i]+=l}give(a.o,{k:'wr',bad:bad?1:0,l:Math.max(1,Math.round(n.x/520)),x:n.x,y:n.y});done(a)}else if(guardOf(n)){give(a.o,{k:'grd'});a.st='idle'}else{a.st='gather';a.node=n}a.tgt=null}
         else if(a.tgt){a.st='fight';a.foe=a.tgt;a.tgt=null;a.n0=Math.max(a.n0||0,sum(a.c));if(!a.foe.hit&&a.foe.t!=='boss')a.foe.n0=sum(a.foe.c)}
         else a.st='idle';
         ui();
@@ -436,23 +485,57 @@ function step(dt){
   raidStep(dt);evStep(dt);
 }
 /* fiecare rasă trage altfel: gloanțe, acid aruncat în arc, raze de cristal */
-function shoot(a,b,f){
+function shoot(a,b,f){if(a.t==='boss')return bossShoot(a,b);
   const V=a.v&&a.v.length?a.v[Math.floor(Math.random()*a.v.length)]:null,Z=b.v&&b.v.length?b.v[Math.floor(Math.random()*b.v.length)]:null,big=a.t==='boss';
   const x=V?V.x:a.x+(Math.random()-.5)*50,y=(V?V.y:a.y+(Math.random()-.5)*34)-16,X=Z?Z.x:b.x+(Math.random()-.5)*60,Y=(Z?Z.y:b.y+(Math.random()-.5)*36)-10,D=X>x?1:-1;
   if(V&&(V.u===0||V.u===2)&&Math.hypot(X-x,Y-y)<110){V.hit=.22;vfx.push({k:'slash',x:x+D*20,y:y+4,w:26,d:.18,t:0,rot:D,c:F[f].a});return sfx('hit')}
   const sg=V&&V.u===3||big;if(V)V.re=.16;
   shots.push({x,y,a:X,b:Y,t:0,d:sg?.5:[.16,.42,.2][f],f,w:sg?6:[2.5,4,2.5][f],arc:sg?46:f===1?26:0,sg});if(f===0)spawn('muzzle',x+D*16,y,sg?54:34,.12,Math.atan2(Y-y,X-x));sfx(f)}
 /* șefii: lovitură anunțată cu un cerc roșu, din care armata se poate feri */
-const BR=95, danger=a=>a.st==='fight'&&a.foe&&a.foe.aim&&Math.hypot(a.x-a.foe.aim.x,(a.y-a.foe.aim.y)*1.6)<BR;
+const BR=95, danger=a=>a.st==='fight'&&!(a.stun>0)&&!!a.foe&&(!!a.foe.aim&&Math.hypot(a.x-a.foe.aim.x,(a.y-a.foe.aim.y)*1.6)<BR||(a.foe.hz||[]).some(q=>inHz(a,q)));
+/* ================= PUTERILE ȘEFILOR =================
+   Fiecare al doilea atac e special. b.hz = zone pe hartă [fel, x, y, rază, timp rămas]: 0 rachetă, 1 îngheț, 2 lavă; b.br = puii Matriarhei. */
+const BPOW=[['Puii Matriarhei','cheamă pui care o apără și mușcă armata. Cât trăiesc, ea primește doar 40% din lovituri.'],['Salvă de rachete','mai multe cercuri deodată, pe toate armatele care îl atacă.'],['Îngheț','cercul albastru îngheață armata câteva secunde: nu poți ataca, fugi sau folosi puterea.'],['Lavă','lovitura lasă lavă pe jos. Apasă „Ferește” și armata se mută pe partea cealaltă.']];
+const inHz=(a,q,m=0)=>Math.hypot(a.x-q[1],(a.y-q[2])*1.6)<q[3]+m, pendHz=b=>(b.hz||[]).some(q=>q[0]<2);
+const bossCry=b=>{sfx('alarm');fx.push({x:b.x,y:b.y-74,s:BPOW[b.i][0]+'!',t:0,c:'#ffd257',big:1})};
+function hzBoom(b,q){b.slam=T;if(q[0]===0){spawn('boom',q[1],q[2]-8,170,.6);spawn('boom',q[1]+24,q[2]+8,110,.5,1,.08);shake=8;sfx('boom')}else{for(let i=0;i<4;i++)spawn('stasis',q[1]+(i-1.5)*32,q[2]-10+(i%2)*14,120,.8,i,i*.04);shake=5;sfx('power')}}
+const bite=(a,k)=>{let n=0;for(let i=0;i<4;i++){const l=a.c[i]*k;a.c[i]-=l;a.lost[i]+=l;n+=l}return n};
+function special(b){
+  const A=hitters(b);if(!A.length)return;b.hz=b.hz||[];
+  if(b.i===0){b.br=Math.min(10,(b.br||0)+4+Math.min(4,b.bl));b.slam=T}
+  if(b.i===1)for(const a of A){b.hz.push([0,a.x,a.y,78,2.3]);const up=a.y>H-190?1:a.y<190?-1:Math.random()<.5?1:-1,sd=a.x<b.x?-1:1;b.hz.push([0,a.x+sd*20,a.y+up*125,78,2.6]);if(b.bl>1)b.hz.push([0,a.x+sd*175,a.y,78,2.9])}
+  if(b.i===2){const L=b.bl>1?A:[A[Math.floor(Math.random()*A.length)]];for(const a of L)b.hz.push([1,a.x,a.y,88,2.2])}
+  bossCry(b);ui()}
+/* rulează doar la gazdă */
+function hzStep(b,dt){
+  if(b.br>0){const A=hitters(b);if(!A.length)b.br=Math.max(0,b.br-dt*2);else for(const a of A)bite(a,.0022*Math.ceil(b.br)/A.length*dt)}
+  if(!b.hz||!b.hz.length)return;
+  for(const q of b.hz){q[4]-=dt;
+    if(q[0]===2){for(const a of armies)if((a.st==='fight'||a.st==='idle')&&inHz(a,q))bite(a,(.022+.003*b.bl)*dt)}
+    else if(q[4]<=0){let any=0;for(const a of armies)if(inHz(a,q)){any=1;const n=bite(a,q[0]?.06:Math.min(.3,.13+.02*b.bl));if(q[0]===1)a.stun=Math.min(7,4+.4*b.bl);fx.push({x:a.x,y:a.y-40,s:q[0]?'Înghețat!':'-'+Math.ceil(n)+' trupe',t:0,c:q[0]?'#9beeff':'#ff7b6b',big:1})}
+      if(!any&&q[0])fx.push({x:q[1],y:q[2]-40,s:'Ferit!',t:0,c:'#7fe3c4',big:1});hzBoom(b,q);b.cd=Math.max(b.cd,3)}}
+  const n=b.hz.length;b.hz=b.hz.filter(q=>q[4]>0);if(b.hz.length!==n)ui()}
+/* puii încasează mare parte din lovituri */
+function hitBoss(b,d){if(b.br>0){b.br=Math.max(0,b.br-d*.6/(b.n*.22));d*=.4}hurt(b,d)}
+/* loc sigur: încearcă sus, jos, apoi în spate */
+function dodgeTo(a,f){const sx=a.x<f.x?-1:1,up=a.y<f.y&&a.y>190||a.y>H-190?-1:1,Z=(f.hz||[]).concat(f.aim?[[0,f.aim.x,f.aim.y,BR,1]]:[]);
+  for(const[dx,dy]of[[60,130*up],[60,-130*up],[230,0],[200,130*up],[200,-130*up],[-60,170*up]]){const p={x:clamp(a.x+sx*dx,30,W-30),y:clamp(a.y+dy,60,H-40)};if(!Z.some(q=>inHz(p,q,14)))return p}return{x:a.x+sx*260,y:a.y}}
+function hzDraw(b){for(const q of b.hz||[]){const[k,x,y,r,t]=q;
+  if(k===2){const al=Math.min(1,t/1.5);soft(x,y,r*1.05,r*.66,`rgba(40,8,4,${(.75*al).toFixed(2)})`,.6);ctx.globalCompositeOperation='lighter';soft(x,y,r*.95,r*.58,`rgba(255,90,20,${((.62+.12*Math.sin(T*4+x))*al).toFixed(2)})`,.3);for(let i=0;i<7;i++){const p=(T*.6+i/7)%1,X=x+Math.sin(i*2.6)*r*.62,Y=y+Math.cos(i*1.9)*r*.34;soft(X,Y-p*26,9*(1-p)+3,9*(1-p)+3,`rgba(255,200,80,${(.9*(1-p)*al).toFixed(2)})`,.2)}ctx.globalCompositeOperation='source-over';continue}
+  const w=k?2.2:2.6,p=clamp(1-t/w,0,1);ctx.fillStyle=k?'#2fb8ff40':'#e0182d44';ctx.strokeStyle=k?'#7fe3ff':'#ff3b30';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r/1.6,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=k?'#7fe3ff77':'#ff3b3088';ctx.beginPath();ctx.ellipse(x,y,r*p,r/1.6*p,0,0,TAU);ctx.fill()}}
+/* rachetele cad vizibil în ultima jumătate de secundă */
+function hzAir(b){for(const[k,x,y,r,t]of b.hz||[])if(!k&&t<.5){const X=x-t*260,Y=y-t*760;ctx.globalCompositeOperation='lighter';for(let i=1;i<7;i++)soft(X-i*8,Y-i*23,13-i,13-i,`rgba(255,${190-i*20},70,${(.8-i*.11).toFixed(2)})`,.2);ctx.globalCompositeOperation='source-over';ctx.save();ctx.translate(X,Y);ctx.rotate(-.33);ctx.fillStyle='#cfd6da';ctx.beginPath();ctx.roundRect(-5,-24,10,28,4);ctx.fill();ctx.fillStyle='#c22d22';ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(5,2);ctx.lineTo(0,16);ctx.fill();ctx.restore()}}
+function broodDraw(n,hf){const c=Math.ceil(n.br||0);if(!c)return;const m0=bimg('0-0-0'),m2=bimg('0-0-2');for(let i=0;i<c;i++){const p=(T*1.7+i*.37)%1,m=p<.35&&m2||m0,q=BS[p<.35&&m2?'0-0-2':'0-0-0'];if(!m)return;const x=n.x+hf*(62+(i%3)*34+(p<.35?10:0)),y=n.y-34+(i%5)*24+Math.sin(T*7+i*2)*3,s=hf*.36;soft(x,y+3,17,6,'rgba(20,8,6,.45)',.3);ctx.save();ctx.translate(x,y);ctx.scale(s,.36);ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);ctx.restore()}}
 function bossStep(b,dt){
+  hzStep(b,dt);
   if(!b.hit||b.hit.foe!==b)b.hit=null;
-  if(!b.hit&&!b.aim){b.idle+=dt;if(b.idle>12&&sum(b.c)<b.n)b.c=b.c.map(v=>Math.min(b.n/4,v+b.n*.01*dt));return}
+  if(!b.hit&&!b.aim&&!pendHz(b)){b.idle+=dt;if(b.idle>12&&sum(b.c)<b.n)b.c=b.c.map(v=>Math.min(b.n/4,v+b.n*.01*dt));return}
   b.idle=0;const rg=sum(b.c)<b.n*.5;if(rg&&!b.rg){b.rg=1;b.atk*=1.35;fx.push({x:b.x,y:b.y-120,s:b.name+' s-a înfuriat!',t:0,c:'#ff7b6b',big:1});sfx('alarm')}
-  if(b.aim){b.aim.t-=dt;if(b.aim.t<=0){let any=0;for(const a of armies)if(Math.hypot(a.x-b.aim.x,(a.y-b.aim.y)*1.6)<BR){any=1;let n=0;for(let i=0;i<4;i++){const l=a.c[i]*.18;a.c[i]-=l;a.lost[i]+=l;n+=l}fx.push({x:a.x,y:a.y-40,s:'-'+Math.ceil(n)+' trupe',t:0,c:'#ff7b6b',big:1})}
-      if(!any)fx.push({x:b.aim.x,y:b.aim.y-40,s:'Ferit!',t:0,c:'#7fe3c4',big:1});blast(b);b.aim=null;b.cd=rg?5.5:8;ui()}return}
-  if(b.stun>0)return;b.cd-=dt;if(b.cd<=0&&b.hit){b.aim={x:b.hit.x,y:b.hit.y,t:2.4};sfx('alarm');ui()}
+  if(b.aim){b.aim.t-=dt;if(b.aim.t<=0){let any=0;for(const a of armies)if(Math.hypot(a.x-b.aim.x,(a.y-b.aim.y)*1.6)<BR){any=1;let n=0;for(let i=0;i<4;i++){const l=a.c[i]*Math.min(.4,.18+.03*b.bl);a.c[i]-=l;a.lost[i]+=l;n+=l}fx.push({x:a.x,y:a.y-40,s:'-'+Math.ceil(n)+' trupe',t:0,c:'#ff7b6b',big:1})}
+      if(!any)fx.push({x:b.aim.x,y:b.aim.y-40,s:'Ferit!',t:0,c:'#7fe3c4',big:1});blast(b);if(b.i===3){bossCry(b);(b.hz=b.hz||[]).push([2,b.aim.x,b.aim.y,92,9+b.bl])}b.aim=null;b.cd=(rg?5.5:8)/(1+.12*b.bl);ui()}return}
+  if(b.stun>0)return;if(pendHz(b))return;b.cd-=dt;if(b.cd<=0&&b.hit){b.nx=(b.nx||0)+1;if(b.i<3&&b.nx%2===0){b.cd=(b.rg?6:8.5)/(1+.12*b.bl);special(b);return}b.aim={x:b.hit.x,y:b.hit.y,t:2.4};sfx('alarm');ui()}
 }
-function dodge(a){if(!danger(a))return;const f=a.foe,up=a.y<f.y&&a.y>190||a.y>H-190;if(f.hit===a)f.hit=null;a.foe=null;a.re=f;a.pt=null;a.st='move';a.tgt=null;a.tx=a.x+(a.x<f.x?-60:60);a.ty=a.y+(up?-130:130);ui()}
+function dodge(a){if(!danger(a))return;const f=a.foe,p=dodgeTo(a,f);if(f.hit===a)f.hit=null;a.foe=null;a.re=f;a.pt=null;a.st='move';a.tgt=null;a.tx=p.x;a.ty=p.y;ui()}
 const impact=p=>spawn(['boom','acid','burst'][p.f],p.a,p.b,p.big?120:p.sg?74:[30,40,38][p.f],p.big||p.sg?.55:.3,p.f?Math.random()*6:0);
 /* sunete generate din cod, fără fișiere */
 let ac=null,mute=false,lastS={};try{mute=localStorage.getItem('praf-rosu-mut')==='1'}catch(e){}
@@ -477,54 +560,57 @@ function onEv(e){
   teamEv(e);if(e.k==='gat'){S.st.gat++;daily('gat');if(e.ev)daily('ev')}
   if(e.k==='win'){daily('win');if(e.bs)daily('boss');if(e.ev)daily('ev');if((e.camp||e.lv||0)>=5)daily('big')}
   if(e.k==='win'){S.xp[e.h]+=e.xp;if(e.camp)S.st.camp=Math.max(S.st.camp,e.camp);fx.push({x:e.x,y:e.y-40,s:'Victorie! +'+e.n+' din fiecare',t:0,c:'#ffe14d',big:1});
-    const w=e.drop.map(d=>drop(d[0],d[1]));w.forEach((t,i)=>fx.push({x:e.x,y:e.y-74-i*30,s:t+'!',t:-.3,c:'#ffb03a',big:1}));if(e.txt)toast(e.txt+' Ai primit: '+w.join(', '))}
-  if(e.k==='raid'){const g=40+S.b.hq*45;gain([g,g,g]);S.xp[e.h]+=25*S.b.hq;toast('Raid oprit! +'+g+' din fiecare resursă')}
-  if(e.k==='boss'&&!S.boss.includes(e.i))S.boss.push(e.i);
+    const w=e.drop.map(d=>drop(d[0],d[1],d[2]||1));if(e.bn)w.push(bonus(e.bn));if(e.car)S.st.car=(S.st.car||0)+1;if(BNT&&BNT.i===e.id&&BNT.e>T){BNT=null;gain([e.n*2,e.n*2,e.n*2]);toast('Contract îndeplinit! +'+e.n*2+' din fiecare resursă')}w.forEach((t,i)=>fx.push({x:e.x,y:e.y-74-i*30,s:t+'!',t:-.3,c:'#ffb03a',big:1}));if(e.txt)toast(e.txt+' Ai primit: '+w.join(', '))}
+  if(e.k==='wr'){S.st.wr=(S.st.wr||0)+1;daily('wr');sfx(e.bad?'alarm':'done');const t=e.bad?'Capcană în epavă! Ai pierdut o parte din trupe':'Epavă: '+(Math.random()<.45?drop(e.l,1.6):bonus(e.l));toast(t)}
+  if(e.k==='grd')toast('Tabăra care păzește zăcământul s-a întors. Curăț-o întâi!');
+  if(e.k==='gat'&&e.st)toast(e.full?'Armata e plină și așteaptă ordinul tău':'Zăcământul e gol. Armata așteaptă ordinul tău');
+  if(e.k==='raid'){S.st.raid=(S.st.raid||0)+1;S.rw++;daily('raid');if(Math.random()<.35)toast('Pradă din raid: '+drop(S.b.hq));const g=40+S.b.hq*45+(e.n||0)*2;gain([g,g,g]);S.xp[e.h]+=25*S.b.hq;toast('Raid oprit! +'+g+' din fiecare resursă')}
+  if(e.k==='boss'){if(!S.boss.includes(e.i))S.boss.push(e.i);S.bl[e.i]=Math.max(S.bl[e.i],e.l||1)}
   if(e.k==='won'&&!S.won.includes(e.i)){S.won.push(e.i);if(S.won.length===2&&!S.end){S.end=1;setTimeout(victory,900)}}
-  if(e.k==='back'){for(let i=0;i<4;i++)S.troops[i]+=Math.round(e.c[i]+e.lost[i]*.5);if(sum(e.load)>1){gain(e.load);toast('Armata s-a întors cu '+fmt(sum(e.load))+' resurse')}}
-  if(e.k==='lost'){e.w.forEach((v,i)=>S.troops[i]+=v);toast('Armata a fost înfrântă. '+sum(e.w)+' răniți s-au întors în bază.')}
+  if(e.k==='back'){for(let i=0;i<4;i++)S.troops[i]+=Math.round(e.c[i]+e.lost[i]*.5*(1+.12*S.tech[3]));if(sum(e.load)>1){gain(e.load);toast('Armata s-a întors cu '+fmt(sum(e.load))+' resurse')}}
+  if(e.k==='lost'){e.w=e.w.map(v=>Math.floor(v*(1+.12*S.tech[3])));e.w.forEach((v,i)=>S.troops[i]+=v);toast('Armata a fost înfrântă. '+sum(e.w)+' răniți s-au întors în bază.')}
   if(e.k==='gar')S.troops=S.troops.map((v,i)=>Math.max(0,v-e.d[i]));
-  if(e.k==='held'){S.troops=S.troops.map(Math.round);toast('Baza a respins raidul!')}
-  if(e.k==='loot'){S.res=S.res.map(v=>v*.8);S.troops=S.troops.map(Math.floor);toast('Baza a fost jefuită: ai pierdut 20% din resurse')}
-  if(e.k==='alarm'){sfx('alarm');toast('Alertă! Un raid se îndreaptă spre bază')}
+  if(e.k==='held'){S.troops=S.troops.map(Math.round);S.st.raid=(S.st.raid||0)+1;S.rw++;daily('raid');const g=20+S.b.hq*25;gain([g,g,g]);toast('Baza a respins raidul! +'+g+' din fiecare resursă')}
+  if(e.k==='loot'){S.res=S.res.map(v=>v*.8);S.troops=S.troops.map(Math.floor);S.rw=Math.max(0,S.rw-1);S.st.loot=(S.st.loot||0)+1;toast('Baza a fost jefuită: ai pierdut 20% din resurse')}
+  if(e.k==='alarm'){sfx('alarm');toast((e.big?'Mare asalt':'Alertă! Raid')+' spre baza ta: '+(e.n||'')+' de trupe')}
   if(e.k==='gift'){const g=e.r.map(v=>clamp(+v||0,0,5000));gain(g);sfx('done');toast(nameOf(e.f)+' ți-a trimis '+g.map((v,i)=>v?fmt(v)+' '+RES[i].toLowerCase():'').filter(Boolean).join(', '))}
   if(e.k==='say'&&SAY[e.i])toast(nameOf(e.f)+': '+SAY[e.i]);
   save();ui();
 }
 const booms=f=>{sfx('win');for(let i=0;i<4;i++)spawn('boom',f.x+(i-1.5)*26,f.y-10-(i%2)*20,110,.6,0,i*.1)};
-const blast=b=>{for(let i=0;i<5;i++)spawn(['boom','acid','burst'][b.fac],b.aim.x+(i-2)*34,b.aim.y+(i%2?18:-14),130,.6,0,i*.05);shake=10;sfx('boom')};
+const blast=b=>{b.slam=T;for(let i=0;i<5;i++)spawn(['boom','acid','burst'][b.fac],b.aim.x+(i-2)*34,b.aim.y+(i%2?18:-14),130,.6,0,i*.05);shake=10;sfx('boom')};
 function win(a,f){
   booms(f);const A=armies.filter(b=>b.foe===f||b===a||b.re===f),k=A.length;f.hit=null;f.combo=0;f.v=null;
-  if(f===raid){raid=null;raidT=190/crew();A.forEach(b=>give(b.o,{k:'raid',h:b.h}))}
+  if(f===raid){raid=null;raidT=190/crew();A.forEach(b=>{give(b.o,{k:'raid',h:b.h,n:f.n||0});if(b.stay)done(b)})}
   else{
     /* prada se împarte, dar cine luptă împreună primește mai mult în total */
-    if(f.ev)f.dead=1e12;const n=Math.round((f.t==='base'?1200+f.l*250:f.t==='boss'?campN(f.l)*9+300:campN(f.l)*5+60)*(1+.35*(k-1))/k);
-    for(const b of A){for(let i=0;i<3;i++)b.load[i]+=n;const e={k:'win',h:b.h,xp:Math.round(f.l*f.l*8+15),x:f.x,y:f.y,n,drop:[]};
-      if(f.t==='base'){e.drop=[[f.l,3]];e.txt='Baza '+F[f.fac].n+' a fost cucerită!'}
-      else if(f.t==='boss'){e.drop=[[f.l,2],[f.l,Math.min(4,f.i+2)]];e.txt=f.name+' a căzut!'}
-      else{if(f.ev){e.ev=1;e.lv=f.l;e.drop=[[f.l+2,2]]}else e.camp=f.l;if(!f.ev&&Math.random()<.25+.05*f.l)e.drop=[[f.l,1]]}
-      if(f.t==='boss'){e.bs=1;if(f.i===3)e.drop.push([12,3])}
+    if(f.ev)f.dead=1e12;const n=Math.round((f.t==='base'?1200+f.l*250:f.t==='boss'?(campN(f.l)*9+300)*(1+.5*f.bl):(campN(f.l)*5+60)*(1+.15*(f.vet||0))*(f.mv?3:1))*(1+.35*(k-1))/k);
+    for(const b of A){for(let i=0;i<3;i++)b.load[i]+=n;const e={k:'win',id:f.id,st:b.stay?1:0,h:b.h,xp:Math.round((f.l*f.l*8+15)*(1+.5*(f.bl||0))),x:f.x,y:f.y,n,drop:[]};
+      if(f.t==='base'){e.drop=[[f.l,3,2],[f.l,2]];e.txt='Baza '+F[f.fac].n+' a fost cucerită!'}
+      else if(f.t==='boss'){e.drop=[[f.l+2*f.bl,1.5]];if(Math.random()<.5)e.drop.push([f.l+2*f.bl,1.5]);if(Math.random()<.15*(f.bl+1))e.drop.push([f.l+2*f.bl,2.5]);e.bn=f.l+3*f.bl;e.txt=f.name+' de nivel '+(f.bl+1)+' a căzut!'}
+      else{if(f.ev){e.ev=1;e.lv=f.l;if(f.mv){e.car=1;if(Math.random()<.5)e.drop=[[f.l,1.5]]}else e.drop=[[f.l+2,2,2]]}else e.camp=f.l;if(!f.ev&&Math.random()<.25+.05*f.l)e.drop=[[f.l,1]]}
+      if(f.t==='boss'){e.bs=1;}
       give(b.o,e)}
     if(f.t==='base'){f.dead=1e12;all({k:'won',i:f.i})}
-    else if(f.t==='boss'){f.dead=T+480;f.aim=null;f.rg=0;f.atk=1.15+.1*f.i;all({k:'boss',i:f.i})}
-    else f.dead=f.ev?1e12:T+75;
+    else if(f.t==='boss'){f.dead=T+300;f.aim=null;f.hz=[];f.br=0;f.nx=0;f.rg=0;setBoss(f,f.bl+1);all({k:'boss',i:f.i,l:f.bl})}
+    else{f.dead=f.ev?1e12:T+150;f.vet=Math.min(6,(f.vet||0)+1)}
   }
-  for(const b of A){b.foe=null;home(b)}
+  for(const b of A){b.foe=null;done(b)}
   save();ui();
 }
 const drain=a=>{armies=armies.filter(b=>b!==a);if(sel===a)sel=null;if(a.foe&&a.foe.hit===a)a.foe.hit=null};
 function lose(a){drain(a);give(a.o,{k:'lost',w:a.lost.map(v=>Math.floor(v*.5))})}
 function home(a){a.re=null;a.st='home';a.tgt=null;if(a.foe){if(a.foe.hit===a)a.foe.hit=null;a.foe=null}a.tx=a.hx;a.ty=a.hy;setPath(a,a.hx,a.hy);ui()}
 function back(a){drain(a);give(a.o,{k:'back',c:a.c.map(r1),lost:a.lost.map(r1),load:a.load.map(Math.round)})}
-const garr=()=>({c:S.troops.map(Math.floor),tier:S.tier,atk:F[S.fac].atk*(1+.06*(S.b.lab-1)),tur:S.b.turret,hq:S.b.hq,b:BK.map(k=>S.b[k])});
+const garr=()=>({c:S.troops.map(Math.floor),tier:S.tier,atk:F[S.fac].atk*(1+.06*(S.b.lab-1)),tur:S.b.turret+S.tech[4],tot:totT(),rw:S.rw,hq:S.b.hq,b:BK.map(k=>S.b[k])});
 
 const RSP=80;
 function raidStep(dt){
   if(!raid){
     if(S.q<7)return; raidT-=dt; if(raidT>0)return;
     const e=ents.find(x=>x.t==='base'&&alive(x)),ps=PL().filter(p=>p.on&&(p.id===ME||p.g)),p=ps[Math.floor(Math.random()*ps.length)];if(!e||!p){raidT=60;return}
-    const hq=p.id===ME?S.b.hq:p.g.hq,h=HOMES[p.slot],n=9*hq+6,m=garrison(1,Math.floor(Math.random()*3)),q=sum(m);
-    raid={t:'raid',to:p.id,hx:h.x,hy:h.y,x:e.x,y:e.y+30,pt:[],fac:e.fac,c:m.map(v=>v/q*n),r:20,l:hq,siege:0,d:[0,0,0,0],dt:0};setPath(raid,h.x,h.y);give(p.id,{k:'alarm'});ui();return;
+    const hq=p.id===ME?S.b.hq:p.g.hq,h=HOMES[p.slot],{n,big}=raidSize(p.id===ME?garr():p.g),m=garrison(hq,Math.floor(Math.random()*3)),q=sum(m);
+    raid={t:'raid',to:p.id,hx:h.x,hy:h.y,x:e.x,y:e.y+30,pt:[],fac:e.fac,c:m.map(v=>v/q*n),n,big,tier:Array(4).fill(RT(hq)),atk:1+.12*(hq-1),r:20,l:hq,siege:0,d:[0,0,0,0],dt:0};setPath(raid,h.x,h.y);give(p.id,{k:'alarm',n,big:big?1:0});ui();return;
   }
   raid.stun=Math.max(0,(raid.stun||0)-dt);
   if(raid.hit&&raid.hit.foe===raid)return;
@@ -545,33 +631,34 @@ const siegeFx=dt=>{const p=PL().find(p=>p.id===raid.to),h={x:raid.hx,y:raid.hy-5
 /* ================= REȚEA ================= */
 const SAY=['Atacăm șeful!','Ajutor la bază!','Vin acum!','Așteaptă-mă','Bravo!'];
 const unhook=a=>{if(a.foe&&a.foe.hit===a)a.foe.hit=null;a.foe=null;a.re=null;a.st='move'};
-const NA={ord:(a,t)=>{unhook(a);a.tgt=t;a.tx=t.x;a.ty=t.y;setPath(a,t.x,t.y)},go:(a,p)=>{unhook(a);a.tgt=null;a.tx=clamp(+p[0]||0,20,W);a.ty=clamp(+p[1]||0,40,H-20);setPath(a,a.tx,a.ty)},home:a=>home(a),ab:a=>ability(a),dodge:a=>dodge(a)};
+const NA={stay:(a,v)=>{a.stay=v?1:0},ord:(a,t)=>{if(guardOf(t)){give(a.o,{k:'grd'});if(a.st==='move'&&!a.tgt)a.st='idle';return}unhook(a);a.tgt=t;a.tx=t.x;a.ty=t.y;setPath(a,t.x,t.y)},go:(a,p)=>{unhook(a);a.tgt=null;a.tx=clamp(+p[0]||0,20,W);a.ty=clamp(+p[1]||0,40,H-20);setPath(a,a.tx,a.ty)},home:a=>home(a),ab:a=>ability(a),dodge:a=>dodge(a)};
 const ref=o=>!o?null:o===raid?'r':o.id!==undefined?o.id:o.uid, unref=k=>k===null||k===undefined?null:k==='r'?raid:typeof k==='number'?ents.find(e=>e.id===k)||null:armies.find(a=>a.uid===k)||null;
+for(const k of['ord','go','home','ab','dodge']){const f=NA[k];NA[k]=(a,p)=>{if(!(a.stun>0))f(a,p)}}
 /* toate comenzile trec pe aici: gazda le execută, oaspetele le trimite */
 function act(t,a,p){if(guest())NET.send('host',{c:[t,a.uid,t==='ord'?ref(p):p]});else{NA[t](a,p);ui()}}
-const AF=['uid','o','sl','fac','h','x','y','tx','ty','st','c','lost','load','rage','shield','frenzy','stun','form','atk','def','pr','tier','n0','hx','hy','pt'];
+const AF=['uid','o','sl','fac','h','x','y','tx','ty','st','c','lost','load','rage','shield','frenzy','stun','form','atk','def','pr','tier','n0','hx','hy','pt','stay','sp','ld'];
 const rnd=v=>typeof v==='number'?Math.round(v*100)/100:Array.isArray(v)?v.map(r1):v;
 function snap(full){
-  const E=[];for(const e of ents){const dd=Math.round(e.dead*10)/10,j=e.t==='node'?[e.id,dd,0,0,0,0,0,0,Math.round(e.amt)]:[e.id,dd,e.c.map(r1),ref(e.hit),e.n0||0,e.aim?[Math.round(e.aim.x),Math.round(e.aim.y),r1(e.aim.t)]:0,r1(e.stun||0),e.rg||0,0],q=JSON.stringify(j);if(full||q!==e.js){e.js=q;E.push(j)}}
-  return{s:1,T:Math.round(T*100)/100,wf,E,A:armies.map(a=>[...AF.map(k=>rnd(a[k])),ref(a.foe),ref(a.tgt),ref(a.re),ref(a.node)]),R:raid?[Math.round(raid.x),Math.round(raid.y),raid.fac,raid.c.map(r1),raid.l,raid.to,raid.hx,raid.hy,ref(raid.hit),r1(raid.siege),r1(raid.stun||0),raid.n0||0,raid.pt||[],raid.dir||1]:0,rt:Math.round(raidT)};
+  const E=[];for(const e of ents){const dd=Math.round(e.dead*10)/10,j=e.t==='node'?[e.id,dd,0,0,0,0,0,0,Math.round(e.amt)]:[e.id,dd,e.c.map(r1),ref(e.hit),e.n0||0,e.aim?[Math.round(e.aim.x),Math.round(e.aim.y),r1(e.aim.t)]:0,r1(e.stun||0),e.rg||0,e.t==='boss'?[e.bl,Math.ceil(e.br||0),(e.hz||[]).map(q=>[q[0],Math.round(q[1]),Math.round(q[2]),q[3],r1(q[4])])]:e.mv?[Math.round(e.x),Math.round(e.y),e.l,e.fac]:0],q=JSON.stringify(j);if(full||q!==e.js){e.js=q;E.push(j)}}
+  return{s:1,T:Math.round(T*100)/100,wf,E,A:armies.map(a=>[...AF.map(k=>rnd(a[k])),ref(a.foe),ref(a.tgt),ref(a.re),ref(a.node)]),R:raid?[Math.round(raid.x),Math.round(raid.y),raid.fac,raid.c.map(r1),raid.l,raid.to,raid.hx,raid.hy,ref(raid.hit),r1(raid.siege),r1(raid.stun||0),raid.n0||0,raid.pt||[],raid.dir||1,raid.big?1:0]:0,rt:Math.round(raidT)};
 }
 function applySnap(s){
   if(s.wf!==wf||!NET.synced){armies=[];raid=null;sel=null;world(s.wf);NET.synced=true;NET.warm=false}
   T=s.T;raidT=s.rt;
-  if(s.R){const q=s.R,n=raid||{t:'raid',r:20,x:q[0],y:q[1],d:[0,0,0,0],dt:0};n.nx=q[0];n.ny=q[1];n.fac=q[2];n.c=q[3];n.l=q[4];n.to=q[5];n.hx=q[6];n.hy=q[7];n.siege=q[9];n.stun=q[10];n.n0=q[11];n.pt=q[12];n.dir=q[13];raid=n}else raid=null;
+  if(s.R){const q=s.R,n=raid||{t:'raid',r:20,x:q[0],y:q[1],d:[0,0,0,0],dt:0};n.nx=q[0];n.ny=q[1];n.fac=q[2];n.c=q[3];n.l=q[4];n.to=q[5];n.hx=q[6];n.hy=q[7];n.siege=q[9];n.stun=q[10];n.tier=Array(4).fill(RT(q[4]));n.big=q[14];n.n0=q[11];n.pt=q[12];n.dir=q[13];raid=n}else raid=null;
   const old=new Map(armies.map(a=>[a.uid,a])),L=AF.length;
   armies=s.A.map(q=>{const a=old.get(q[0])||{x:q[5],y:q[6],dir:1};AF.forEach((k,i)=>{if(k==='x')a.nx=q[i];else if(k==='y')a.ny=q[i];else a[k]=q[i]});a._=q.slice(L);return a});
   for(const j of s.E){const e=ents.find(e=>e.id===j[0]);if(!e)continue;if(j[1]>T&&!(e.dead>T)&&e.t!=='node'&&NET.warm)booms(e);e.dead=j[1];if(e.t==='node'){e.amt=j[8];continue}
-    e.c=j[2];e._h=j[3];e.n0=j[4];if(e.aim&&!j[5]&&!(e.dead>T))blast(e);if(j[5]&&!e.aim)sfx('alarm');e.aim=j[5]?{x:j[5][0],y:j[5][1],t:j[5][2]}:null;e.stun=j[6];e.rg=j[7]}
+    e.c=j[2];e._h=j[3];e.n0=j[4];if(e.aim&&!j[5]&&!(e.dead>T))blast(e);if(j[5]&&!e.aim)sfx('alarm');e.aim=j[5]?{x:j[5][0],y:j[5][1],t:j[5][2]}:null;e.stun=j[6];e.rg=j[7];if(e.t==='boss'){const[lv,br,hz]=j[8],o=e.hz||[],has=(L,q)=>L.some(z=>z[0]===q[0]&&z[1]===q[1]&&z[2]===q[2]);if(e.bl!==lv)setBoss(e,lv);if(!(e.dead>T)){if(br>(e.br||0)||hz.some(q=>!has(o,q)))bossCry(e);if(br>(e.br||0))e.slam=T;for(const q of o)if(q[0]<2&&!has(hz,q))hzBoom(e,q)}e.br=br;e.hz=hz}if(e.mv&&j[8]){if(Math.abs(j[8][0]-e.x)>1)e.dir=j[8][0]<e.x?-1:1;e.x=j[8][0];e.y=j[8][1];e.l=j[8][2];e.fac=j[8][3];e.tier=Array(4).fill(RT(e.l))}}
   NET.warm=true;for(const a of armies)[a.foe,a.tgt,a.re,a.node]=a._.map(unref);for(const e of ents)e.hit=unref(e._h);if(raid)raid.hit=unref(s.R[8]);
   if(sel&&!armies.includes(sel))sel=null;pend=pend.filter(p=>!armies.some(a=>a.uid===p.uid));ui();
 }
 /* oaspetele doar netezește mișcarea primită și desenează focurile */
 function guestStep(dt){
   const z=Math.min(1,dt*7),mv=a=>{if(a.nx===undefined)return;const dx=a.nx-a.x;if(Math.abs(dx)>2)a.dir=dx<0?-1:1;a.x+=dx*z;a.y+=(a.ny-a.y)*z};
-  for(const a of armies){mv(a);if(a.st==='fight'&&a.foe){a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);if(Math.random()<dt*9)shoot(a,a.foe,a.fac);if(a.foe.hit===a&&!(a.foe.stun>0)&&Math.random()<dt*9)shoot(a.foe,a,a.foe.fac)}}
+  for(const a of armies){mv(a);if(a.st==='fight'&&a.foe){a.rage=Math.min(100,a.rage+8*(a.pr||1)*dt);if(!(a.stun>0)&&Math.random()<dt*9)shoot(a,a.foe,a.fac);if(a.foe.hit===a&&!(a.foe.stun>0)&&Math.random()<dt*9)shoot(a.foe,a,a.foe.fac)}}
   if(raid){mv(raid);if(!raid.hit&&Math.hypot(raid.hx-raid.x,raid.hy-raid.y)<=95)siegeFx(dt)}
-  for(const e of ents)if(e.aim)e.aim.t=Math.max(0,e.aim.t-dt);
+  for(const e of ents)if(e.hz)for(const q of e.hz)q[4]=Math.max(0,q[4]-dt);for(const e of ents)if(e.aim)e.aim.t=Math.max(0,e.aim.t-dt);
 }
 /* armatele mele se întorc în bază pe loc: la intrare, la ieșire sau dacă pică netul */
 function recall(){for(const a of mine().concat(pend)){for(let i=0;i<4;i++)S.troops[i]+=Math.floor(a.c[i]+a.lost[i]*.5);gain(a.load)}armies=armies.filter(a=>a.o!==ME);pend=[];sel=null}
@@ -598,7 +685,7 @@ function onMsg(m){
   if(d.c&&NET.host){const[t,u,v]=d.c;
     if(t==='clr'){dropOf(f);NET.full=0;ui()}
     else if(t==='new'&&u&&Array.isArray(u.c)){if(armies.filter(a=>a.o===f).length>2||armies.some(a=>a.uid===u.uid))return;
-      const h=HOMES[p.slot],a={uid:String(u.uid).slice(0,12),h:clamp(u.h|0,0,2),form:clamp(u.form|0,0,2),tier:u.tier,n0:u.n0,atk:u.atk,def:u.def,pr:u.pr,o:f,sl:p.slot,fac:p.fac,hx:h.x,hy:h.y,x:h.x,y:h.y+20,rage:0,shield:0,frenzy:0,dir:1,st:'idle',c:u.c.map(n=>clamp(+n||0,0,500)),lost:[0,0,0,0],load:[0,0,0]},g=unref(v);armies.push(a);if(g)NA.ord(a,g);else home(a)}
+      const h=HOMES[p.slot],a={uid:String(u.uid).slice(0,12),h:clamp(u.h|0,0,2),form:clamp(u.form|0,0,2),tier:u.tier,n0:u.n0,atk:u.atk,def:u.def,pr:u.pr,stay:u.stay?1:0,sp:clamp(+u.sp||1,1,1.4),ld:clamp(+u.ld||1,1,1.75),o:f,sl:p.slot,fac:p.fac,hx:h.x,hy:h.y,x:h.x,y:h.y+20,rage:0,shield:0,frenzy:0,dir:1,st:'idle',c:u.c.map(n=>clamp(+n||0,0,500)),lost:[0,0,0,0],load:[0,0,0]},g=unref(v);armies.push(a);if(g)NA.ord(a,g);else home(a)}
     else{const a=armies.find(a=>a.uid===u&&a.o===f);if(a&&NA[t]){const g=t==='ord'?unref(v):v;if(t!=='ord'&&t!=='go'||g)NA[t](a,g)}}}
 }
 async function join(name,code,key){
@@ -659,7 +746,7 @@ function spr(key,w,h,f,q=3){if(!cache[key]){const c=document.createElement('canv
 const NAMES=['colo','vesk','oru'],IMG={},OBJ=['min','bio','ener','ruin','spire','rocks','mesa','ship'],VX=['boom','muzzle','acid','burst','shield','rage','stasis','heal'];let toLoad=0,loaded=0;
 const art=(k,f)=>{toLoad++;const m=new Image();m.onload=()=>{IMG[k]=m;loaded++};m.onerror=()=>loaded++;m.src='img/'+f+'.webp'};
 NAMES.forEach((n,f)=>{for(let u=0;u<4;u++)for(let t=1;t<5;t++)art(''+f+u+t,'u-'+n+'-'+u+'-'+t);for(let h=0;h<3;h++)art('h'+f+h,`hero-${f}${h}`)});
-for(const x of VX)art('x-'+x,'x-'+x);for(let i=0;i<4;i++)art('boss'+i,'boss-'+i);art('mapL','mapL');art('mapR','mapR');art('start','bg-start');
+for(const x of VX)art('x-'+x,'x-'+x);art('mapL','mapL');art('mapR','mapR');art('start','bg-start');
 const unit=(f,u,big,t)=>{t=t||(S&&f===S.fac?S.tier[u]:1);return spr((big?'U':'u')+f+u+t,66,64,()=>{const m=IMG[''+f+u+t];if(!m)return;const z=Math.min(65/m.width,60/m.height),w=m.width*z,h=m.height*z;g.imageSmoothingQuality='high';g.drawImage(m,33-w/2,(u===2?56:62)-h,w,h)},big?4:3)};
 /* corpul clădirii depinde de rasă, vârful depinde de rol */
 function mass(f,s){
@@ -754,7 +841,7 @@ function route(o,X,Y,c,sp){
   /* timpul stă pe drum, puțin în fața armatei */
   let l=Math.min(D2*.5,150*k),x=p[0],y=p[1];for(let i=2;i<n;i+=2){const d=Math.hypot(p[i]-x,p[i+1]-y);if(d>=l||i===n-2){const t=Math.min(1,l/(d||1));x+=(p[i]-x)*t;y+=(p[i+1]-y)*t;break}l-=d;x=p[i];y=p[i+1]}
   ctx.save();ctx.translate(x,y-16*k);ctx.scale(k,k);label(mmss(D2/sp),0,4,c==='#ff5a4d'?'#ffb3aa':'#ffd257',13,'rgba(42,18,30,.92)');ctx.restore()}
-const spd=a=>(104+50*(a.c[2]-a.c[3])/(sum(a.c)||1))*(a.re?3:1)*(a.st==='home'?1.5:1);
+const spd=a=>(104+50*(a.c[2]-a.c[3])/(sum(a.c)||1))*(a.sp||1)*(a.re?3:1)*(a.st==='home'?1.5:1);
 /* profil: nivel din experiența eroilor, VIP din misiuni și șefi, putere din tot ce ai */
 const xpAll=()=>S.xp[0]+S.xp[1]+S.xp[2], plv=()=>1+Math.floor(Math.sqrt(xpAll()/60)), vip=()=>Math.min(12,Math.floor(S.q/2)+S.boss.length);
 const power=()=>{let p=0;for(let i=0;i<4;i++){let n=S.troops[i];for(const a of mine())n+=a.c[i];p+=n*[12,11,11,14][i]*(1+.2*(S.tier[i]-1))}for(const k of BK)p+=90*Math.pow(S.b[k],1.7);for(let h=0;h<3;h++)if(hopen(h))p+=hl(h)*120+S.eq[h].reduce((a,v)=>a+v*v*90,0);return Math.round(p)};
@@ -861,12 +948,14 @@ function drawMap(){
   for(const a of armies)if(a.st!=='fight'&&a.st!=='gather'&&(a.tgt||a.st==='move'||a.st==='home'))route(a,a.tx,a.ty,a.o===ME?'#ffe14d':'#7fe3f5',spd(a));
   if(raid&&!raid.hit)route(raid,raid.hx,raid.hy,'#ff5a4d',RSP);
   for(const b of ents)if(b.aim&&seen(b)){const q=1-b.aim.t/2.4;ctx.fillStyle='#e0182d44';ctx.strokeStyle='#ff3b30';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(b.aim.x,b.aim.y,BR,BR/1.6,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#ff3b3088';ctx.beginPath();ctx.ellipse(b.aim.x,b.aim.y,BR*q,BR/1.6*q,0,0,TAU);ctx.fill()}
+  for(const b of ents)if(b.hz&&b.hz.length&&alive(b)&&seen(b))hzDraw(b);
   for(const p of dead){const t=p.t/.9;ctx.save();ctx.globalAlpha=1-t;ctx.translate(p.x-p.face*t*14,p.y);ctx.rotate(-p.face*Math.min(1.4,t*4));ctx.drawImage(unit(p.f,p.u,0,p.v),-24,-36,48,47);ctx.restore()}
   const list=PROPS.filter(p=>inV(p,p.w)).map(p=>[p.y-6,()=>prop(p)]);list.push(...ents.filter(n=>inV(n)&&seen(n)).map(n=>[n.y,()=>ent(n)]));for(const p of PL()){const h=HOMES[p.slot],f=p.fac,me=p.id===ME;list.push([h.y,()=>{ctx.globalAlpha=p.on?1:.5;
     const q=me?S.b:{hq:p.hq||1,bar:p.hq||1,turret:p.hq||1};bput('turret',f,stg(q.turret),h.x-78,h.y+19,84);bput('bar',f,stg(q.bar),h.x+80,h.y+19,84);bput('hq',f,stg(q.hq),h.x,h.y+21,150);ctx.globalAlpha=1;tag(h.x,h.y-122,me?'Baza ta':'Baza lui '+p.name,'','base',me?'#3f9a4e':'#2d8ba0',me?2:0,{t:'pl',id:p.id})}])}
   for(const a of armies)list.push([a.y,()=>{group(a,a.fac,sel===a?'#ffe14d':a.o===ME?'#ffffff':'#7fe3f5',a.foe?(a.foe.x<a.x?-1:1):a.dir);label((a.o===ME?'':nameOf(a.o)+' ')+Math.ceil(sum(a.c)),a.x,a.y+62,a.o===ME?'#ffd257':'#9beeff',15,'rgba(42,18,30,.92)')}]);
-  if(raid&&seen(raid))list.push([raid.y,()=>{group(raid,raid.fac,'#d3263a',raid.hit?(raid.hit.x<raid.x?-1:1):raid.dir||-1);label('Raid '+Math.ceil(sum(raid.c)),raid.x,raid.y+62,'#fff',15,'rgba(150,24,30,.94)')}]);
+  if(raid&&seen(raid))list.push([raid.y,()=>{group(raid,raid.fac,'#d3263a',raid.hit?(raid.hit.x<raid.x?-1:1):raid.dir||-1);label((raid.big?'Mare asalt ':'Raid ')+Math.ceil(sum(raid.c)),raid.x,raid.y+62,'#fff',15,'rgba(150,24,30,.94)')}]);
   TAGS=[];TH=[];list.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());drawFog(s);ctx.restore();mapAir();ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);pingDraw();TAGS.sort((a,b)=>(a[6]?1:0)-(b[6]?1:0)).forEach(t=>drawTag(...t));
+  for(const b of ents)if(b.hz&&b.hz.length&&alive(b)&&seen(b))hzAir(b);for(const a of armies)if(a.stun>0&&a.o){vx('stasis',a.x,a.y-8,190,.95,T*.3)}
   for(const p of shots){if(p.t<0)continue;const t=p.t/p.d,x=p.x+(p.a-p.x)*t,y=p.y+(p.b-p.y)*t-(p.arc||0)*4*t*(1-t);
     if(p.sg&&p.f!==1){e(x,y,p.w+3,p.w+3,F[p.f].a+'88');e(x,y,p.w,p.w,'#fff3c4')}
     else if(p.f===1){e(x,y,p.w+1.5,p.w+1.5,'#3f6b12');e(x-1,y-1,p.w,p.w,'#c6f04a')}
@@ -879,7 +968,7 @@ function drawMap(){
    Magmatar are un scut: cade doar când îl lovesc doi jucători deodată (când joci singur, două armate de-ale tale). */
 const hitters=b=>armies.filter(a=>a.foe===b&&a.st==='fight'),lava=b=>b&&b.t==='boss'&&b.i===3;
 const shut=b=>{if(!lava(b))return false;const A=hitters(b);return(crew()>1?new Set(A.map(a=>a.o)).size:A.length)<2};
-const tname=t=>t===raid?'raidul inamic':t.t==='node'?(t.ev?'meteoritul':'zăcământul de '+RES[t.k].toLowerCase()):t.t==='boss'?t.name:t.t==='base'?'baza '+F[t.fac].n:t.ev?'patrula de elită':'tabăra de nivel '+t.l;
+const tname=t=>t===raid?'raidul inamic':t.mv?'caravana inamică':t.t==='node'?(t.wr?'epava părăsită':t.ev?'meteoritul':'zăcământul de '+RES[t.k].toLowerCase()):t.t==='boss'?t.name:t.t==='base'?'baza '+F[t.fac].n:t.ev?'patrula de elită':'tabăra de nivel '+t.l;
 let INV=null,PING=null,popT=0;
 function pop(html,btns,ms=14000){const p=$('pop');p.innerHTML=`<div>${html}</div><span>${btns.map((b,i)=>`<button class="${i?'alt':'go'}" data-p="${i}">${b[0]}</button>`).join('')}</span>`;p.hidden=false;clearTimeout(popT);const off=()=>{p.hidden=true};popT=setTimeout(off,ms);p.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{off();btns[+b.dataset.p][1]()})}
 const mark=t=>{PING={t,e:T+45}};
@@ -889,44 +978,53 @@ function teamEv(e){
   if(e.k==='inv'){const t=unref(e.t);if(!t||t!==raid&&!alive(t))return;const n=esc(nameOf(e.f));sfx('alarm');mark(t);pop(`<b>${n} te cheamă la luptă!</b><small>Țintă: ${esc(tname(t))}. Împreună aveți atac +15% și pradă +35%.</small>`,[['Merg!',()=>{if(t!==raid&&!alive(t))return toast('Ținta a căzut deja');if(NET)NET.send(e.f,{e:{k:'acc',t:e.t}});goTo(t);target(t)}],['Nu acum',()=>{if(NET)NET.send(e.f,{e:{k:'nop'}})}]],25000)}
   if(e.k==='acc'){sfx('done');toast(nameOf(e.f)+' vine să lupte cu tine!')}
   if(e.k==='nop')toast(nameOf(e.f)+' nu poate acum');
-  if(e.k==='ev'){const t=ents.find(q=>q.id===e.i);if(!t)return;sfx('alarm');mark(t);pop(t.t==='node'?`<b>A căzut un meteorit!</b><small>Resurse rare: ${fmt(e.a)} ${RES[t.k].toLowerCase()}. Dispare în ${Math.round(e.d/60)} minute.</small>`:`<b>Patrulă de elită, nivel ${t.l}</b><small>Pradă sigur rară sau mai bună. Pleacă în ${Math.round(e.d/60)} minute.</small>`,[['Arată-mi',()=>goTo(t)],['Închide',()=>{}]])}
+  if(e.k==='bnt'){const t=ents.find(q=>q.id===e.i);if(!t)return;BNT={i:e.i,e:T+e.d};sfx('alarm');mark(t);pop(`<b>Contract: tabăra de nivel ${t.l}</b><small>Cucerește-o în ${Math.round(e.d/60)} minute și primești de 3 ori mai multe resurse.</small>`,[['Arată-mi',()=>goTo(t)],['Închide',()=>{}]])}
+  if(e.k==='ev'){const t=ents.find(q=>q.id===e.i);if(!t)return;sfx('alarm');mark(t);pop(t.mv?`<b>Caravană inamică pe drum!</b><small>Duce multe resurse. Prinde-o înainte să ajungă la tabără.</small>`:t.t==='node'?`<b>A căzut un meteorit!</b><small>Resurse rare: ${fmt(e.a)} ${RES[t.k].toLowerCase()}. Dispare în ${Math.round(e.d/60)} minute.</small>`:`<b>Patrulă de elită, nivel ${t.l}</b><small>Pradă sigur rară sau mai bună. Pleacă în ${Math.round(e.d/60)} minute.</small>`,[['Arată-mi',()=>goTo(t)],['Închide',()=>{}]])}
 }
 /* evenimentele le pornește gazda; durata și conținutul ajung la ceilalți prin starea lumii */
-let evT=100;
+let evT=70,BNT=null;
+const evOn=e=>e.ev&&!e.wr&&e.dead<=T;
 function evStep(dt){
-  if(S.q<3)return;for(const e of ents)if(e.ev&&e.dead<=T&&e.till<T&&!armies.some(a=>a.foe===e||a.node===e||a.tgt===e)){e.dead=1e12;ui()}
-  if((evT-=dt)>0)return;evT=190+Math.random()*80;if(ents.some(e=>e.ev&&e.dead<=T))return;
-  const lv=Math.max(1,S.st.camp),L=Math.random()<.55?ents.filter(e=>e.ev&&e.t==='node'&&(e.x<2600||lv>5)):ents.filter(e=>e.ev&&e.t==='camp'&&e.l<=lv+2).slice(-3),e=L[Math.floor(Math.random()*L.length)];if(!e)return;
-  const d=240;e.till=T+d;e.dead=0;e.hit=null;if(e.t==='node')e.amt=e.max=Math.round((500+lv*260)*(1+.5*(crew()-1)));else e.c=garrison(e.l,e.mix).map(v=>Math.ceil(v*1.25));all({k:'ev',i:e.id,d,a:e.amt||0});ui()}
+  const cv=ents.find(e=>e.mv);
+  if(cv.dead<=T&&!cv.hit&&!armies.some(a=>a.foe===cv)&&follow(cv,24*dt)){cv.dead=1e12;ui()}
+  if(S.q<3)return;for(const e of ents)if(evOn(e)&&!e.mv&&e.till<T&&!armies.some(a=>a.foe===e||a.node===e||a.tgt===e)){e.dead=1e12;ui()}
+  if((evT-=dt)>0)return;evT=130+Math.random()*70;if(ents.some(evOn)||BNT&&BNT.e>T)return;
+  const lv=Math.max(1,S.st.camp),pick=L=>L[Math.floor(Math.random()*L.length)],k=Math.random(),d=240;let e;
+  if(k<.28){e=pick(ents.filter(e=>e.ev&&e.t==='node'&&!e.wr&&(e.x<2600||lv>5)));e.amt=e.max=Math.round((500+lv*260)*(1+.5*(crew()-1)))}
+  else if(k<.52){e=pick(ents.filter(e=>e.ev&&e.t==='camp'&&!e.mv&&e.l<=lv+2).slice(-3));if(!e)return;e.c=garrison(e.l,e.mix).map(v=>Math.ceil(v*1.25))}
+  else if(k<.78){e=cv;const from=ents.find(b=>b.id===(lv>6?201:200)),to=pick(ents.filter(c=>c.t==='camp'&&!c.ev&&Math.abs(c.x-from.x)>700&&(lv>6?c.x>2700:c.x<2000)));e.l=clamp(lv,2,10);e.tier=Array(4).fill(RT(e.l));e.fac=from.fac;e.atk=eatk(e.l);e.c=garrison(e.l,2).map(v=>Math.ceil(v*1.1));e.x=from.x;e.y=from.y+70;e.pt=findPath(e.x,e.y,to.x,to.y).concat([to.x,to.y])}
+  else{e=pick(ents.filter(c=>c.t==='camp'&&!c.ev&&alive(c)&&c.l<=lv+1&&c.l>=lv-2));if(!e)return;all({k:'bnt',i:e.id,d});return}
+  e.till=T+d;e.dead=0;e.hit=null;all({k:'ev',i:e.id,d,a:e.amt||0});ui()}
 /* ================= MISIUNI ZILNICE ================= */
-const DAY=[['Câștigă 4 lupte','win',4],['Adună resurse de 3 ori','gat',3],['Antrenează 50 de trupe','tr',50],['Îmbunătățește 3 clădiri','up',3],['Învinge un șef','boss',1],['Termină un eveniment de pe hartă','ev',1],['Învinge o tabără de nivel 5 sau mai mare','big',1]];
+const DAY=[['Câștigă 4 lupte','win',4],['Adună resurse de 3 ori','gat',3],['Antrenează 50 de trupe','tr',50],['Îmbunătățește 3 clădiri','up',3],['Învinge un șef','boss',1],['Termină un eveniment de pe hartă','ev',1],['Învinge o tabără de nivel 5 sau mai mare','big',1],['Percheziționează 2 epave','wr',2],['Câștigă 8 lupte','win',8],['Oprește un raid','raid',1]];
 const dkey=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
-function day(){const k=dkey();if(!S.day||S.day.d!==k){const r=rng(k*7+3),A=DAY.map((_,i)=>i).filter(i=>S.q>5||i<4),p=[];while(p.length<3)p.push(A.splice(Math.floor(r()*A.length),1)[0]);S.day={d:k,p,n:{},got:[0,0,0,0]}}return S.day}
+function day(){const k=dkey();if(!S.day||S.day.d!==k){const r=rng(k*7+3),A=DAY.map((_,i)=>i).filter(i=>i===9?S.q>7:S.q>5||i<4),p=[];while(p.length<3)p.push(A.splice(Math.floor(r()*A.length),1)[0]);S.day={d:k,p,n:{},got:[0,0,0,0]}}return S.day}
 function daily(k,n=1){const d=day(),b=d.p.map((i,j)=>(d.n[DAY[i][1]]||0)>=DAY[i][2]);d.n[k]=(d.n[k]||0)+n;d.p.forEach((i,j)=>{if(!b[j]&&(d.n[DAY[i][1]]||0)>=DAY[i][2])toast('Misiune zilnică gata: '+DAY[i][0])})}
 const dayOk=j=>{const d=day(),q=DAY[d.p[j]];return(d.n[q[1]]||0)>=q[2]},dayN=()=>{const d=day(),k=[0,1,2].filter(j=>dayOk(j)&&!d.got[j]).length;return k+(d.got[0]&&d.got[1]&&d.got[2]&&!d.got[3]?1:0)},dayR=()=>120+S.b.hq*90;
 function dayHtml(){const d=day(),r=dayR();return`<h3 style="margin:14px 0 2px">Misiuni zilnice</h3><p>Se schimbă la miezul nopții.</p>`+d.p.map((i,j)=>{const q=DAY[i],n=Math.min(q[2],d.n[q[1]]||0);return`<div class="tr"><span class="qd ${d.got[j]?'ok':''}">${d.got[j]?'✓':n+'/'+q[2]}</span><div><b>${q[0]}</b><small>Răsplată: ${r} din fiecare resursă</small></div>${d.got[j]?'':`<button class="go" data-dy="${j}" ${dayOk(j)?'':'disabled'}>Ia</button>`}</div>`}).join('')+`<div class="tr"><span class="qd ${d.got[3]?'ok':''}">${d.got[3]?'✓':'★'}</span><div><b>Cufărul zilei</b><small>Termină toate trei: obiect epic sau legendar</small></div>${d.got[3]?'':`<button class="go" data-dy="3" ${d.got[0]&&d.got[1]&&d.got[2]?'':'disabled'}>Deschide</button>`}</div>`}
-function dayOn(){$('sheet').querySelectorAll('[data-dy]').forEach(b=>b.onclick=()=>{const j=+b.dataset.dy,d=day();if(d.got[j])return;d.got[j]=1;sfx('win');if(j<3){const r=dayR();gain([r,r,r]);toast('+'+r+' din fiecare resursă')}else toast('Cufărul zilei: '+drop(S.b.hq,3));save();ui();sig='';sheetUp()})}
+function dayOn(){$('sheet').querySelectorAll('[data-dy]').forEach(b=>b.onclick=()=>{const j=+b.dataset.dy,d=day();if(d.got[j])return;d.got[j]=1;sfx('win');if(j<3){const r=dayR();gain([r,r,r]);toast('+'+r+' din fiecare resursă')}else toast('Cufărul zilei: '+drop(S.b.hq,2,3));save();ui();sig='';sheetUp()})}
 /* ================= DESEN ================= */
-const RT=l=>clamp(Math.ceil(l/3),1,4),vt=(b,u)=>b.tier?b.tier[u]:RT(b.l||1);
+const vt=(b,u)=>b.tier?b.tier[u]:RT(b.l||1);
 const node=(n)=>{const[f,k,s]=[[0,'mine',128],[1,'farm',118],[2,'react',118]][n.k];if(n.ev){ctx.globalCompositeOperation='lighter';soft(n.x,n.y,120,80,`rgba(255,120,40,${(.4+.15*Math.sin(T*3)).toFixed(2)})`,.1);ctx.globalCompositeOperation='source-over';for(let i=0;i<4;i++){const t=(T*.15+i/4)%1;soft(n.x+t*70,n.y-20-t*170,16+t*34,14+t*28,`rgba(80,66,66,${(.4*Math.sin(t*Math.PI)).toFixed(2)})`,.05)}}bput(k,f,1,n.x,n.y+26,s/.72*.72)};
 const wreck=(n,w)=>{soft(n.x,n.y+8,w,w*.45,'rgba(18,10,10,.6)',.3);for(let i=0;i<3;i++){const t=(T*.12+i/3)%1;soft(n.x+(i-1)*18+t*20,n.y-t*70,12+t*20,10+t*16,`rgba(60,52,54,${(.4*Math.sin(t*Math.PI)).toFixed(2)})`,.05)}};
 function campArt(n){const s=RT(n.l),f=n.fac,z=n.l>=7?1.1:1;if(n.ev){ctx.globalCompositeOperation='lighter';soft(n.x,n.y+10,130,66,`rgba(255,60,40,${(.3+.12*Math.sin(T*3)).toFixed(2)})`,.2);ctx.globalCompositeOperation='source-over'}
   if(n.l>2)bput(n.l%2?'depot':'lab',f,s,n.x+48*z,n.y+2,62*z);bput('bar',f,s,n.x-6,n.y+27,112*z);bput('turret',f,s,n.x-62*z,n.y+24,54*z)}
 function pingDraw(){if(!PING||PING.e<T||PING.t!==raid&&!alive(PING.t)){PING=null;return}const t=PING.t,p=still?.5:T*.9%1;ctx.strokeStyle=`rgba(255,225,80,${(1-p).toFixed(2)})`;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(t.x,t.y+10,60+90*p,34+50*p,0,0,TAU);ctx.stroke();const y=t.y-120+Math.sin(T*5)*8;ctx.fillStyle='#ffd257';ctx.strokeStyle='#2a121e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(t.x-14,y-22);ctx.lineTo(t.x+14,y-22);ctx.lineTo(t.x,y);ctx.closePath();ctx.stroke();ctx.fill()}
 function ent(n){
-  if(n.t==='node'){if(!alive(n))return;node(n);tag(n.x,n.y+42,n.ev?'Meteorit':RES[n.k],fmt(n.amt),['gem','leaf','bolt'][n.k],n.ev?'#c2501c':['#1f7f95','#4d8a2a','#c06a1c'][n.k],n.ev?1:0,n);return}
-  const hit=n.hit&&n.hit.foe===n?n.hit:null,hf=hit?(hit.x<n.x?-1:1):-1;
+  if(n.t==='node'){if(!alive(n))return;if(n.wr){wreckArt(n);tag(n.x,n.y+42,'Epavă','Cercetează','bag','#8a6a24',0,n);return}node(n);const gd=guardOf(n);tag(n.x,n.y+42,n.ev?'Meteorit':RES[n.k],(gd?'Păzit  ·  ':'')+fmt(n.amt),['gem','leaf','bolt'][n.k],n.ev?'#c2501c':['#1f7f95','#4d8a2a','#c06a1c'][n.k],n.ev?1:0,n);return}
+  const hit=n.hit&&n.hit.foe===n?n.hit:null,hf=hit?(n.hf=hit.x<n.x?-1:1):n.aim?(n.hf=n.aim.x<n.x?-1:1):n.t==='boss'&&n.hf&&T-n.slam<2?n.hf:-1;
   const guard=k=>{if(!hit){n.v=null;return}troop(n,n.fac,n.x+hf*26,n.y+4,hf,hit,FD,k);drawTroop(n,n.fac,hf,1);if(n.n0)hpbar(n.x,n.y-(n.t==='base'?122:66),n.t==='base'?120:84,sum(n.c)/n.n0,'#ff5a4d')};
   if(n.t==='boss'){
     if(!alive(n)){wreck(n,90);return}
-    const im=IMG['boss'+n.i],w=205+n.i*16,sh=shut(n),b=still?0:Math.sin(T*2.4)*4;e(n.x,n.y+10,w*.42,w*.14,'#3a0f1a88');if(n.rg)vx('rage',n.x,n.y-26,w*1.5,.9);
-    ctx.save();ctx.translate(n.x+(n.aim?Math.sin(T*40)*2:0),n.y-b);ctx.scale(hf,1);if(im){const h=w*im.height/im.width;ctx.drawImage(im,-w/2,18-h,w,h)}ctx.restore();if(sh){ctx.globalCompositeOperation='lighter';soft(n.x,n.y-60,w*.62,w*.6,`rgba(255,130,30,${(.38+.12*Math.sin(T*3)).toFixed(2)})`,.55);ctx.globalCompositeOperation='source-over'}
+    const w=Math.max(110,bh(n)*1.05),sh=shut(n),b=0;e(n.x,n.y+14,w*.32,w*.1,'#1a0a1088');if(n.rg)vx('rage',n.x,n.y-26,w*1.5,.9);
+    bossAura(n,w);drawBoss(n,hf);broodDraw(n,hf);if(sh){ctx.globalCompositeOperation='lighter';soft(n.x,n.y-60,w*.62,w*.6,`rgba(255,130,30,${(.38+.12*Math.sin(T*3)).toFixed(2)})`,.55);ctx.globalCompositeOperation='source-over'}
     if(n.stun>0)vx('stasis',n.x,n.y-30,w*1.2,1,T*.6);
-    hpbar(n.x,n.y-w*(im?im.height/im.width:.9)+8,130,sum(n.c)/n.n,'#ff5a4d');tag(n.x,n.y+52,n.name,sh?'Scut: loviți-l doi odată':'Șef  ·  viață '+Math.ceil(sum(n.c)/n.n*100)+'%','foe','#c2501c',true,n);return}
+    hpbar(n.x,n.y-bh(n)+4,130,sum(n.c)/n.n,'#ff5a4d');tag(n.x,n.y+52,n.name,sh?'Scut: loviți-l doi odată':'Nivel '+(n.bl+1)+'  ·  viață '+Math.ceil(sum(n.c)/n.n*100)+'%','foe','#c2501c',true,n);return}
   if(n.t==='base'){
     const on=alive(n),f=on?n.fac:S.fac;soft(n.x,n.y+10,150,62,'rgba(30,8,10,.4)');const st=n.x>2000?4:3;bput('turret',f,st,n.x-86,n.y+25,84);bput('react',f,st,n.x+86,n.y+25,84);bput('hq',f,st,n.x,n.y+23,st>3?146:160);
     tag(n.x,n.y+60,on?F[n.fac].n:'Bază cucerită',on?'Bază  ·  '+Math.ceil(sum(n.c)):'',on?'foe':'base',on?'#a81f2c':'#3f9a4e',!on,on?n:0);if(on)guard(26);return}
   if(!alive(n)){if(!n.ev)wreck(n,74);return}
+  if(n.mv){if(hit)guard(18);else{n.v=n.v||null;group(n,n.fac,'#ffb03a',n.dir||-1)}tag(n.x,n.y+52,'Caravană','Nivel '+n.l+'  ·  '+Math.ceil(sum(n.c)),'foe','#b9791c',1,n);return}
   const cw=140;campArt(n);
   if(hit)guard(18);else{n.v=null;const m=n.c.indexOf(Math.max(...n.c)),z=cw*.42;for(const[q,u,f]of[[-1,m,1],[1,(m+1)%3,-1]]){const b=still?0:Math.abs(Math.sin(T*1.6+n.id+q));e(n.x+q*z,n.y+27,12,4,'rgba(25,10,5,.4)');ctx.save();ctx.translate(n.x+q*z,n.y+26-b);ctx.scale(-f,1);ctx.drawImage(unit(n.fac,u,0,RT(n.l)),-22,-36,44,43);ctx.restore()}}
   if(n.stun>0)vx('stasis',n.x,n.y-10,150,1,T*.6);
@@ -1102,8 +1200,8 @@ function openB(k){
     if(b&&b.k===k)h+=bar(b);
     else if(l>=MAXL)h+='<p>Nivel maxim atins.</p>';
     else h+=costs(c)+`<button class="go w" id="up" ${lock||b||!can(c)?'disabled':''}>${lock?'Ridică întâi Centrul de comandă':b?'Constructorii sunt ocupați':can(c)?ico('hammer')+'Îmbunătățește '+ico('clock')+tm(btime(k)):'Resurse insuficiente'}</button>`;
-    if(k==='lab')h+='<h3 style="margin:20px 0 4px">Rangul trupelor</h3><p>Fiecare rang dă +20% viață și atac.</p>'+[0,1,2,3].map(i=>{const t=S.tier[i],q=tcost(i),nl=tlab(i);return`<div class="tr"><canvas data-s="u,${S.fac},${i}"></canvas><div><b>${F[S.fac].u[i]}, rang ${RANK[t-1]}</b>${t<4?costs(q):'<small>Rang maxim</small>'}</div>${t<4?`<button class="go" data-t="${i}" ${l<nl||!can(q)?'disabled':''}>${l<nl?'Nivel '+nl:'Rang '+RANK[t]}</button>`:''}</div>`}).join('');
-    return{h,on(){guideBtn(k);
+    if(k==='lab')h+='<h3 style="margin:20px 0 4px">Rangul trupelor</h3><p>Fiecare rang dă +20% viață și atac.</p>'+[0,1,2,3].map(i=>{const t=S.tier[i],q=tcost(i),nl=tlab(i);return`<div class="tr"><canvas data-s="u,${S.fac},${i}"></canvas><div><b>${F[S.fac].u[i]}, rang ${RANK[t-1]}</b>${t<4?costs(q):'<small>Rang maxim</small>'}</div>${t<4?`<button class="go" data-t="${i}" ${l<nl||!can(q)?'disabled':''}>${l<nl?'Nivel '+nl:'Rang '+RANK[t]}</button>`:''}</div>`}).join('')+techHtml();
+    return{h,on(){guideBtn(k);techOn();
       $('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,q=tcost(i);if(!can(q)||S.b.lab<tlab(i))return;pay(q);S.tier[i]++;sfx('done');toast(F[S.fac].u[i]+': rang '+RANK[S.tier[i]-1]);save();ui();sheetUp()});
       const up=$('up');if(up)up.onclick=()=>{if(S.build||!can(c))return;pay(c);const t=btime(k)*1000;S.build={k,e:Date.now()+t,d:t};save();ui();if(k!=='bar')close();else sheetUp()};
       const r=$('tn');if(!r)return;const mx=()=>Math.min(batch(),...ucost(u).map((v,i)=>Math.floor(S.res[i]/v)));
@@ -1112,17 +1210,18 @@ function openB(k){
       $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{u=+b.dataset.u;n=mx();$('sheet').querySelectorAll('[data-u]').forEach(q=>q.classList.toggle('on',q===b));dr()});
       $('tg').onclick=()=>{const c=ucost(u).map(v=>v*n);if(n<1||!can(c))return;pay(c);const t=utime(u)*n*1000;S.train={u,n,e:Date.now()+t,d:t};n=0;save();ui();sheetUp()};
     }}
-  },()=>[S.b[k],k==='bar'&&inBase(),S.b.hq,S.build&&S.build.k,S.train&&S.train.e,k==='lab'?S.tier.map((t,i)=>t+''+can(tcost(i))):'',S.b[k]<MAXL&&cost(k).map((v,i)=>S.res[i]>=v)].join());
+  },()=>[S.b[k],k==='bar'&&inBase(),S.b.hq,S.build&&S.build.k,S.train&&S.train.e,k==='lab'?S.tier.map((t,i)=>t+''+can(tcost(i)))+S.tech.map((t,i)=>t+''+can(techC(i))):'',S.b[k]<MAXL&&cost(k).map((v,i)=>S.res[i]>=v)].join());
 }
 const comp=(c,f)=>`<div class="cost">${c.map((v,i)=>v>=.5?`<span><canvas data-s="u,${f},${i}" style="width:26px;height:26px"></canvas>${F[f].u[i]} ${Math.ceil(v)}</span>`:'').join('')}</div>`;
 function target(t){
-  if(t.t!=='node'&&sel&&armies.includes(sel)||t.t==='node'&&sel&&armies.includes(sel)){order(sel,t);return}
-  const spot=t.t==='spot',node=t.t==='node'||spot,name=spot?'Explorează ceața':t.ev?(node?'Meteorit: '+RES[t.k].toLowerCase():'Patrulă de elită, nivel '+t.l):node?'Zăcământ: '+RES[t.k].toLowerCase():t===raid?'Raid inamic':t.t==='base'?'Baza '+F[t.fac].n:t.t==='boss'?'Șef: '+t.name:'Tabără de nivel '+t.l;
+  if(sel&&armies.includes(sel)&&!guardOf(t)){order(sel,t);return}
+  const spot=t.t==='spot',node=t.t==='node'||spot,name=spot?'Explorează ceața':t.wr?'Epavă părăsită':t.mv?'Caravană inamică':t.ev?(node?'Meteorit: '+RES[t.k].toLowerCase():'Patrulă de elită, nivel '+t.l):node?'Zăcământ: '+RES[t.k].toLowerCase():t===raid?'Raid inamic':t.t==='base'?'Baza '+F[t.fac].n:t.t==='boss'?'Șef: '+t.name+', nivel '+(t.bl+1):'Tabără de nivel '+t.l;
   let form=target.form||0,h=[0,1,2].find(i=>hopen(i)&&!mine().concat(pend).some(a=>a.h===i)),c=null;
   const auto=()=>{let m=acap();const s=S.troops.map(Math.floor),n=sum(s);if(n<=m)return s;return s.map(v=>Math.floor(v*m/n))};
   sheet(()=>{
-    if(t===raid||t.t!=='node'){} let q=`<h2>${name}</h2>`+(spot?'<p>Armata risipește ceața pe unde trece. Ajunsă acolo, te așteaptă.</p>':node?`<p>Conține ${fmt(t.amt)}. Armata adună și se întoarce singură.</p>`:t.t==='boss'?`<p>Putere cât ${Math.ceil(sum(t.c))} de trupe. Când apare cercul roșu, apasă „Ferește”.</p>`:comp(t.c,t.fac));
-    if(lava(t))q+=`<p><b>Scut de magmă:</b> ${crew()>1?'cade doar când îl atacă doi jucători odată; până atunci și el lovește slab. Cheamă-ți echipa!':'cade doar când îl atacă două armate odată. În echipă e mult mai ușor.'}</p>`;if(!spot&&NET&&crew()>1)q+='<button class="alt w" id="cal" style="display:flex;align-items:center;justify-content:center;gap:8px">'+svg('ally',16)+' Cheamă echipa aici</button>';if(mine().length)q+=mine().map((a,i)=>`<button class="alt w" data-a="${i}">Trimite armata lui ${F[S.fac].h[a.h][0]} (${Math.ceil(sum(a.c))})</button>`).join('');
+    if(t===raid||t.t!=='node'){} let q=`<h2>${name}</h2>`+(spot?'<p>Armata risipește ceața pe unde trece. Ajunsă acolo, te așteaptă.</p>':t.wr?'<p>Trimite câteva trupe să caute. Poți găsi resurse, echipament sau supraviețuitori, dar uneori e o capcană.</p>':node?`<p>Conține ${fmt(t.amt)}.</p>`:t.t==='boss'?`<p>Putere cât ${Math.ceil(sum(t.c))} de trupe. Când apare cercul roșu, apasă „Ferește”.</p>${t.i&&!S.boss.includes(t.i-1)?`<p><b>Sfat:</b> bate-l întâi pe ${ents.find(e=>e.t==='boss'&&e.i===t.i-1).name}, e mai slab.</p>`:''}<p><b>${BPOW[t.i][0]}:</b> ${BPOW[t.i][1]}</p><p>După fiecare înfrângere revine cu viață dublă. Prada e la noroc, dar crește cu nivelul lui.</p>`:comp(t.c,t.fac));
+    if(lava(t))q+=`<p><b>Scut de magmă:</b> ${crew()>1?'cade doar când îl atacă doi jucători odată; până atunci și el lovește slab. Cheamă-ți echipa!':'cade doar când îl atacă două armate odată. În echipă e mult mai ușor.'}</p>`;if(!spot&&NET&&crew()>1)q+='<button class="alt w" id="cal" style="display:flex;align-items:center;justify-content:center;gap:8px">'+svg('ally',16)+' Cheamă echipa aici</button>';const gd=guardOf(t);if(gd)return{h:q+`<p><b>Păzit de tabăra de nivel ${gd.l}.</b> Curăț-o întâi, apoi poți aduna de aici.</p>${comp(gd.c,gd.fac)}<button class="go w" id="gc">${ico('swords')}Atacă tabăra</button>`,on(){bindA();$('gc').onclick=()=>{goTo(gd);target(gd)}}};
+    if(!spot)q+=`<div class="fo"><button data-y="0" class="${target.stay?'':'on'}">Se întoarce</button><button data-y="1" class="${target.stay?'on':''}">Rămâne acolo</button><small>după misiune</small></div>`;if(mine().length)q+=mine().map((a,i)=>`<button class="alt w" data-a="${i}">Trimite armata lui ${F[S.fac].h[a.h][0]} (${Math.ceil(sum(a.c))})</button>`).join('');
     if(h===undefined)return{h:q+'<p>Toți eroii sunt deja pe hartă.</p>',on:bindA};
     if(sum(S.troops)<1)return{h:q+'<p>Nu ai trupe în bază. Antrenează în Cazarmă.</p><button class="go w" id="tb">Mergi la Cazarmă</button>',on(){bindA();$('tb').onclick=()=>openB('bar')}};
     if(!c&&spot){const s=S.troops.map(Math.floor),u=s[2]>2?2:s.indexOf(Math.max(...s));c=[0,0,0,0];c[u]=Math.min(5,s[u])}c=c||auto();
@@ -1134,10 +1233,10 @@ function target(t){
         if(!node&&n){const p=predict(c,h,t,form);$('od').textContent=p<0?'Estimare: înfrângere':p>.75?'Estimare: victorie ușoară':p>.4?'Estimare: victorie cu pierderi':'Estimare: la limită';$('od').style.color=p<0?'var(--bad)':p>.4?'var(--good)':'var(--hot)'}else $('od').textContent=''};
       dr();$('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{form=target.form=+b.dataset.o;$('sheet').querySelectorAll('[data-o]').forEach(q=>q.classList.toggle('on',q===b));dr()});[0,1,2,3].forEach(i=>$('s'+i).oninput=v=>{c[i]=Math.min(+v.target.value,acap()-sum(c)+c[i]);dr()});
       $('sheet').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{h=+b.dataset.h;$('sheet').querySelectorAll('[data-h]').forEach(q=>q.classList.toggle('on',q===b));dr()});
-      $('snd').onclick=()=>{if(!sum(c)||c.some((v,i)=>v>S.troops[i]))return;c.forEach((v,i)=>S.troops[i]-=v);const a={uid:Math.random().toString(36).slice(2,10),o:ME,sl:PL().find(p=>p.id===ME).slot,fac:S.fac,hx:HOME.x,hy:HOME.y,pr:prage(h),h,c:c.slice(),lost:[0,0,0,0],load:[0,0,0],form,tier:S.tier.slice(),n0:sum(c),x:HOME.x,y:HOME.y+20,rage:0,shield:0,frenzy:0,dir:1,atk:patk(h),def:pdef(h),st:'move'};if(guest()){a.pt=Date.now();pend.push(a);NET.send('host',{c:['new',{uid:a.uid,h:a.h,c:a.c,form:a.form,tier:a.tier,n0:a.n0,atk:a.atk,def:a.def,pr:a.pr},spot?null:ref(t)]});if(spot)NET.send('host',{c:['go',a.uid,spotTo(t)]});close();save();ui()}else{armies.push(a);order(a,t)}if(view!=='map')go('map')};
+      $('snd').onclick=()=>{if(!sum(c)||c.some((v,i)=>v>S.troops[i]))return;c.forEach((v,i)=>S.troops[i]-=v);const a={uid:Math.random().toString(36).slice(2,10),o:ME,sl:PL().find(p=>p.id===ME).slot,fac:S.fac,hx:HOME.x,hy:HOME.y,pr:prage(h),h,c:c.slice(),lost:[0,0,0,0],load:[0,0,0],form,tier:S.tier.slice(),n0:sum(c),x:HOME.x,y:HOME.y+20,rage:0,shield:0,frenzy:0,dir:1,atk:patk(h),def:pdef(h),st:'move',stay:spot?1:target.stay?1:0,sp:1+.08*S.tech[0],ld:1+.15*S.tech[1]};if(guest()){a.pt=Date.now();pend.push(a);NET.send('host',{c:['new',{uid:a.uid,h:a.h,c:a.c,form:a.form,tier:a.tier,n0:a.n0,atk:a.atk,def:a.def,pr:a.pr,stay:a.stay,sp:a.sp,ld:a.ld},spot?null:ref(t)]});if(spot)NET.send('host',{c:['go',a.uid,spotTo(t)]});close();save();ui()}else{armies.push(a);order(a,t)}if(view!=='map')go('map')};
     }}
-  },()=>[mine().length,crew(),h,S.troops.map(Math.floor)].join());
-  function bindA(){const cl=$('cal');if(cl)cl.onclick=()=>callTeam(t);$('sheet').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>order(mine()[+b.dataset.a],t))}
+  },()=>[mine().length,crew(),!!guardOf(t),h,S.troops.map(Math.floor)].join());
+  function bindA(){const cl=$('cal');if(cl)cl.onclick=()=>callTeam(t);const Y=$('sheet').querySelectorAll('[data-y]');Y.forEach(b=>b.onclick=()=>{target.stay=+b.dataset.y;Y.forEach(q=>q.classList.toggle('on',q===b))});$('sheet').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=mine()[+b.dataset.a];if(!a)return close();act('stay',a,target.stay?1:0);order(a,t)})}
 }
 /* raritatea eroului dă rama portretului și cât atac primește la fiecare nivel */
 const HR=[['Rar','r1',.04],['Epic','r2',.045],['Legendar','r3',.05]];
@@ -1179,7 +1278,7 @@ function victory(){sheet(()=>({h:`<h2>Planeta e a ta!</h2><img src="img/win.webp
 
 const jump=(o)=>{if(o.id!==undefined&&!seen(o)){SIG=o.id;toast('E ascuns în ceață. Apasă pe semnal ca să trimiți o armată.')}go('map');cam.x=o.x+20;cam.y=o.y;cam.z=Math.max(cam.z,.8)};
 const findCamp=l=>{const c=ents.filter(n=>n.t==='camp'&&!n.ev&&n.l>=l);const o=c.find(n=>alive(n)&&seen(n))||c.find(alive)||c[0];jump(o)};
-const findNode=()=>jump(ents.find(n=>n.t==='node'&&!n.ev&&alive(n)&&seen(n))||ents.find(n=>n.t==='node'&&!n.ev&&alive(n))||HOME);
+const findNode=()=>jump(ents.find(n=>n.t==='node'&&!n.ev&&alive(n)&&!guardOf(n)&&seen(n))||ents.find(n=>n.t==='node'&&!n.ev&&alive(n))||HOME);
 const findBoss=i=>jump(ents.find(n=>n.t==='boss'&&n.i===i));
 const findBase=()=>jump(ents.find(n=>n.t==='base'&&alive(n))||HOME);
 function go(v){view=v;$('night').hidden=v!=='map';if(v!=='city')GD=null;if(v!=='ally')VIS=null;$('city').hidden=v!=='city'&&v!=='ally';{const f=v==='ally'?VB().fac:v==='city'?S.fac:-1;if(f>=0&&(LF!==f||v==='ally')){applyLay(f);place()}}if(v==='city')close();ui()}
@@ -1189,8 +1288,8 @@ function ui(){
   const q=QUESTS[S.q],el=$('quest');
   if(q){const ok=q[1](S),r=60+S.q*45,k=S.q+(ok?'!':'');if(el.dataset.k!==k){el.dataset.k=k;if(ok)el.classList.remove('min');el.innerHTML=`${svg('quest',26)}<h4>Misiune curentă</h4><span>${q[0]}</span><button class="go">${ok?'Ia răsplata +'+r:'Mergi'}</button><button class="qx" aria-label="Restrânge misiunea">✕</button>`;el.querySelector('.qx').onclick=()=>el.classList.toggle('min');el.querySelector('.go').onclick=()=>{if(!q[1](S))return q[2]();gain([r,r,r]);S.q++;if(S.q===7)raidT=70;toast('+'+r+' din fiecare resursă');save();ui()}}}
   el.hidden=!q||view==='ally';visUi();
-  const my=mine(),ak=view+'|'+my.map(a=>a.h+a.st+a.uid+(sel===a)+danger(a));if(ak!==armK){armK=ak;
-  $('arm').innerHTML=view!=='map'?'':my.map((a,i)=>`<div class="am ${sel===a?'sel':''}"><button data-i="${i}"><canvas data-s="f,${S.fac},${a.h}"></canvas><span><b data-n="${i}"></b><small>${a.form?FORM[a.form].n+', ':''}${{fight:F[S.fac].h[a.h][1],gather:'Adună',home:'Se întoarce',idle:'Așteaptă'}[a.st]||'În marș'}</small></span></button>${a.st==='fight'?`<button class="ab" data-b="${i}">${ico(AI[S.fac][a.h],34)}</button>`:''}${danger(a)?`<button class="hm dg" data-d="${i}">Ferește</button>`:a.st!=='home'?`<button class="hm" data-m="${i}">Acasă</button>`:''}</div>`).join('');
+  const my=mine(),ak=view+'|'+my.map(a=>a.h+a.st+a.uid+(sel===a)+danger(a)+(a.stun>0));if(ak!==armK){armK=ak;
+  $('arm').innerHTML=view!=='map'?'':my.map((a,i)=>`<div class="am ${sel===a?'sel':''}"><button data-i="${i}"><canvas data-s="f,${S.fac},${a.h}"></canvas><span><b data-n="${i}"></b><small>${a.form?FORM[a.form].n+', ':''}${{fight:F[S.fac].h[a.h][1],gather:'Adună',home:'Se întoarce',idle:'Așteaptă'}[a.stun>0?'x':a.st]||(a.stun>0?'Înghețată!':'În marș')}${sum(a.load)>1&&a.st!=='gather'?' · '+fmt(sum(a.load)):''}</small></span></button>${a.st==='fight'?`<button class="ab" data-b="${i}">${ico(AI[S.fac][a.h],34)}</button>`:''}${danger(a)?`<button class="hm dg" data-d="${i}">Ferește</button>`:a.st!=='home'?`<button class="hm" data-m="${i}">Acasă</button>`:''}</div>`).join('');
   fillC($('arm'));const L=my.map(a=>a.uid),AU=i=>armies.find(a=>a.uid===L[i]),AC=(t,i)=>{const a=AU(i);if(a)act(t,a)};
   $('arm').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const a=AU(b.dataset.i);if(!a)return;sel=sel===a?null:a;if(sel){cam.x=a.x;cam.y=a.y}ui()});
   $('arm').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>AC('ab',b.dataset.b));
@@ -1238,7 +1337,7 @@ function cards(){const I=[['Oameni','Tehnologici, adaptabili, tactici','+15% res
   $('facs').innerHTML=[1,0,2].map(i=>`<button data-f="${i}" class="f${i}" aria-label="${F[i].n}. ${F[i].d}"><h2>${F[i].n}</h2><small>${I[i][1]}</small><em>${I[i][2]}</em><b>Alege ${I[i][0].toLowerCase()}</b></button>`).join('');
   [...$('facs').children].forEach(b=>b.onclick=()=>{S=fresh(+b.dataset.f);save();start()})}
 function start(){
-  $('intro').hidden=true;$('hud').hidden=false;T=0;armies=[];pend=[];dead=[];PROPS=null;raid=null;evT=100;PING=null;raidT=S.q>=7?120:150;sel=null;$('quest').dataset.k='';
+  $('intro').hidden=true;$('hud').hidden=false;T=0;armies=[];pend=[];dead=[];PROPS=null;raid=null;evT=70;BNT=null;PING=null;raidT=S.q>=7?120:150;sel=null;$('quest').dataset.k='';
   world();terr=null;fogLoad();
   const aw=clamp((Date.now()-S.t)/1000,0,28800);if(aw>5){const r=rates().map(v=>v*aw);gain(r);if(aw>120)toast('Bine ai revenit! Baza a produs cât ai lipsit.')}
   finish(Date.now());applyLay(S.fac);layout();go('city');try{if(!localStorage.getItem('praf-rosu-baza')){localStorage.setItem('praf-rosu-baza','1');toast('Trage cu degetul ca să vezi toată baza')}}catch(e){}coopBoot();
@@ -1264,7 +1363,7 @@ addEventListener('resize',size);addEventListener('pagehide',save);document.addEv
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({s:packed()}));
 if(hot&&hot.ready)hot.ready(x=>boot(x&&x.s));else boot(hot&&hot.data&&hot.data.s);
 requestAnimationFrame(frame);
-window.__g={BC,B,place,lookAt,get NET(){return NET},get HOME(){return HOME},get T(){return T},get pend(){return pend},join,leave,act,onEv,garr,get S(){return S},get armies(){return armies},get ents(){return ents},step,target,openB,go,jump,cam,get raid(){return raid},get vfx(){return vfx},heroSheet,armySheet,dodge,danger,uopen,patk,fogAll(){FG.fill(1);fogBlur()},callTeam,teamEv,day,daily,shut,get PING(){return PING},setEv(v){evT=v},seen,seenAt,visit,tap:(x,y)=>tap(x,y),get TH(){return TH},get view(){return view},nameSheet,TC:tcost,victory,predict,ability,QUESTS,cost,can,setRaid(v){raidT=v}};
+window.__g={BC,B,place,lookAt,get NET(){return NET},get HOME(){return HOME},get T(){return T},get pend(){return pend},join,leave,act,onEv,garr,get S(){return S},get armies(){return armies},get ents(){return ents},step,target,openB,go,jump,cam,get raid(){return raid},get vfx(){return vfx},heroSheet,armySheet,dodge,danger,uopen,patk,special,bframe,guardOf,setBoss,raidSize,garr,totT,get raidT(){return raidT},set raidT(v){raidT=v},fogAll(){FG.fill(1);fogBlur()},callTeam,teamEv,day,daily,shut,get PING(){return PING},setEv(v){evT=v},seen,seenAt,visit,tap:(x,y)=>tap(x,y),get TH(){return TH},get view(){return view},nameSheet,TC:tcost,victory,predict,ability,QUESTS,cost,can,setRaid(v){raidT=v}};
 }
 </script>
 </body>
