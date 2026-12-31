@@ -333,6 +333,8 @@ const guest=()=>NET&&!NET.host, mine=()=>armies.filter(a=>a.o===ME), PL=()=>NET?
 let S=null, view='', ents=[], armies=[], raid=null, raidT=150, fx=[], shots=[], sel=null, T=0, shake=0;
 const fresh=(f,lv=1)=>({v:1,lv,fac:f,res:[260,220,140],b:{hq:1,lab:1,depot:1,mine:1,bar:1,react:1,farm:1,turret:1},build:null,train:null,troops:[12,8,0,0],xp:[0,0,0],tier:[1,1,1,1],inv:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],eq:[[0,0,0],[0,0,0],[0,0,0]],boss:[],q:0,st:{tr:0,camp:0,gat:0},won:[],end:0,bl:Array(11).fill(0),rw:0,tech:[0,0,0,0,0],fog:'',t:Date.now()});
 const KEY='praf-rosu-1';
+/* start nou pentru toți: crește SEZON și fiecare jucător o ia de la zero la prima intrare; salvarea veche rămâne pusă deoparte */
+const SEZON=2;try{if(+localStorage.getItem('praf-rosu-sezon')!==SEZON){for(const k of[KEY,KEY+'-n2','praf-rosu-test','praf-rosu-nivel','praf-rosu-baza','praf-rosu-camera']){const v=localStorage.getItem(k);if(v!==null){if(k.startsWith(KEY)||k==='praf-rosu-test')localStorage.setItem('vechi-'+(SEZON-1)+'-'+k,v);localStorage.removeItem(k)}}localStorage.setItem('praf-rosu-sezon',SEZON)}}catch(e){}
 const packed=()=>{if(!S)return null;const s=JSON.parse(JSON.stringify(S));s.t=Date.now();for(const a of mine().concat(pend)){for(let i=0;i<4;i++)s.troops[i]+=Math.floor(a.c[i]+a.lost[i]*.5);for(let i=0;i<3;i++)s.res[i]+=a.load[i]}return s};
 /* completează salvările mai vechi cu ce a apărut între timp */
 const mig=s=>{if(!s.bl)s.bl=[0,1,2,3].map(i=>(s.boss||[]).includes(i)?1:0);while(s.bl.length<11)s.bl.push(0);const f=fresh(s.fac);for(const k in f)if(s[k]===undefined)s[k]=f[k];while(s.troops.length<4)s.troops.push(0);while(s.xp.length<3)s.xp.push(0);return s};
