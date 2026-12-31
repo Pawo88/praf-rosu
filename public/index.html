@@ -1015,7 +1015,7 @@ function mapLife(s,inV){
 }
 /* praful din deșert, cenușa de pe câmpul de lavă și lumina zilei; T e același la toți jucătorii */
 function mapAir(){
-  const ash=clamp((cam.x/Q-1950)/700,0,1);g=ctx;ctx.save();const nt=.5-.5*Math.cos(T/300*TAU),dk=Math.max(0,nt-.45)/.55*.34,o=dk.toFixed(2),el=$('night');if(el.dataset.o!==o){el.dataset.o=o;el.style.opacity=o}
+  const ash=clamp((cam.x/Q-1950)/700,0,1);g=ctx;ctx.save();const nt=.5-.5*Math.cos(T/300*TAU),dk=0*nt,o=dk.toFixed(2),el=$('night');if(el.dataset.o!==o){el.dataset.o=o;el.style.opacity=o}
   const zn=LV===2?AIR[zoneAt(cam.x,cam.y)]:null,wx=cam.x*cam.z,wy=cam.y*cam.z;
   if(!still){for(let i=0;i<34;i++){const p=i*97.3,z=zn?i<zn[3]:i/34<ash,q=zn||['rgba(200,180,175,.5)',22,14],vx=z?q[2]:46,vy=z?q[1]:5,x=((p*7+T*vx*(1+i%3*.4)-wx*.6)%(VW+60)+VW+60)%(VW+60)-30,y=((p*3+T*vy-wy*.6)%(VH+40)+VH+40)%(VH+40)-20,r=1+i%3*.5;ctx.fillStyle=z?(q[0]):'rgba(255,176,128,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*.8,0,0,TAU);ctx.fill()}}
   ctx.restore()}
@@ -1669,7 +1669,7 @@ function admSheet(){sheet(()=>{const tg=(k,n,d)=>`<div class="tr"><div><b>${n}</
     Q('[data-ab]',b=>{const e=admBoss().find(e=>e.i===+b.dataset.ab),o=b.dataset.o;if(o==='-')admLive(e,e.bl-1);if(o==='+')admLive(e,e.bl+1);if(o==='k'){if(alive(e))e.c=e.c.map(v=>v*.05);else admLive(e,e.bl)}if(o==='g'){close();go('map');cam.x=e.x+20;cam.y=e.y-40;cam.z=Math.max(cam.z,1)}});
     $('ao').onclick=admOut}}},()=>JSON.stringify([ADM.inf,ADM.fog,ADM.god,ADM.fast,LV,admBoss().map(e=>[e.bl,alive(e)?Math.ceil(sum(e.c)/e.n*100):bkIn(e)])]))}
 /* unde a căzut un șef: cât mai e până revine */
-function bossGone(n){soft(n.x,n.y-30,92,40,'rgba(30,12,16,.62)',.4);label('Revine în '+bkIn(n),n.x,n.y-24,'#ffd257',20,'#2b1424');tag(n.x,n.y+44,n.name,'Va avea nivelul '+(n.bl+1),'foe','#6d3a2a',1,0)}
+function bossGone(n){if(FAR()){tag(n.x,n.y+44,n.name+' · '+bkIn(n),'','foe','#6d3a2a',1,0);return}soft(n.x,n.y-30,92,40,'rgba(30,12,16,.62)',.4);label('Revine în '+bkIn(n),n.x,n.y-24,'#ffd257',20,'#2b1424');tag(n.x,n.y+44,n.name,'Va avea nivelul '+(n.bl+1),'foe','#6d3a2a',1,0)}
 function codeSheet(){sheet(()=>({h:`<h2>Introdu un cod</h2><label>Cod<input id="kc" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go w" id="ko">Folosește codul</button>`,on(){$('ko').onclick=()=>admIn($('kc').value);$('kc').onkeydown=v=>{if(v.key==='Enter')admIn($('kc').value)}}}),()=>'cod')}
 $('adm').onclick=admSheet;
 function intro(){view='intro';$('hud').hidden=true;$('city').hidden=true;$('intro').hidden=false;$('intro').querySelector('p').textContent=wantLv===2?'Nivelul 2: alege din nou rasa și pornește de la zero':'Alege facțiunea cu care cucerești planeta';
