@@ -16,6 +16,7 @@
 <meta property="og:title" content="Praf Roșu">
 <meta property="og:description" content="Hai în echipă! Până la 3 jucători pe aceeași hartă.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="img/intro.webp"><link rel="preload" as="image" href="img/logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Chakra+Petch:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--p:#2b1424;--p2:#43213a;--p3:#5d3150;--ink:#fff3e6;--dim:#dcb9b4;--hot:#ffe14d;--bad:#ff7b6b;--good:#7fe3c4}
@@ -84,16 +85,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 </style>
 <canvas id="cv" aria-label="Harta și baza jocului"></canvas>
 <div id="city"></div>
-<div id="dust" hidden></div><div id="night"></div><div id="hud" hidden>
+<div id="dust" hidden></div><div id="night"></div><div id="hud" hidden><button id="adm" hidden>Test</button>
   <div id="bar"><button id="mn" class="fr" aria-label="Profil și setări"></button><div id="top"></div><div id="quest" class="fr"></div><div id="vis" hidden></div><div id="pop" class="fr" hidden></div><button id="tt" hidden></button></div>
   <div id="warn" role="status" hidden></div>
-  <div id="mw" class="fr" hidden><canvas id="mini" width="200" height="200"></canvas><span id="xy" class="fr"></span></div>
+  <div id="mw" class="fr" hidden><canvas id="mini" width="200" height="200"></canvas><i id="joy"></i><i class="ja"></i><i class="ja" style="transform:rotate(90deg)"></i><span id="xy" class="fr"></span></div>
   <div id="arm"></div>
   <div id="nav"></div>
 </div>
 
 <style>
-#load{position:fixed;inset:0;z-index:8;background:var(--p);display:grid;place-content:center;justify-items:center;gap:14px}#load h1{font-size:46px;color:var(--hot)}#load .bar{width:240px}
+#mini{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#mw{-webkit-user-select:none;user-select:none}
+#joy{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff0c0,#ffc64a 55%,#b9791c);border:2px solid #3a1a26;pointer-events:none;opacity:0}#mw.jy #joy{opacity:.95}#mw.jy #mini{filter:brightness(.6)}
+.ja{position:absolute;inset:3px;border-radius:50%;pointer-events:none;background:conic-gradient(from 45deg at 50% 0,#ffd257 90deg,transparent 0) 50% 0/9px 5px no-repeat}
+.ja{background:none}.ja:before,.ja:after{content:'';position:absolute;border:5px solid transparent}.ja:before{left:50%;top:0;margin-left:-5px;border-bottom-color:#ffd257;border-top:0;box-shadow:none}.ja:after{left:50%;bottom:0;margin-left:-5px;border-top-color:#ffd257;border-bottom:0}
+#adm{position:absolute;left:calc(8px + var(--l));bottom:calc(8px + var(--b,0px));min-width:62px;min-height:40px;padding:0 12px;border-radius:10px;background:#7a1f3d;border:2px solid #ffd257;color:#fff3e6;font-weight:800;font-size:15px;pointer-events:auto;z-index:3}#adm[hidden]{display:none}
+#intro h1.hl0{line-height:0;margin:-6px 0 -10px}#intro h1.hl0 img{width:min(270px,34vw);height:auto}
+#load{position:absolute;inset:0;z-index:20;background:#1a0b10;overflow:hidden;transition:opacity .55s ease,transform .7s ease}#load[hidden]{display:none}#load.out{opacity:0;transform:scale(1.07);pointer-events:none}
+#lf{position:absolute;inset:0;background:#1a0b10 url(img/intro.webp) 50% 50%/cover}#lf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}#lf.slow{animation:lk 7s ease-out both}@keyframes lk{from{transform:none}to{transform:scale(1.12)}}
+#lsh{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,7,10,.96),rgba(20,7,10,.72) 20%,rgba(20,7,10,.12) 52%,transparent 66%),radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(16,5,8,.6))}
+#lg{position:absolute;left:50%;bottom:calc(52px + var(--b));width:min(62%,560px);margin:0;transform:translateX(-50%);line-height:0}#lg img{width:100%;height:auto;opacity:0;transform:scale(1.32);filter:blur(9px)}
+#load.go #lg img{animation:ls 1.05s cubic-bezier(.16,.9,.24,1) .9s forwards}@keyframes ls{40%{opacity:1}to{opacity:1;transform:none;filter:none}}
+#lg i{position:absolute;inset:0;-webkit-mask:url(img/logo-m.png) 50%/100% 100% no-repeat;mask:url(img/logo-m.png) 50%/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,250,225,.95) 50%,transparent 58%) 160% 0/260% 100% no-repeat;opacity:0}
+#load.go #lg i{animation:lw 1.5s ease-in-out 2.1s,lw 1.5s ease-in-out 4.3s}@keyframes lw{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-40% 0}}
+#lbx{position:absolute;left:50%;bottom:calc(16px + var(--b));width:min(66%,600px);transform:translateX(-50%)}
+.lbr{height:9px;padding:2px;border:1px solid #c98f4c;background:rgba(18,6,10,.82);transform:skewX(-28deg);box-shadow:0 0 14px rgba(255,96,24,.35)}.lbr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8d1f14,#ff6a1e 70%,#ffe3a0);box-shadow:0 0 12px #ff7a28;position:relative}.lbr i:after{content:'';position:absolute;right:-3px;top:-5px;bottom:-5px;width:5px;border-radius:3px;background:#fff4cf;box-shadow:0 0 12px 4px #ffa040}
+.lbt{display:flex;justify-content:space-between;margin-top:6px;font:600 14px Barlow,system-ui,sans-serif;color:#f3d3ae;text-shadow:0 1px 3px #000}.lbt b{font-variant-numeric:tabular-nums;color:#ffd257}
+@media(prefers-reduced-motion:reduce){#load.go #lg img{animation:none;opacity:1;transform:none;filter:none}#load.go #lg i,#lf.slow{animation:none}}
 #shade{position:fixed;inset:0;background:#2b142455;z-index:5}
 #sheet{position:fixed;right:0;top:0;bottom:0;width:min(62%,calc(430px + var(--r)));overflow-y:auto;overscroll-behavior:contain;background:var(--p);padding:calc(14px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) 18px;z-index:6}
 #sheet h2{font-size:23px;padding-right:50px}
@@ -130,7 +147,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--hot);margin:0;touch-
 <div id="shade" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
-<div id="load"><h1>Praf Roșu</h1><div class="bar"><i id="lb"></i><b>Se încarcă</b></div></div>
+<div id="load" role="status" aria-label="Se încarcă"><div id="lf"><video id="lv0" muted playsinline webkit-playsinline preload="auto" poster="img/intro.webp" disablepictureinpicture tabindex="-1" aria-hidden="true"></video></div><div id="lsh"></div><h1 id="lg" aria-label="Praf Roșu"><img src="img/logo.webp" alt=""><i></i></h1><div id="lbx"><div class="lbr"><i id="lb"></i></div><div class="lbt"><span id="lt">Se încarcă</span><b id="lp">0%</b></div></div></div>
 
 <style>
 #intro{position:fixed;inset:0;overflow-y:auto;z-index:4;padding:calc(18px + var(--t)) calc(20px + var(--r)) calc(14px + var(--b)) calc(20px + var(--l))}
@@ -142,7 +159,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--hot);margin:0;touch-
 #facs canvas{width:82px;height:100%;object-fit:cover;border-radius:12px}
 #facs h2{font-size:18px}#facs small{display:block;font-size:14px;line-height:1.2;color:var(--dim);margin-top:4px;font-weight:500}
 </style>
-<div id="intro" hidden><header><h1>Praf Roșu</h1><p>Alege facțiunea cu care cucerești planeta</p></header><div id="facs"></div></div>
+<div id="intro" hidden><header><h1 class="hl0"><img src="img/logo.webp" alt="Praf Roșu"></h1><p>Alege facțiunea cu care cucerești planeta</p></header><div id="facs"></div></div>
 
 <style>
 /* ===== piele de bronz și chitină ===== */
@@ -304,9 +321,9 @@ let QUESTS;const Q1=[
  ['Învinge Colosul K-7 de nivel 3',s=>s.bl[1]>=3,()=>findBoss(1)],
  ['Ridică Centrul la nivelul 15',s=>s.b.hq>=15,()=>guide('hq','#up')],
  ['Învinge Magmatar de nivel 3',s=>s.bl[3]>=3,()=>findBoss(3)]];
-/* nivelul 2: primii pași sunt aceiași, apoi drumul prin cele 7 zone */
+/* nivelul 2: primii pași sunt aceiași, apoi drumul prin cele 8 zone */
 const QB=(i,n)=>['Învinge '+n,s=>s.boss.includes(i),()=>findBoss(i)];
-const Q2=[...Q1.slice(0,9),QB(4,'Grifonul de piatră'),Q1[9],Q1[10],Q1[11],QB(5,'Ursul ghețarului'),QB(6,'Hidra toxică'),Q1[14],Q1[22],Q1[15],QB(7,'Dragonul de cristal'),QB(8,'Miriapodul'),['Cucerește baza din stup',s=>s.won.includes(0),()=>findBase()],QB(9,'Mașinăria MK-9'),Q1[23],Q1[17],['Învinge Ursul ghețarului de nivel 3',s=>s.bl[5]>=3,()=>findBoss(5)],['Cucerește ultima bază, din țintul vulcanic',s=>s.won.length>=2,()=>findBase()],QB(10,'Dragonul magmei'),Q1[28],['Învinge Dragonul magmei de nivel 2',s=>s.bl[10]>=2,()=>findBoss(10)]];QUESTS=Q1;
+const Q2=[...Q1.slice(0,9),QB(4,'Grifonul de piatră'),Q1[9],Q1[10],Q1[11],QB(11,'Scorpionul de obsidian'),QB(5,'Ursul ghețarului'),QB(6,'Hidra toxică'),Q1[14],Q1[22],Q1[15],QB(7,'Dragonul de cristal'),QB(8,'Miriapodul'),['Cucerește baza din stup',s=>s.won.includes(0),()=>findBase()],QB(9,'Mașinăria MK-9'),Q1[23],Q1[17],['Învinge Ursul ghețarului de nivel 3',s=>s.bl[5]>=3,()=>findBoss(5)],['Cucerește ultima bază, din țintul vulcanic',s=>s.won.length>=2,()=>findBase()],QB(10,'Dragonul magmei'),Q1[28],['Învinge Dragonul magmei de nivel 2',s=>s.bl[10]>=2,()=>findBoss(10)]];QUESTS=Q1;
 let LV=1,TW=5005,FL=840,W=5005,H=1594,HOMES=[{x:480,y:1130},{x:615,y:395},{x:890,y:1345}];const HOME={...HOMES[0]};
 /* coop: ME = eu, NET = camera (null când joc singur). Lumea o calculează gazda; ceilalți trimit comenzi și primesc starea. */
 let ME='me',NET=null,SRV=false,wf=0,pend=[];
@@ -364,12 +381,12 @@ const NOD=[],LNK=[];
 const lerpT=(t,y)=>{for(let i=0;i<t.length-2;i+=2)if(y<=t[i+2])return t[i+1]+(t[i+3]-t[i+1])*(y-t[i])/(t[i+2]-t[i]);return t[t.length-1]};
 const RIV=[0,1785,100,1720,200,1800,300,1785,400,1800,500,1840,600,1730,700,1710,800,1740,900,1730,1000,1800,1100,1830,1200,1810,1449,1810], LAV=[0,1770,100,1745,250,1790,340,1790,480,1810,560,1820,690,1710,800,1740,930,1740,1080,1830,1180,1790,1300,1790,1449,1810];
 const zone=(x,y)=>{if(LV===2)return 0;const a=x/Q,b=clamp(y/Q,0,1449);return(a>lerpT(RIV,b))+(a>MX-lerpT(LAV,b))};
-/* ================= NIVELUL 2: 7 zone lipite (4×2). Coordonatele sunt în pixelii fiecărei poze (2576×1449) ================= */
-const KW=1.2207, GR=[['ice','cry','city','vol'],['alp','alm','jun','hive']], WXY=(k,x,y)=>{for(let r=0;r<2;r++){const c=GR[r].indexOf(k);if(c>=0)return[Math.round((c*2048-112+(k==='alm'?2576-x:x)/2576*2272)*KW),Math.round((r*1152-63+y/1449*1278)*KW)]}};
+/* ================= NIVELUL 2: 8 zone lipite (4×2). Coordonatele sunt în pixelii fiecărei poze (2576×1449) ================= */
+const KW=1.2207, GR=[['ice','cry','city','vol'],['alp','des','jun','hive']], WXY=(k,x,y)=>{for(let r=0;r<2;r++){const c=GR[r].indexOf(k);if(c>=0)return[Math.round((c*2048-112+(k==='alm'?2576-x:x)/2576*2272)*KW),Math.round((r*1152-63+y/1449*1278)*KW)]}};
 /* L, R, T, B = ieșirile din margini; vecinii se întâlnesc exact în ele */
 const EXY={L:[127,720],R:[2449,720],T:[1288,71],B:[1288,1378]};
 const ALP=[['T',1270,110,1190,200,1180,235],[1180,235,1000,250,800,300,600,380,500,430,420,540,370,620,350,650],[350,650,200,695,'L'],[350,650,430,690,560,700,700,770,830,860,950,920],[950,920,1100,980,1270,1010],[1270,1010,1500,960,1650,880,1760,840,1870,800],[1180,235,1270,290,1270,350,1190,420,1180,480,1280,540,1450,580,1620,620,1760,690,1850,760,1870,800],[1870,800,2000,810,2180,830,2350,770,'R'],[950,920,850,1030,700,1090,500,1110,380,1070,330,1000,320,880,360,800,330,760,240,715,200,695],[1270,1010,1310,1110,1320,1180],[1320,1180,1260,1270,'B'],[1320,1180,1400,1220,1550,1230],[2180,830,2190,930]];
-const TR2={alp:ALP,alm:ALP.map(p=>p.map(v=>v==='L'?'R':v==='R'?'L':v)),
+const TR2={alp:ALP,des:[['T',1290,90,1290,200],[1290,200,1080,215,900,185,720,215,530,290],[530,290,430,370,320,430,310,520,350,600,340,720],[340,720,200,722,'L'],[340,720,600,730,800,780,1000,770,1270,740],[1290,200,1270,330,1310,450,1345,530,1300,620,1270,740],[1290,200,1480,195,1660,190,1830,180,2060,290],[2060,290,2230,400,2290,490,2220,590,2260,740],[1270,740,1480,720,1700,750,1900,755,2070,710,2260,740],[2260,740,2380,722,'R'],[340,720,325,850,305,950,370,1050,520,1130],[520,1130,640,1050,780,980,920,890,1060,800,1270,740],[1270,740,1260,860,1210,950,1260,1060,1280,1220],[1280,1220,1292,1300,'B'],[1280,1220,1500,1240,1700,1250,1870,1200,2010,1130],[2010,1130,2150,1060,2260,960,2240,850,2260,740]],
  ice:[['T',1310,90,1235,190,1230,335],[1230,335,1030,330,900,330,760,365,620,400,590,430],[590,430,470,340,330,270],[590,430,600,520,530,620,560,730],[560,730,420,745,'L'],[560,730,700,780,850,830,950,870,1100,950,1200,1030,1320,1080],[1320,1080,1290,1250,'B'],[1230,335,1240,400,1340,450,1480,470,1560,540,1700,590,1780,680,1900,750,1980,780],[1980,780,2200,740,'R'],[1980,780,1980,900,1870,970,1700,1050,1560,1080,1400,1080,1320,1080],[1980,780,2100,840],[1030,330,1080,250]],
  vol:[['T',1285,110],[1285,110,1150,150,950,180,780,260,640,350,540,430,460,540,360,630,290,680],[290,680,'L'],[290,680,340,760,400,880,450,960,540,1010,720,1020,880,1060,1050,1110,1200,1190,1290,1290],[1290,1290,'B'],[1285,110,1500,160,1680,230,1820,310,1950,400,2050,500,2110,610,2170,690],[2170,690,2350,700,'R'],[2170,690,2160,800,2190,900,2100,990,2000,1070,1880,1130,1750,1200,1500,1240,1350,1260,1290,1290],[1750,1200,1640,1080,1560,960],[540,1010,500,1080]],
  hive:[['T',1280,100,1210,210,1150,300],[1150,300,1050,380,960,470,820,490],[820,490,700,420,560,360,450,310],[820,490,640,570,500,640,420,700],[420,700,200,730,'L'],[820,490,980,520,1120,620,1290,720],[1290,720,1060,820],[1060,820,1100,920,1170,1060,1260,1150],[1260,1150,1290,1300,'B'],[1150,300,1200,370,1320,470,1440,590],[1440,590,1290,720],[1290,720,1450,790,1560,860,1720,940],[1720,940,1870,850,1960,770,2130,740],[2130,740,2350,740,'R'],[1440,590,1700,650,1900,690,1960,770],[1720,940,1560,1060,1400,1130,1260,1150],[1720,940,1900,1020,2060,1110,2150,1170]],
@@ -377,19 +394,20 @@ const TR2={alp:ALP,alm:ALP.map(p=>p.map(v=>v==='L'?'R':v==='R'?'L':v)),
  city:[['T',1290,200,1250,290],[1250,290,1200,320,1130,420,1110,520,1060,640],[1060,640,900,690,600,690,'L'],[1250,290,1450,265,1800,265,2040,260,2150,370,2180,460,2130,530,2040,580,2050,660,2120,700],[2120,700,'R'],[1060,640,1120,740,1290,770,1450,740],[1130,420,1280,440,1240,500,1160,600,1200,700,1290,770],[1120,740,1400,870,1600,1010,1800,1150,1950,1170],[2120,700,2250,850,2340,960,2220,1080,2050,1160,1950,1170],[1950,1170,1800,1200,1500,1130,1290,1130],[1290,1130,'B'],[1290,1130,1000,1130]],
  jun:[['T',1310,110,1270,200],[1270,200,1330,330,1250,400,1180,460,1090,520],[1090,520,900,590,740,640,600,720,400,720],[400,720,'L'],[1090,520,1190,590,1300,690,1450,810,1550,890],[1550,890,1800,850,1960,760,2080,680],[2080,680,2330,710,'R'],[1270,200,1500,230,1700,250,1880,310,2050,340],[2050,340,2000,440,2070,550,2140,620,2080,680],[400,720,430,850,500,980,500,1090],[500,1090,380,1110],[500,1090,700,1110,900,1130,1100,1190,1270,1200],[1270,1200,'B'],[1550,890,1400,1010,1330,1120,1270,1200]]};
 const ROADS2=[];for(const k in TR2)for(const p of TR2[k]){const o=[];for(let i=0;i<p.length;){const q=p[i];if(typeof q==='string'){let e=EXY[q];if(k==='alm')e=[q==='T'||q==='B'?1288:q==='L'?2449:127,e[1]];o.push(...WXY(k,e[0],e[1]));i++}else{o.push(...WXY(k,q,p[i+1]));i+=2}}ROADS2.push(o)}
-const BNAME={4:['Grifonul de piatră',0,3],5:['Ursul ghețarului',2,5],6:['Hidra toxică',1,6],7:['Dragonul de cristal',2,8],8:['Miriapodul',1,9],9:['Mașinăria MK-9',0,10],10:['Dragonul magmei',0,12]};
+const PRV=i=>i===11?4:i===5?11:i-1;
+const BNAME={4:['Grifonul de piatră',0,3],5:['Ursul ghețarului',2,5],6:['Hidra toxică',1,6],7:['Dragonul de cristal',2,8],8:['Miriapodul',1,9],9:['Mașinăria MK-9',0,10],10:['Dragonul magmei',0,12],11:['Scorpionul de obsidian',2,4]};
 const E2={
- camp:{alp:[[990,250,1],[1480,580,1],[1600,1240,2],[1840,840,2]],alm:[[420,500,2],[990,250,3],[1050,920,3],[1600,1240,3]],ice:[[330,270,3],[950,870,4],[1560,540,4],[1480,1150,5],[2100,840,5]],jun:[[400,720,4],[1080,520,5],[1550,900,5],[380,1110,6],[2050,330,6]],cry:[[550,1080,6],[1280,1220,6],[2010,1080,7],[390,640,7],[680,290,8],[1900,300,8]],hive:[[450,310,7],[420,700,7],[1150,300,8],[1060,820,8],[2130,740,9],[2150,1170,9]],city:[[1000,1120,8],[1330,340,9],[1960,1180,9],[2230,800,10]],vol:[[440,480,10],[430,1040,11],[880,170,11],[1740,250,11],[1880,1160,12],[2190,740,12]]},
- node:{alp:[[440,660,0],[890,1050,1],[1330,1070,0],[1090,330,2],[1990,720,1],[1190,1290,2]],alm:[[440,660,1],[2190,1000,2],[1330,1070,2],[1990,720,0],[890,1050,0]],ice:[[430,690,0],[1330,240,1],[680,680,2],[1840,640,1],[1400,1330,0],[2330,790,2]],jun:[[1310,210,1],[2130,700,1],[590,1130,0],[1870,820,2],[1010,1150,1]],cry:[[2180,640,0],[1290,170,2],[830,1190,0],[1760,1200,2],[1500,770,1]],hive:[[800,520,1],[1580,1050,0],[1900,1000,1],[230,740,2],[1720,690,0]],city:[[850,690,0],[1290,220,0],[1640,1170,1],[2330,700,2]],vol:[[1000,1100,0],[2360,700,2],[1480,170,0],[330,700,1]]},
- boss:{4:['alp',2190,1000],5:['ice',1090,245],6:['jun',1270,1230],7:['cry',1230,590],8:['hive',1440,600],9:['city',1450,745],10:['vol',1530,920]},
+ camp:{alp:[[990,250,1],[1480,580,1],[1600,1240,2],[1840,840,2]],des:[[530,290,2],[520,1130,3],[2060,290,3],[1280,1220,3]],ice:[[330,270,3],[950,870,4],[1560,540,4],[1480,1150,5],[2100,840,5]],jun:[[400,720,4],[1080,520,5],[1550,900,5],[380,1110,6],[2050,330,6]],cry:[[550,1080,6],[1280,1220,6],[2010,1080,7],[390,640,7],[680,290,8],[1900,300,8]],hive:[[450,310,7],[420,700,7],[1150,300,8],[1060,820,8],[2130,740,9],[2150,1170,9]],city:[[1000,1120,8],[1330,340,9],[1960,1180,9],[2230,800,10]],vol:[[440,480,10],[430,1040,11],[880,170,11],[1740,250,11],[1880,1160,12],[2190,740,12]]},
+ node:{alp:[[440,660,0],[890,1050,1],[1330,1070,0],[1090,330,2],[1990,720,1],[1190,1290,2]],des:[[690,1020,1],[2230,520,2],[1310,430,2],[1690,750,0],[1290,200,0]],ice:[[430,690,0],[1330,240,1],[680,680,2],[1840,640,1],[1400,1330,0],[2330,790,2]],jun:[[1310,210,1],[2130,700,1],[590,1130,0],[1870,820,2],[1010,1150,1]],cry:[[2180,640,0],[1290,170,2],[830,1190,0],[1760,1200,2],[1500,770,1]],hive:[[800,520,1],[1580,1050,0],[1900,1000,1],[230,740,2],[1720,690,0]],city:[[850,690,0],[1290,220,0],[1640,1170,1],[2330,700,2]],vol:[[1000,1100,0],[2360,700,2],[1480,170,0],[330,700,1]]},
+ boss:{4:['alp',2190,1000],5:['ice',1090,245],6:['jun',1270,1230],7:['cry',1230,590],8:['hive',1440,600],9:['city',1450,745],10:['vol',1530,920],11:['des',2010,1130]},
  base:[['hive',1270,1160,9,800],['vol',2050,560,12,2000]],
- met:[['alp',700,780],['alm',1200,440],['ice',1700,1050],['jun',1300,690],['cry',2170,880],['hive',1720,940],['city',1180,560],['vol',1200,1190]],
- pat:[['alp',1190,430,2],['alm',700,780,4],['ice',1220,360,5],['jun',2010,450,7],['cry',470,980,8],['hive',1110,620,9],['city',2170,430,11],['vol',720,1020,12]],
- wr:[['alp',150,1130],['alp',1760,1040],['alm',150,1130],['alm',700,330],['ice',480,560],['ice',2250,1300],['ice',1650,400],['jun',830,700],['jun',1830,1330],['cry',1850,740],['cry',2350,500],['hive',650,1000],['hive',2250,1000],['city',1300,960],['city',2050,980],['vol',250,1240],['vol',1000,250]]};
+ met:[['alp',700,780],['des',1270,760],['ice',1700,1050],['jun',1300,690],['cry',2170,880],['hive',1720,940],['city',1180,560],['vol',1200,1190]],
+ pat:[['alp',1190,430,2],['des',2260,760,4],['ice',1220,360,5],['jun',2010,450,7],['cry',470,980,8],['hive',1110,620,9],['city',2170,430,11],['vol',720,1020,12]],
+ wr:[['alp',150,1130],['alp',1760,1040],['des',860,520],['des',1740,980],['ice',480,560],['ice',2250,1300],['ice',1650,400],['jun',830,700],['jun',1830,1330],['cry',1850,740],['cry',2350,500],['hive',650,1000],['hive',2250,1000],['city',1300,960],['city',2050,980],['vol',250,1240],['vol',1000,250]]};
 function world2(o){
   let i=0;const mk=(k,x,y)=>{const p=WXY(k,x,y);return{x:p[0],y:p[1]}};
   for(const k in E2.camp)for(const[x,y,l]of E2.camp[k]){ents.push({id:i,t:'camp',...mk(k,x,y),l,fac:o[i%2],mix:i%3,c:garrison(l,i%3),atk:eatk(l),tier:Array(4).fill(RT(l)),dead:0,r:48});i++}
-  i=0;const NV={alp:480,alm:700,ice:1100,jun:1500,cry:2100,hive:2700,city:3300,vol:4200};for(const k in E2.node)for(const[x,y,q]of E2.node[k]){ents.push({id:100+i,t:'node',...mk(k,x,y),k:q,max:NV[k],amt:NV[k],dead:0,r:38});i++}
+  i=0;const NV={alp:480,des:700,ice:1100,jun:1500,cry:2100,hive:2700,city:3300,vol:4200};for(const k in E2.node)for(const[x,y,q]of E2.node[k]){ents.push({id:100+i,t:'node',...mk(k,x,y),k:q,max:NV[k],amt:NV[k],dead:0,r:38});i++}
   E2.base.forEach(([k,x,y,l,n],i)=>ents.push({id:200+i,t:'base',...mk(k,x,y),l,fac:o[i],mix:0,atk:eatk(l),c:[.35,.3,.2,.15].map(v=>Math.round(n*v)),dead:S.won.includes(i)?1e12:0,r:74,i,tier:Array(4).fill(RT(l))}));
   for(const q in E2.boss){const[name,fac,l]=BNAME[q],b={id:300+ +q,t:'boss',name,fac,...mk(...E2.boss[q]),l,i:+q,n:1,def:1.15,dead:0,r:62,cd:5,idle:0};setBoss(b,S.bl[q]||0);b.c=[1,1,1,1].map(()=>b.n/4);b.n0=b.n;ents.push(b)}
   E2.met.forEach(([k,x,y],i)=>ents.push({id:400+i,t:'node',ev:1,...mk(k,x,y),k:i%3,max:0,amt:0,dead:1e12,r:42}));
@@ -398,7 +416,7 @@ function world2(o){
   E2.wr.forEach(([k,x,y],i)=>ents.push({id:700+i,t:'node',ev:1,wr:1,...mk(k,x,y),k:i%3,max:1,amt:1,dead:0,r:38}));
 }
 /* schimbă harta: dimensiuni, baze, drumuri, ceață, misiuni */
-const HM={1:[{x:480,y:1130},{x:615,y:395},{x:890,y:1345}],2:[WXY('alp',420,500),WXY('alp',1050,925),WXY('alm',1480,580)].map(p=>({x:p[0],y:p[1]}))};
+const HM={1:[{x:480,y:1130},{x:615,y:395},{x:890,y:1345}],2:[WXY('alp',420,500),WXY('alp',1050,925),WXY('des',340,720)].map(p=>({x:p[0],y:p[1]}))};
 function buildRoads(L,q){NOD.length=0;LNK.length=0;const id=new Map(),at=(x,y)=>{x=Math.round(x*q);y=Math.round(y*q);const k=x+','+y;if(!id.has(k)){id.set(k,NOD.length);NOD.push([x,y]);LNK.push([])}return id.get(k)};for(const p of L)for(let i=0;i<p.length-2;i+=2){const a=at(p[i],p[i+1]),b=at(p[i+2],p[i+3]);if(a===b)continue;const d=Math.hypot(NOD[a][0]-NOD[b][0],NOD[a][1]-NOD[b][1]);LNK[a].push([b,d]);LNK[b].push([a,d])}
   for(let a=0;a<NOD.length;a++)for(let b=0;b<a;b++){const d=Math.hypot(NOD[a][0]-NOD[b][0],NOD[a][1]-NOD[b][1]);if(d<16){LNK[a].push([b,d]);LNK[b].push([a,d])}}}
 function setMap(v){LV=v===2?2:1;W=TW=LV===2?10000:5005;H=LV===2?2812:1594;HOMES=HM[LV];const me=NET&&NET.pl[ME];Object.assign(HOME,HOMES[me?me.slot:0]);buildRoads(LV===2?ROADS2:TRK,LV===2?1:Q);
@@ -409,14 +427,14 @@ function drawTiles(s){const w=2048*KW,h=1152*KW,x0=cam.x-VW/2/s,y0=cam.y-VH/2/s,
   if(cam.z>.3)for(let r=0;r<2;r++)for(let c=0;c<4;c++){const X=c*w,Y=r*h;if(X>x1+300||X+w<x0-300||Y>y1+200||Y+h<y0-200)continue;const m=zimg(c+''+r);if(!m)continue;const a=Math.max(X,x0),b=Math.max(Y,y0),p=Math.min(X+w,x1),q=Math.min(Y+h,y1);if(p>a&&q>b){const k=m.width/w;ctx.drawImage(m,(a-X)*k,(b-Y)*k,(p-a)*k,(q-b)*k,a,b,p-a+.6,q-b+.6)}}
   const L=Object.keys(ZU).filter(k=>k!=='zall'&&ZU[k].m);if(L.length>6)for(const k of L.sort((a,b)=>ZU[a].u-ZU[b].u).slice(0,L.length-6))if(n-ZU[k].u>1500)delete ZU[k]}
 /* focuri, gheizere, acid și ouă care pulsează: [zonă, x, y, rază, fel] */
-const HOT2=[['ice',285,585,60,0],['ice',905,205,50,0],['ice',1395,200,50,0],['ice',750,705,50,0],['ice',2260,1050,80,0],['ice',1780,425,45,0],['ice',2285,680,45,0],['ice',1390,870,120,3],['vol',1290,470,260,1],['vol',1110,790,110,1],['vol',760,680,90,1],['vol',1690,740,90,1],['vol',1930,900,90,1],['vol',700,1260,120,1],['vol',2300,1180,110,1],['vol',180,890,110,1],['vol',330,150,110,1],['jun',2050,1190,190,2],['jun',1600,430,120,2],['jun',900,870,130,2],['jun',860,1240,110,2],['hive',1980,370,220,4],['hive',560,1060,220,4],['cry',430,190,110,3],['cry',1420,430,100,3],['cry',2160,190,110,3],['cry',290,1190,110,3],['cry',2240,1190,110,3],['cry',1820,630,90,3],['cry',1590,1070,80,3]].map(([k,x,y,r,f])=>{const p=WXY(k,x,y);return[p[0],p[1],r,f]});
+const HOT2=[['ice',285,585,60,0],['ice',905,205,50,0],['ice',1395,200,50,0],['ice',750,705,50,0],['ice',2260,1050,80,0],['ice',1780,425,45,0],['ice',2285,680,45,0],['ice',1390,870,120,3],['vol',1290,470,260,1],['vol',1110,790,110,1],['vol',760,680,90,1],['vol',1690,740,90,1],['vol',1930,900,90,1],['vol',700,1260,120,1],['vol',2300,1180,110,1],['vol',180,890,110,1],['vol',330,150,110,1],['jun',2050,1190,190,2],['jun',1600,430,120,2],['jun',900,870,130,2],['jun',860,1240,110,2],['hive',1980,370,220,4],['hive',560,1060,220,4],['des',1700,540,190,3],['cry',430,190,110,3],['cry',1420,430,100,3],['cry',2160,190,110,3],['cry',290,1190,110,3],['cry',2240,1190,110,3],['cry',1820,630,90,3],['cry',1590,1070,80,3]].map(([k,x,y,r,f])=>{const p=WXY(k,x,y);return[p[0],p[1],r,f]});
 const HCOL=['255,140,50','255,96,24','130,255,60','70,220,255','255,180,50'];
 function mapLife2(s,inV){g=ctx;HOT2.forEach(([X,Y,z,f],j)=>{if(!inV({x:X,y:Y},220))return;ctx.globalCompositeOperation='lighter';soft(X,Y,z*1.4,z*.95,`rgba(${HCOL[f]},${(.13+.07*Math.sin(T*1.6+j)).toFixed(3)})`,.1);
     for(let i=0;i<5;i++){const t=(T*(f===1?.26:.16)+i/5+j*.17)%1;e(X+Math.sin(T*.8+i*3+j)*z*.6,Y+z*.2-t*(f<2?120:70),2,2,`rgba(${HCOL[f]},${(.85*(1-t)).toFixed(2)})`)}ctx.globalCompositeOperation='source-over';
     if(f===0||f===1&&z>200)for(let i=0;i<3;i++){const t=(T*.07+i/3)%1;soft(X+t*50,Y-16-t*150,18+t*46,16+t*36,f?`rgba(60,52,56,${(.3*Math.sin(t*Math.PI)).toFixed(3)})`:`rgba(235,240,248,${(.3*Math.sin(t*Math.PI)).toFixed(3)})`,.05)}})}
 const zoneAt=(x,y)=>GR[y<1406?0:1][clamp(Math.floor(x/2500),0,3)];
 /* particulele din aer: [culoare, cădere, vânt, câte din 26 le înlocuiesc pe cele de praf roșu] */
-const AIR={ice:['rgba(255,255,255,.85)',34,26,22],alp:['rgba(255,240,180,.5)',4,16,8],alm:['rgba(255,240,180,.5)',4,16,8],jun:['rgba(170,255,110,.7)',-9,8,18],cry:['rgba(120,235,255,.75)',-6,6,16],hive:['rgba(255,190,80,.7)',-10,8,16],city:['rgba(190,190,180,.5)',8,30,12],vol:['rgba(255,140,50,.85)',-26,18,20]};
+const AIR={ice:['rgba(255,255,255,.85)',34,26,22],alp:['rgba(255,240,180,.5)',4,16,8],des:['rgba(255,222,150,.7)',5,54,20],jun:['rgba(170,255,110,.7)',-9,8,18],cry:['rgba(120,235,255,.75)',-6,6,16],hive:['rgba(255,190,80,.7)',-10,8,16],city:['rgba(190,190,180,.5)',8,30,12],vol:['rgba(255,140,50,.85)',-26,18,20]};
 /* trecerea între niveluri: fiecare are salvarea lui */
 const lvKey=v=>v===2?KEY+'-n2':KEY, hasSlot=v=>{try{return valid(JSON.parse(localStorage.getItem(lvKey(v))))}catch(e){return false}}, lv2Open=()=>!SRV||S&&(S.lv===2||S.end||S.won.length>1)||hasSlot(2);
 let wantLv=1,ASKT=0;
@@ -425,9 +443,9 @@ function lvAsk(v,who){if(Date.now()-ASKT<25000)return;ASKT=Date.now();pop(v>LV?`
 function checkEnd(){if(S.end)return;if(S.won.length>1&&(LV===1||S.boss.includes(10))){S.end=1;setTimeout(victory,900)}}
 /* ================= DIFICULTATE: aici se reglează cât de greu e jocul ================= */
 const RT=l=>clamp(Math.ceil(l/3),1,4);
-const BN=[130,380,800,1000,110,260,460,850,1250,1900,2600], PW=[0,1,2,3,1,2,0,2,3,1,3];
+const BN=[130,380,800,1000,110,260,460,850,1250,1900,2600,180], PW=[0,1,2,3,1,2,0,2,3,1,3,1], ANI=i=>i<4||i===11;
 /* șeful pornește de la nivelul 1 și revine după fiecare înfrângere cu viață dublă și atac mai mare */
-function setBoss(e,lv){e.bl=clamp(lv|0,0,7);e.n=BN[e.i]*Math.pow(2,e.bl);e.atk=(1.15+.1*(e.i>3?e.i-4:e.i+.5))*Math.pow(1.1,e.bl)}
+function setBoss(e,lv){e.bl=clamp(lv|0,0,7);e.n=BN[e.i]*Math.pow(2,e.bl);e.atk=(1.15+.1*(e.i===11?.6:e.i>3?e.i-4:e.i+.5))*Math.pow(1.1,e.bl)}
 /* fiecare zăcământ e păzit de cea mai apropiată tabără; cele de lângă bazele jucătorilor sunt libere */
 function guardOf(n){if(n.t!=='node'||n.ev)return null;if(n.g===undefined){n.g=null;if(!HOMES.some(h=>Math.hypot(h.x-n.x,h.y-n.y)<430)){let m=560;for(const c of ents)if(c.t==='camp'&&!c.ev){const d=Math.hypot(c.x-n.x,c.y-n.y);if(d<m){m=d;n.g=c}}}}return n.g&&alive(n.g)?n.g:null}
 const busyAt=c=>armies.some(a=>{const n=a.node&&a.st==='gather'?a.node:a.tgt;return n&&n.t==='node'&&n.g===c});
@@ -445,21 +463,22 @@ const techHtml=()=>'<h3 style="margin:20px 0 4px">Tehnologii</h3>'+TECH.map((q,i
 const techOn=()=>$('sheet').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tc,c=techC(i);if(S.tech[i]>4||S.b.lab<techL(i)||!can(c))return;pay(c);S.tech[i]++;sfx('done');toast(TECH[i][0]+': nivelul '+S.tech[i]);save();ui();sheetUp()});
 /* Șefii: 3 înfățișări (nivelul 1, 2, 3 și peste), fiecare cu poziție de bază + 4 cadre de atac: pregătire, lovitură, impact, revenire.
    BS: [picioare x, picioare y, lățime, înălțime] în unități de hartă */
-const BS={"0-0-0":[53.4,115.0,108.2,120.7],"0-1-0":[89.6,181.7,184.6,192.0],"0-2-0":[111.0,208.5,230.2,221.2],"1-0-0":[51.1,127.5,124.0,133.0],"1-1-0":[88.0,197.1,185.2,207.2],"1-2-0":[110.5,230.0,245.1,240.8],"2-0-0":[49.9,115.4,102.1,118.8],"2-1-0":[99.4,194.5,201.6,201.6],"2-2-0":[113.3,240.9,246.5,261.2],"3-0-0":[74.7,117.8,142.0,126.2],"3-1-0":[112.4,201.8,199.0,211.9],"3-2-0":[120.4,237.8,250.3,259.3],"2-0-1":[69.5,142.6,137.9,147.8],"2-0-2":[42.5,117.2,137.5,122.8],"2-0-3":[39.3,104.5,137.9,114.8],"2-0-4":[48.5,116.0,149.4,120.8],"0-0-1":[57.5,116.1,120.4,121.8],"0-0-2":[49.1,115.1,134.4,120.7],"0-0-3":[50.2,111.9,144.9,117.9],"0-0-4":[58.2,114.0,117.5,120.7],"3-0-1":[72.6,98.2,150.5,106.8],"3-0-2":[80.4,105.1,170.8,112.4],"3-0-3":[82.2,105.5,173.4,114.2],"3-0-4":[70.9,112.9,135.8,120.6],"1-0-1":[38.2,124.2,97.2,130.8],"1-0-2":[37.4,124.2,134.2,130.8],"1-0-3":[49.8,124.6,160.8,131.3],"1-0-4":[48.6,124.2,138.3,130.8],"2-1-1":[106.2,219.1,211.0,226.5],"2-1-2":[69.2,190.8,227.8,200.9],"2-1-3":[113.6,177.4,293.0,193.5],"2-1-4":[96.8,188.8,269.5,196.2],"0-1-1":[109.4,167.5,232.7,175.1],"0-1-2":[100.1,183.8,207.7,201.3],"0-1-3":[96.6,183.3,230.4,198.4],"0-1-4":[97.2,179.2,192.0,195.5],"3-1-1":[89.5,204.3,206.2,214.5],"3-1-2":[95.8,203.1,246.9,210.7],"3-1-3":[104.1,192.3,275.4,217.7],"3-1-4":[86.3,198.0,179.6,208.2],"1-1-1":[88.0,187.6,207.8,196.3],"1-1-2":[93.2,187.6,259.4,196.3],"1-1-3":[87.4,187.0,272.1,195.7],"1-1-4":[92.6,187.0,204.4,195.7],"2-2-1":[116.1,280.7,273.6,290.3],"2-2-2":[124.1,270.1,335.2,278.0],"2-2-3":[136.4,263.9,379.2,293.0],"2-2-4":[121.4,268.3,307.9,274.5],"0-2-1":[112.5,191.6,223.8,201.5],"0-2-2":[119.3,193.5,246.7,205.9],"0-2-3":[122.4,197.2,270.1,210.2],"0-2-4":[103.2,194.1,217.6,202.8],"3-2-2":[118.5,251.5,275.4,267.7],"3-2-3":[170.8,248.5,323.8,273.8],"3-2-4":[125.4,256.2,229.2,268.5],"1-2-1":[100.8,202.2,216.1,211.9],"1-2-2":[95.2,214.7,246.7,224.5],"1-2-3":[140.4,230.0,350.9,239.7],"1-2-4":[98.0,230.0,242.5,240.4],"3-2-1":[125.4,256.2,229.2,268.5],"4-0-0":[59.4,117.0,118.8,123.0],"10-0-0":[69.0,81.0,138.6,87.0],"8-0-0":[71.4,101.4,152.4,107.4],"7-0-0":[80.4,133.2,156.0,139.2],"9-0-0":[58.2,118.8,115.2,124.8],"6-0-0":[51.6,120.0,97.8,126.0],"5-0-0":[59.4,95.4,117.6,101.4],"4-1-0":[98.6,165.1,180.5,171.5],"10-1-0":[113.3,183.0,224.6,189.4],"8-1-0":[89.0,182.4,179.8,188.8],"7-1-0":[108.8,183.7,210.6,190.1],"9-1-0":[92.2,222.1,189.4,228.5],"6-1-0":[85.8,190.1,176.0,196.5],"5-1-0":[78.7,186.2,158.7,192.6],"4-2-0":[95.6,253.3,185.8,258.7],"10-2-0":[118.3,242.5,225.2,247.9],"8-2-0":[80.5,248.4,158.8,253.8],"7-2-0":[115.6,253.8,229.5,259.2],"9-2-0":[91.8,264.6,208.4,270.0],"6-2-0":[94.5,252.2,187.9,257.6],"5-2-0":[98.8,251.1,187.9,256.5]}, BASK={};
+const BS={"0-0-0":[53.4,115.0,108.2,120.7],"0-1-0":[89.6,181.7,184.6,192.0],"0-2-0":[111.0,208.5,230.2,221.2],"1-0-0":[51.1,127.5,124.0,133.0],"1-1-0":[88.0,197.1,185.2,207.2],"1-2-0":[110.5,230.0,245.1,240.8],"2-0-0":[49.9,115.4,102.1,118.8],"2-1-0":[99.4,194.5,201.6,201.6],"2-2-0":[113.3,240.9,246.5,261.2],"3-0-0":[74.7,117.8,142.0,126.2],"3-1-0":[112.4,201.8,199.0,211.9],"3-2-0":[120.4,237.8,250.3,259.3],"2-0-1":[69.5,142.6,137.9,147.8],"2-0-2":[42.5,117.2,137.5,122.8],"2-0-3":[39.3,104.5,137.9,114.8],"2-0-4":[48.5,116.0,149.4,120.8],"0-0-1":[57.5,116.1,120.4,121.8],"0-0-2":[49.1,115.1,134.4,120.7],"0-0-3":[50.2,111.9,144.9,117.9],"0-0-4":[58.2,114.0,117.5,120.7],"3-0-1":[72.6,98.2,150.5,106.8],"3-0-2":[80.4,105.1,170.8,112.4],"3-0-3":[82.2,105.5,173.4,114.2],"3-0-4":[70.9,112.9,135.8,120.6],"1-0-1":[38.2,124.2,97.2,130.8],"1-0-2":[37.4,124.2,134.2,130.8],"1-0-3":[49.8,124.6,160.8,131.3],"1-0-4":[48.6,124.2,138.3,130.8],"2-1-1":[106.2,219.1,211.0,226.5],"2-1-2":[69.2,190.8,227.8,200.9],"2-1-3":[113.6,177.4,293.0,193.5],"2-1-4":[96.8,188.8,269.5,196.2],"0-1-1":[109.4,167.5,232.7,175.1],"0-1-2":[100.1,183.8,207.7,201.3],"0-1-3":[96.6,183.3,230.4,198.4],"0-1-4":[97.2,179.2,192.0,195.5],"3-1-1":[89.5,204.3,206.2,214.5],"3-1-2":[95.8,203.1,246.9,210.7],"3-1-3":[104.1,192.3,275.4,217.7],"3-1-4":[86.3,198.0,179.6,208.2],"1-1-1":[88.0,187.6,207.8,196.3],"1-1-2":[93.2,187.6,259.4,196.3],"1-1-3":[87.4,187.0,272.1,195.7],"1-1-4":[92.6,187.0,204.4,195.7],"2-2-1":[116.1,280.7,273.6,290.3],"2-2-2":[124.1,270.1,335.2,278.0],"2-2-3":[136.4,263.9,379.2,293.0],"2-2-4":[121.4,268.3,307.9,274.5],"0-2-1":[112.5,191.6,223.8,201.5],"0-2-2":[119.3,193.5,246.7,205.9],"0-2-3":[122.4,197.2,270.1,210.2],"0-2-4":[103.2,194.1,217.6,202.8],"3-2-2":[118.5,251.5,275.4,267.7],"3-2-3":[170.8,248.5,323.8,273.8],"3-2-4":[125.4,256.2,229.2,268.5],"1-2-1":[100.8,202.2,216.1,211.9],"1-2-2":[95.2,214.7,246.7,224.5],"1-2-3":[140.4,230.0,350.9,239.7],"1-2-4":[98.0,230.0,242.5,240.4],"3-2-1":[125.4,256.2,229.2,268.5],"4-0-0":[59.4,117.0,118.8,123.0],"10-0-0":[69.0,81.0,138.6,87.0],"8-0-0":[71.4,101.4,152.4,107.4],"7-0-0":[80.4,133.2,156.0,139.2],"9-0-0":[58.2,118.8,115.2,124.8],"6-0-0":[51.6,120.0,97.8,126.0],"5-0-0":[59.4,95.4,117.6,101.4],"4-1-0":[98.6,165.1,180.5,171.5],"10-1-0":[113.3,183.0,224.6,189.4],"8-1-0":[89.0,182.4,179.8,188.8],"7-1-0":[108.8,183.7,210.6,190.1],"9-1-0":[92.2,222.1,189.4,228.5],"6-1-0":[85.8,190.1,176.0,196.5],"5-1-0":[78.7,186.2,158.7,192.6],"4-2-0":[95.6,253.3,185.8,258.7],"10-2-0":[118.3,242.5,225.2,247.9],"8-2-0":[80.5,248.4,158.8,253.8],"7-2-0":[115.6,253.8,229.5,259.2],"9-2-0":[91.8,264.6,208.4,270.0],"6-2-0":[94.5,252.2,187.9,257.6],"5-2-0":[98.8,251.1,187.9,256.5],"11-0-0":[109.5,169.2,207.7,173.4],"11-0-1":[111.6,165.9,209.1,169.7],"11-0-2":[108.8,167.3,219.0,175.8],"11-0-4":[113.7,171.1,212.9,174.8],"11-0-3":[108.8,167.3,219.0,175.8],"11-1-0":[140.0,197.5,256.5,202.0],"11-1-1":[130.2,201.0,247.5,207.0],"11-1-2":[126.2,200.5,250.5,210.5],"11-1-4":[140.2,199.0,257.5,203.5],"11-1-3":[126.2,200.5,250.5,210.5],"11-2-0":[163.0,229.6,318.6,235.2],"11-2-1":[160.4,235.2,315.3,241.9],"11-2-2":[154.3,223.4,323.7,234.6],"11-2-4":[164.4,230.2,319.8,235.8],"11-2-3":[154.3,223.4,323.7,234.6]}, BASK={};
 const bform=n=>Math.min(2,n.bl||0),bgrow=n=>1+.07*clamp((n.bl||0)-2,0,4),bh=n=>BS[n.i+'-'+bform(n)+'-0'][3]*bgrow(n);
 function bimg(k){if(k==='3-2-1')k='3-2-4';if(!BASK[k]){BASK[k]=1;const m=new Image();m.onload=()=>{IMG['bs'+k]=m};m.onerror=()=>setTimeout(()=>{delete BASK[k]},4000);m.src='img/bs-'+k+'.webp'}return IMG['bs'+k]}
 /* cadrul curent: cercul roșu ține pregătirea, apoi vine lovitura; între ele atacă în ritmul lui */
 const BEATS=[[.42,1],[.58,2],[.84,3],[1.12,4]],BT=[1.5,1.25,1.9,1.8];
 function bframe(n){if(!alive(n)||n.stun>0)return 0;if(n.aim||pendHz(n))return 1;const s=T-(n.slam===undefined?-9:n.slam);if(s>=0&&s<.95)return s<.1?2:s<.62?3:4;if(!n.hit||n.hit.foe!==n)return 0;const t=(T+n.i*.37)%(BT[n.i]||1.7);for(const[e,f]of BEATS)if(t<e)return f;return 0}
 function drawBoss(n,hf){
-  const f=n.i+'-'+bform(n)+'-',k=bframe(n);if(n.i<4&&(n.hit||n.aim))for(let i=1;i<5;i++)bimg(f+i);
-  let key=n.i<4?f+k:f+0,m=bimg(key);if(!m){key=f+0;m=bimg(key)}if(!m)return;
-  const q=BS[key],z=bgrow(n),br=k||still?0:Math.sin(T*2.2+n.i)*.014,nw=n.i>3,go=nw?[0,-12,30,22,6][k]:k===2?9:k===3?13:k===1?-5:0,rt=nw?[0,-.09,.13,.07,0][k]*hf:0,sq=nw?[0,-.05,.05,.02,0][k]:0;
-  ctx.save();ctx.translate(n.x+(n.aim?Math.sin(T*40)*2:0)+hf*go,n.y+18);if(rt)ctx.rotate(rt);ctx.scale(hf*z*(1-br*.5-sq),z*(1+br+sq));ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);ctx.restore()}
+  const f=n.i+'-'+bform(n)+'-',k=bframe(n);if(ANI(n.i)&&(n.hit||n.aim))for(const i of[1,2,4])bimg(f+i),n.i<4&&bimg(f+3);
+  let key=ANI(n.i)?f+(n.i===11&&k===3?2:k):f+0,m=bimg(key);if(!m){key=f+0;m=bimg(key)}if(!m)return;
+  const X=fxOf(n),M=fxMod(X,.3,X&&X.x!==undefined?(n.x<X.x?-1:1):-hf),W=bh(n)*.8;if(X){fxUnder(X,n.x,n.y+14,W*.95,.3);if(X.k==='bomb'){M.y=0;M.r*=.09;M.x*=.5}if(X.k==='prism')M.r*=.4}
+  const q=BS[key],z=bgrow(n),br=k||still||M.frz?0:Math.sin(T*2.2+n.i)*.014,nw=n.i>3,go=nw?[0,-12,30,22,6][k]:k===2?9:k===3?13:k===1?-5:0,rt=nw?[0,-.09,.13,.07,0][k]*hf:0,sq=nw?[0,-.05,.05,.02,0][k]:0;
+  const bu=buried(n),bk=bu?clamp(Math.min((2.6-bu[4])/.4,bu[4]/.4),0,1):0;ctx.save();if(bk){ctx.beginPath();ctx.rect(n.x-400,n.y-600,800,624);ctx.clip()}ctx.translate(n.x+(n.aim?Math.sin(T*40)*2:0)+hf*go+M.x,n.y+18+bk*q[3]*z*.93);if(rt||M.r)ctx.rotate(rt+M.r);ctx.scale(hf*z*(1-br*.5-sq),z*(1+br+sq)*(M.sy*.4+.6));ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);if(M.a>.02){ctx.globalAlpha=clamp(M.a*.85,0,1);ctx.drawImage(sil('b'+key,m,M.c),-q[0],-q[1],q[2],q[3])}ctx.restore();if(bk){soft(n.x,n.y+20,W*.62*bk,W*.2*bk,'rgba(214,170,98,.95)',.55);for(let i=0;i<9;i++){const u=(T*1.6+i/9)%1,a=i*2.4;soft(n.x+Math.cos(a)*W*.4*(1+u*.4),n.y+16-u*46+Math.sin(a)*8,9*(1-u)+3,8*(1-u)+3,`rgba(232,194,122,${(.8*(1-u)*bk).toFixed(2)})`,.2)}}if(X)for(const j of[-1,0,1])fxOver(X,n.x+j*W*.32,n.y+14-(X.k==='pulse'||X.k==='bomb'?Math.abs(j)*W*.25:0),W*.62,j+1.3)}
 function bossAura(n,w){const f=(n.bl||0)-2;if(f<1)return;const c=f>2?'255,60,40':'255,190,40';ctx.globalCompositeOperation='lighter';soft(n.x,n.y-50,w*.72,w*.62,`rgba(${c},${(.3+.08*Math.sin(T*2.6)).toFixed(2)})`,.2);for(let i=0;i<6;i++){const t=(T*.35+i/6)%1;soft(n.x+Math.sin(i*2.4)*w*.42,n.y+10-t*150,7,11,`rgba(${c},${(.9*(1-t)).toFixed(2)})`,.2)}ctx.globalCompositeOperation='source-over'}
 /* focul șefului pornește doar în cadrele de lovitură; robotul trage, ceilalți lovesc direct */
 function bossShoot(b,a,sh){const k=bframe(b);if(k!==2&&k!==3||Math.random()>.75)return;const V=a.v&&a.v.length?a.v[Math.floor(Math.random()*a.v.length)]:a,hf=a.x<b.x?-1:1,X=V.x+(Math.random()-.5)*24,Y=V.y-8;
-  if(b.i===1||b.i===9){const h=bh(b);shots.push({x:b.x+hf*h*.5,y:b.y+18-h*.45,a:X,b:Y,t:0,d:.2,f:0,w:3.5,arc:0});sfx(0)}else{impact({f:b.fac,a:X,b:Y,sg:Math.random()<.4});sfx('hit')}}
+  if(b.i===11){const h=bh(b);shots.push({x:b.x+hf*h*.2,y:b.y+18-h*.72,a:X,b:Y,t:0,d:.16,f:2,w:4,arc:0});sfx(2)}else if(b.i===1||b.i===9){const h=bh(b);shots.push({x:b.x+hf*h*.5,y:b.y+18-h*.45,a:X,b:Y,t:0,d:.2,f:0,w:3.5,arc:0});sfx(0)}else{impact({f:b.fac,a:X,b:Y,sg:Math.random()<.4});sfx('hit')}}
 function wreckArt(n){soft(n.x,n.y+14,70,30,'rgba(18,10,10,.5)',.3);ctx.save();ctx.translate(n.x,n.y);ctx.rotate(n.id%2?.16:-.14);bput(['depot','bar','lab'][n.id%3],n.id%3,1,0,20,96);ctx.restore();ctx.globalCompositeOperation='lighter';soft(n.x,n.y-6,46,40,`rgba(255,205,90,${(.2+.14*Math.sin(T*3+n.id)).toFixed(2)})`,.1);ctx.globalCompositeOperation='source-over'}
 /* ================= EROI: abilități unice, bonus permanent, praguri la nivelurile 5, 10 și 15 =================
    HA[rasă][erou] = [fel, nume, ce face, bonus permanent] */
@@ -497,10 +516,10 @@ function abFx(v){
   if(k==='hatch')for(let i=0;i<6;i++)spawn('acid',v.x+R()*110,v.y+R()*50,60,.5,i,i*.06);
   if(k==='frenzy')spawn('rage',v.x,v.y-16,260,.8);
   if(k==='acid')for(let i=0;i<10;i++){const X=v.fx+R()*120,Y=v.fy+R()*66;shots.push({x:X-50,y:Y-320,a:X,b:Y,t:-i*.07,d:.45,f:1,w:7,big:1})}
-  if(k==='stasis')for(let i=0;i<3;i++)spawn('stasis',v.fx,v.fy-14,200+i*70,1,i,i*.12);
+  if(k==='stasis')spawn('stasis',v.fx,v.fy-14,230,.7);
   if(k==='prism'){shake=6;let p=[v.x,v.y-30];[[v.fx,v.fy-16],...L].forEach((q,j)=>{for(let i=0;i<3;i++)shots.push({x:p[0],y:p[1],a:q[0]+R()*16,b:q[1]+R()*16,t:-j*.12-i*.04,d:.12,f:2,w:7,big:i===0});p=q})}
-  if(k==='revive')for(let i=0;i<4;i++)spawn('heal',v.x+R()*50,v.y-16,200,1,i,i*.2);
-  sfx('power');fx.push({x:v.x,y:v.y-96,s:name+'!',t:0,c:'#ffe14d',big:1,face:[v.fac,v.h]});if(v.t){const on=k==='revive';fx.push({x:on?v.x:v.fx,y:(on?v.y:v.fy)-30,s:String(v.t),t:0,c:'#fff'})}
+  if(k==='revive')spawn('heal',v.x,v.y-10,200,.7);
+  abHit(k,v,L);sfx('power');fx.push({x:v.x,y:v.y-96,s:name+'!',t:0,c:'#ffe14d',big:1,face:[v.fac,v.h]});if(v.t){const on=k==='revive';fx.push({x:on?v.x:v.fx,y:(on?v.y:v.fy)-30,s:String(v.t),t:0,c:'#fff'})}
 }
 const puiDraw=(a,face)=>{for(let i=0;i<6;i++){const u=(T*1.9+i*.31)%1,m=bimg('0-0-0'),q=BS['0-0-0'];if(!m)return;ctx.save();ctx.translate(a.x+face*(40+(i%3)*26+(u<.4?12:0)),a.y-26+(i%4)*22);ctx.scale(face*.28,.28);ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);ctx.restore()}};
 /* ================= MENIUL ARMATĂ: două file, pe tot ecranul ================= */
@@ -538,7 +557,7 @@ const setPath=(o,X,Y)=>{o.pt=findPath(o.x,o.y,X,Y);o.side=0};
 /* un pas pe drum; întoarce true când nu mai sunt puncte de urmat */
 function follow(o,m){while(o.pt&&o.pt.length){const dx=o.pt[0]-o.x,dy=o.pt[1]-o.y,d=Math.hypot(dx,dy);if(d>m){o.x+=dx/d*m;o.y+=dy/d*m;if(Math.abs(dx)>4)o.dir=dx<0?-1:1;return false}o.x=o.pt[0];o.y=o.pt[1];o.pt=o.pt.slice(2);m-=d}return true}
 const pathLen=(o,X,Y)=>{let x=o.x,y=o.y,l=0;const p=(o.pt||[]).concat([X,Y]);for(let i=0;i<p.length;i+=2){l+=Math.hypot(p[i]-x,p[i+1]-y);x=p[i];y=p[i+1]}return l};
-const alive=e=>e.dead<=T;
+const BACK=300,alive=e=>e.dead<=T;
 
 /* ================= LUPTĂ ================= */
 const TM=(b,i)=>b.tier?1+.2*(b.tier[i]-1):1;
@@ -547,7 +566,7 @@ function dps(a,b){
   for(let i=0;i<4;i++)if(a.c[i]>0){let m=0;for(let j=0;j<4;j++)m+=b.c[j]*ADV[i][j];d+=a.c[i]*ATK[i]*TM(a,i)*m/n*(i===3&&bl?1.6:1)*(a.uid?hatk(a,b,i):1)}
   return d*K*(a.atk||1)*fm*(a.frenzy>0?1.8:1)*(a.brood>0?1.45:1)*(b.acid>0?1.3:1)*(b.frenzy>0?1.2:1)/((b.def||1)*(pid(b)===1?1+.12*pmul(b):1)*df*hard(b)*(b.shield>0?2:1));
 }
-function hurt(b,d){
+function hurt(b,d){if(ADM.on&&ADM.god&&b.uid&&b.uid!==1)return;
   const w=[1.6,1,1,.7].map((m,i)=>m*b.c[i]),t=sum(w);if(!t)return;
   for(let i=0;i<4;i++){const l=Math.min(b.c[i],d*w[i]/t/(HP[i]*TM(b,i)));b.c[i]-=l;if(b.lost)b.lost[i]+=l}
   if(sum(b.c)<.6)b.c=[0,0,0,0];
@@ -562,7 +581,7 @@ const foes=()=>armies.filter(a=>a.st==='fight');
 
 function step(dt){
   T+=dt; const now=Date.now();
-  const r=rates();gain(r.map(v=>v*dt)); finish(now);if(guest())return guestStep(dt);
+  const r=rates();gain(r.map(v=>v*dt)); finish(now);admTick();if(guest())return guestStep(dt);
   for(const e of ents){
     if(e.dead&&e.dead<=T&&e.t==='camp'&&!e.ev&&busyAt(e))e.dead=T+6;
     if(e.dead&&e.dead<=T){e.dead=0;if(e.t==='node')e.amt=e.max;else{e.c=e.t==='boss'?[1,1,1,1].map(()=>e.n/4):garrison(e.l,e.mix).map(v=>Math.round(v*(1+.15*(e.vet||0))))}}
@@ -616,28 +635,29 @@ function shoot(a,b,f){if(a.t==='boss')return bossShoot(a,b);
 const BR=95, danger=a=>a.st==='fight'&&!(a.stun>0)&&!!a.foe&&(!!a.foe.aim&&Math.hypot(a.x-a.foe.aim.x,(a.y-a.foe.aim.y)*1.6)<BR||(a.foe.hz||[]).some(q=>inHz(a,q)));
 /* ================= PUTERILE ȘEFILOR =================
    Fiecare al doilea atac e special. b.hz = zone pe hartă [fel, x, y, rază, timp rămas]: 0 rachetă, 1 îngheț, 2 lavă; b.br = puii Matriarhei. */
-const BPOW=[['Puii Matriarhei','cheamă pui care o apără și mușcă armata. Cât trăiesc, ea primește doar 40% din lovituri.'],['Salvă de rachete','mai multe cercuri deodată, pe toate armatele care îl atacă.'],['Îngheț','cercul albastru îngheață armata câteva secunde: nu poți ataca, fugi sau folosi puterea.'],['Lavă','lovitura lasă lavă pe jos. Apasă „Ferește” și armata se mută pe partea cealaltă.'],['Ploaie de stânci','stânci care cad din cer, în mai multe cercuri deodată.'],['Răget de gheață','cercul albastru îngheață armata câteva secunde.'],['Lăstari','cheamă lăstari care o apără și mușcă armata. Cât trăiesc, primește doar 40% din lovituri.'],['Închisoare de cristal','cercul albastru închide armata în cristal câteva secunde.'],['Baltă de acid','lovitura lasă acid pe jos. Apasă „Ferește” și armata se mută pe partea cealaltă.'],['Salvă de rachete','mai multe cercuri deodată, pe toate armatele care îl atacă.'],['Foc de dragon','lovitura lasă lavă pe jos. Apasă „Ferește” ca să ieși din ea.']];
+const BPOW=[['Puii Matriarhei','cheamă pui care o apără și mușcă armata. Cât trăiesc, ea primește doar 40% din lovituri.'],['Salvă de rachete','mai multe cercuri deodată, pe toate armatele care îl atacă.'],['Îngheț','cercul albastru îngheață armata câteva secunde: nu poți ataca, fugi sau folosi puterea.'],['Lavă','lovitura lasă lavă pe jos. Apasă „Ferește” și armata se mută pe partea cealaltă.'],['Ploaie de stânci','stânci care cad din cer, în mai multe cercuri deodată.'],['Răget de gheață','cercul albastru îngheață armata câteva secunde.'],['Lăstari','cheamă lăstari care o apără și mușcă armata. Cât trăiesc, primește doar 40% din lovituri.'],['Închisoare de cristal','cercul albastru închide armata în cristal câteva secunde.'],['Baltă de acid','lovitura lasă acid pe jos. Apasă „Ferește” și armata se mută pe partea cealaltă.'],['Salvă de rachete','mai multe cercuri deodată, pe toate armatele care îl atacă.'],['Foc de dragon','lovitura lasă lavă pe jos. Apasă „Ferește” ca să ieși din ea.'],['Stâlpi de cristal','înfige acul în nisip și ridică cristale în mai multe cercuri. De la nivelul 2 se îngroapă câteva secunde, iar atunci loviturile aproape că nu-l ating.']];
 const inHz=(a,q,m=0)=>Math.hypot(a.x-q[1],(a.y-q[2])*1.6)<q[3]+m, pendHz=b=>(b.hz||[]).some(q=>q[0]<2);
 const bossCry=b=>{sfx('alarm');fx.push({x:b.x,y:b.y-74,s:BPOW[b.i][0]+'!',t:0,c:'#ffd257',big:1})};
-function hzBoom(b,q){b.slam=T;if(q[0]===0){spawn('boom',q[1],q[2]-8,170,.6);spawn('boom',q[1]+24,q[2]+8,110,.5,1,.08);shake=8;sfx('boom')}else{for(let i=0;i<4;i++)spawn('stasis',q[1]+(i-1.5)*32,q[2]-10+(i%2)*14,120,.8,i,i*.04);shake=5;sfx('power')}}
+function hzBoom(b,q){b.slam=T;if(b.i===11&&q[0]===0){vfx.push({k:'spike',x:q[1],y:q[2],w:q[3],d:1.1,t:0,rot:0});shake=7;sfx('boom');return sfx('power')}if(q[0]===0){spawn('boom',q[1],q[2]-8,170,.6);spawn('boom',q[1]+24,q[2]+8,110,.5,1,.08);shake=8;sfx('boom')}else{for(let i=0;i<4;i++)spawn('stasis',q[1]+(i-1.5)*32,q[2]-10+(i%2)*14,120,.8,i,i*.04);shake=5;sfx('power')}}
 const bite=(a,k)=>{let n=0;for(let i=0;i<4;i++){const l=a.c[i]*k;a.c[i]-=l;a.lost[i]+=l;n+=l}return n};
 function special(b){
   const A=hitters(b);if(!A.length)return;b.hz=b.hz||[];
   if(PW[b.i]===0){b.br=Math.min(10,(b.br||0)+4+Math.min(4,b.bl));b.slam=T}
-  if(PW[b.i]===1)for(const a of A){b.hz.push([0,a.x,a.y,78,2.3]);const up=a.y>H-190?1:a.y<190?-1:Math.random()<.5?1:-1,sd=a.x<b.x?-1:1;b.hz.push([0,a.x+sd*20,a.y+up*125,78,2.6]);if(b.bl>1)b.hz.push([0,a.x+sd*175,a.y,78,2.9])}
+  if(b.i===11&&b.bl>0)b.hz.push([3,b.x,b.y,0,2.6]);if(PW[b.i]===1)for(const a of A){b.hz.push([0,a.x,a.y,78,2.3]);const up=a.y>H-190?1:a.y<190?-1:Math.random()<.5?1:-1,sd=a.x<b.x?-1:1;b.hz.push([0,a.x+sd*20,a.y+up*125,78,2.6]);if(b.bl>1)b.hz.push([0,a.x+sd*175,a.y,78,2.9])}
   if(PW[b.i]===2){const L=b.bl>1?A:[A[Math.floor(Math.random()*A.length)]];for(const a of L)b.hz.push([1,a.x,a.y,88,2.2])}
   bossCry(b);ui()}
 /* rulează doar la gazdă */
 function hzStep(b,dt){
   if(b.br>0){const A=hitters(b);if(!A.length)b.br=Math.max(0,b.br-dt*2);else for(const a of A)bite(a,.0022*Math.ceil(b.br)/A.length*dt)}
   if(!b.hz||!b.hz.length)return;
-  for(const q of b.hz){q[4]-=dt;
+  for(const q of b.hz){q[4]-=dt;if(q[0]===3)continue;
     if(q[0]===2){for(const a of armies)if((a.st==='fight'||a.st==='idle')&&inHz(a,q))bite(a,(.022+.003*b.bl)*dt)}
     else if(q[4]<=0){let any=0;for(const a of armies)if(inHz(a,q)){any=1;const n=bite(a,q[0]?.06:Math.min(.3,.13+.02*b.bl));if(q[0]===1)a.stun=Math.min(7,4+.4*b.bl);fx.push({x:a.x,y:a.y-40,s:q[0]?'Înghețat!':'-'+Math.ceil(n)+' trupe',t:0,c:q[0]?'#9beeff':'#ff7b6b',big:1})}
       if(!any&&q[0])fx.push({x:q[1],y:q[2]-40,s:'Ferit!',t:0,c:'#7fe3c4',big:1});hzBoom(b,q);b.cd=Math.max(b.cd,3)}}
   const n=b.hz.length;b.hz=b.hz.filter(q=>q[4]>0);if(b.hz.length!==n)ui()}
 /* puii încasează mare parte din lovituri */
-function hitBoss(b,d){if(b.br>0){b.br=Math.max(0,b.br-d*.6/(b.n*.22));d*=.4}hurt(b,d)}
+const buried=b=>(b.hz||[]).find(q=>q[0]===3);
+function hitBoss(b,d){if(buried(b))d*=.12;if(b.br>0){b.br=Math.max(0,b.br-d*.6/(b.n*.22));d*=.4}hurt(b,d)}
 /* loc sigur: încearcă sus, jos, apoi în spate */
 function dodgeTo(a,f){const sx=a.x<f.x?-1:1,up=a.y<f.y&&a.y>190||a.y>H-190?-1:1,Z=(f.hz||[]).concat(f.aim?[[0,f.aim.x,f.aim.y,BR,1]]:[]);
   for(const[dx,dy]of[[60,130*up],[60,-130*up],[230,0],[200,130*up],[200,-130*up],[-60,170*up]]){const p={x:clamp(a.x+sx*dx,30,W-30),y:clamp(a.y+dy,60,H-40)};if(!Z.some(q=>inHz(p,q,14)))return p}return{x:a.x+sx*260,y:a.y}}
@@ -645,7 +665,7 @@ function hzDraw(b){for(const q of b.hz||[]){const[k,x,y,r,t]=q;
   if(k===2){const al=Math.min(1,t/1.5);soft(x,y,r*1.05,r*.66,`rgba(40,8,4,${(.75*al).toFixed(2)})`,.6);ctx.globalCompositeOperation='lighter';soft(x,y,r*.95,r*.58,`rgba(${b.i===8?'120,255,40':'255,90,20'},${((.62+.12*Math.sin(T*4+x))*al).toFixed(2)})`,.3);for(let i=0;i<7;i++){const p=(T*.6+i/7)%1,X=x+Math.sin(i*2.6)*r*.62,Y=y+Math.cos(i*1.9)*r*.34;soft(X,Y-p*26,9*(1-p)+3,9*(1-p)+3,`rgba(${b.i===8?'200,255,120':'255,200,80'},${(.9*(1-p)*al).toFixed(2)})`,.2)}ctx.globalCompositeOperation='source-over';continue}
   const w=k?2.2:2.6,p=clamp(1-t/w,0,1);ctx.fillStyle=k?'#2fb8ff40':'#e0182d44';ctx.strokeStyle=k?'#7fe3ff':'#ff3b30';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r/1.6,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=k?'#7fe3ff77':'#ff3b3088';ctx.beginPath();ctx.ellipse(x,y,r*p,r/1.6*p,0,0,TAU);ctx.fill()}}
 /* rachetele cad vizibil în ultima jumătate de secundă */
-function hzAir(b){for(const[k,x,y,r,t]of b.hz||[])if(!k&&t<.5){const X=x-t*260,Y=y-t*760;ctx.globalCompositeOperation='lighter';for(let i=1;i<7;i++)soft(X-i*8,Y-i*23,13-i,13-i,`rgba(255,${190-i*20},70,${(.8-i*.11).toFixed(2)})`,.2);ctx.globalCompositeOperation='source-over';ctx.save();ctx.translate(X,Y);ctx.rotate(-.33);if(b.i===4){ctx.fillStyle='#6f675e';ctx.beginPath();ctx.moveTo(-13,-8);ctx.lineTo(-4,-19);ctx.lineTo(11,-13);ctx.lineTo(15,3);ctx.lineTo(3,14);ctx.lineTo(-12,7);ctx.fill();ctx.fillStyle='#a59a8c';ctx.beginPath();ctx.moveTo(-4,-19);ctx.lineTo(11,-13);ctx.lineTo(1,-4);ctx.fill();ctx.restore();continue}ctx.fillStyle='#cfd6da';ctx.beginPath();ctx.roundRect(-5,-24,10,28,4);ctx.fill();ctx.fillStyle='#c22d22';ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(5,2);ctx.lineTo(0,16);ctx.fill();ctx.restore()}}
+function hzAir(b){for(const[k,x,y,r,t]of b.hz||[])if(!k&&b.i===11){if(t<1.4){ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const u=(T*1.4+i/5)%1,a=i*1.26+x;soft(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.34-u*30,6*(1-u)+2,6*(1-u)+2,`rgba(110,245,240,${(.9*(1-u)).toFixed(2)})`,.2)}ctx.globalCompositeOperation='source-over'}}else if(!k&&t<.5){const X=x-t*260,Y=y-t*760;ctx.globalCompositeOperation='lighter';for(let i=1;i<7;i++)soft(X-i*8,Y-i*23,13-i,13-i,`rgba(255,${190-i*20},70,${(.8-i*.11).toFixed(2)})`,.2);ctx.globalCompositeOperation='source-over';ctx.save();ctx.translate(X,Y);ctx.rotate(-.33);if(b.i===4){ctx.fillStyle='#6f675e';ctx.beginPath();ctx.moveTo(-13,-8);ctx.lineTo(-4,-19);ctx.lineTo(11,-13);ctx.lineTo(15,3);ctx.lineTo(3,14);ctx.lineTo(-12,7);ctx.fill();ctx.fillStyle='#a59a8c';ctx.beginPath();ctx.moveTo(-4,-19);ctx.lineTo(11,-13);ctx.lineTo(1,-4);ctx.fill();ctx.restore();continue}ctx.fillStyle='#cfd6da';ctx.beginPath();ctx.roundRect(-5,-24,10,28,4);ctx.fill();ctx.fillStyle='#c22d22';ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(5,2);ctx.lineTo(0,16);ctx.fill();ctx.restore()}}
 function broodDraw(n,hf){const c=Math.ceil(n.br||0);if(!c)return;const nw=n.i>3,k0=nw?n.i+'-0-0':'0-0-0',m0=bimg(k0),m2=nw?null:bimg('0-0-2');for(let i=0;i<c;i++){const p=(T*1.7+i*.37)%1,m=p<.35&&m2||m0,q=BS[p<.35&&m2?'0-0-2':k0];if(!m)return;const x=n.x+hf*(62+(i%3)*34+(p<.35?10:0)),y=n.y-34+(i%5)*24+Math.sin(T*7+i*2)*3,s=hf*.36;soft(x,y+3,17,6,'rgba(20,8,6,.45)',.3);ctx.save();ctx.translate(x,y);ctx.scale(s,.36);ctx.drawImage(m,-q[0],-q[1],q[2],q[3]);ctx.restore()}}
 function bossStep(b,dt){
   hzStep(b,dt);
@@ -714,7 +734,7 @@ function win(a,f){
       if(f.t==='boss'){e.bs=1;}
       give(b.o,e)}
     if(f.t==='base'){f.dead=1e12;all({k:'won',i:f.i})}
-    else if(f.t==='boss'){f.dead=T+300;f.aim=null;f.hz=[];f.br=0;f.nx=0;f.rg=0;setBoss(f,f.bl+1);all({k:'boss',i:f.i,l:f.bl})}
+    else if(f.t==='boss'){f.dead=T+BACK;f.aim=null;f.hz=[];f.br=0;f.nx=0;f.rg=0;setBoss(f,f.bl+1);all({k:'boss',i:f.i,l:f.bl})}
     else{f.dead=f.ev?1e12:T+150;f.vet=Math.min(6,(f.vet||0)+1)}
   }
   for(const b of A){b.foe=null;done(b)}
@@ -811,7 +831,7 @@ function onMsg(m){
       const h=HOMES[p.slot],a={uid:String(u.uid).slice(0,12),h:clamp(u.h|0,0,2),form:clamp(u.form|0,0,2),tier:u.tier,n0:u.n0,atk:u.atk,def:u.def,pr:u.pr,stay:u.stay?1:0,sp:clamp(+u.sp||1,1,1.85),ld:clamp(+u.ld||1,1,1.75),m:clamp(u.m|0,0,3),o:f,sl:p.slot,fac:p.fac,hx:h.x,hy:h.y,x:h.x,y:h.y+20,rage:0,shield:0,frenzy:0,dir:1,st:'idle',c:u.c.map(n=>clamp(+n||0,0,500)),lost:[0,0,0,0],load:[0,0,0]},g=unref(v);armies.push(a);if(g)NA.ord(a,g);else home(a)}
     else{const a=armies.find(a=>a.uid===u&&a.o===f);if(a&&NA[t]){const g=t==='ord'?unref(v):v;if(t!=='ord'&&t!=='go'||g)NA[t](a,g)}}}
 }
-async function join(name,code,key){
+async function join(name,code,key){if(ADM.on)throw Error('Ieși întâi din modul de test');
   const r=await fetch('api/join',{method:'POST',body:JSON.stringify({name,code,key,fac:S.fac})}),j=await r.json();if(!r.ok)throw Error(j.err||'Nu merge acum');
   if(NET)leave(true);const q=`c=${j.code}&p=${j.id}&k=${j.key}`;
   const n={q,code:j.code,name,key:j.key,host:j.host,hid:null,pl:{[j.id]:{id:j.id,name,fac:S.fac,slot:0,on:1}},out:[],last:Date.now(),first:true,synced:false,full:0,busy:false,
@@ -928,7 +948,7 @@ function mapLife(s,inV){
 function mapAir(){
   const ash=clamp((cam.x/Q-1950)/700,0,1);g=ctx;ctx.save();const nt=.5-.5*Math.cos(T/300*TAU),dk=Math.max(0,nt-.45)/.55*.34,o=dk.toFixed(2),el=$('night');if(el.dataset.o!==o){el.dataset.o=o;el.style.opacity=o}
   const zn=LV===2?AIR[zoneAt(cam.x,cam.y)]:null,wx=cam.x*cam.z,wy=cam.y*cam.z;
-  if(!still){for(let i=0;i<34;i++){const p=i*97.3,z=zn?i<zn[3]:i/34<ash,q=zn||['rgba(200,180,175,.5)',22,14],vx=z?q[2]:46,vy=z?q[1]:5,x=((p*7+T*vx*(1+i%3*.4)-wx*.6)%(VW+60)+VW+60)%(VW+60)-30,y=((p*3+T*vy-wy*.6)%(VH+40)+VH+40)%(VH+40)-20,r=1+i%3*.6;ctx.fillStyle=z?(q[0]):'rgba(255,150,96,.42)';ctx.beginPath();ctx.ellipse(x,y,z?r:r*2.6,r*.8,0,0,TAU);ctx.fill()}}
+  if(!still){for(let i=0;i<34;i++){const p=i*97.3,z=zn?i<zn[3]:i/34<ash,q=zn||['rgba(200,180,175,.5)',22,14],vx=z?q[2]:46,vy=z?q[1]:5,x=((p*7+T*vx*(1+i%3*.4)-wx*.6)%(VW+60)+VW+60)%(VW+60)-30,y=((p*3+T*vy-wy*.6)%(VH+40)+VH+40)%(VH+40)-20,r=1+i%3*.5;ctx.fillStyle=z?(q[0]):'rgba(255,176,128,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*.8,0,0,TAU);ctx.fill()}}
   ctx.restore()}
 function homeRing(h,me){const c=me?'120,230,90':'110,215,235';ctx.fillStyle=`rgba(${c},.10)`;ctx.strokeStyle=`rgba(${c},${(.6+.2*Math.sin(T*2)).toFixed(2)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(h.x,h.y+4,150,82,0,0,TAU);ctx.fill();ctx.stroke()}
 /* petele de lumină și umbră: un sprite gata făcut pentru fiecare culoare, nu un gradient nou la fiecare cadru */
@@ -951,7 +971,13 @@ const GP={};const glyph=(n,x,y,z,c)=>{const p=GP[n]=GP[n]||new Path2D(GL[n]);ctx
 const BI={hq:'base',lab:'flask',depot:'crate',mine:'gem',bar:'swords',react:'bolt',farm:'leaf',turret:'ally'};
 /* etichetă de hartă: insignă rotundă și panglică închisă cu bordură de bronz; păstrează mărimea la orice zoom */
 let TH=[],TAGS=[];const tag=(...a)=>TAGS.push(a);
-function drawTag(x,y,t,sub,gl,c,hot,o){
+const FAR=()=>cam.z<.4;
+function farTag(x,y,t,sub,gl,c,hot,o){const k=1/cam.z,ty=o&&o.t,big=ty==='boss'||ty==='base'||ty==='pl'||!o&&hot,R=big?13:8.500,q=big?20:15;ctx.save();ctx.translate(x,y-(big?26:14));ctx.scale(k,k);if(o)TH.push([x-q*k,y-(big?26:14)-q*k,x+q*k,y-(big?26:14)+q*k,o]);
+  ctx.beginPath();ctx.arc(0,0,R+2,0,TAU);ctx.fillStyle=hot===2?'#a9f08a':big?'#ffd257':'#e0a95e';ctx.fill();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fillStyle=c;ctx.fill();glyph(gl,0,0,R*1.12,'#fff6e4');
+  if(big){const s=!o||ty==='boss'?t:t;ctx.font='700 12px Barlow,sans-serif';ctx.textAlign='center';ctx.lineWidth=3.500;ctx.lineJoin='round';ctx.strokeStyle='rgba(42,18,30,.92)';ctx.strokeText(s,0,R+15);ctx.fillStyle='#fff3e6';ctx.fillText(s,0,R+15)}ctx.restore()}
+function farArmy(a,col){const k=1/cam.z,R=14;ctx.save();ctx.translate(a.x,a.y);ctx.scale(k,k);ctx.beginPath();ctx.arc(0,0,R+3,0,TAU);ctx.fillStyle=col;ctx.fill();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.save();ctx.clip();if(a.uid)ctx.drawImage(face(a.fac,a.h),-R,-R,R*2,R*2);else{ctx.fillStyle='#961a1e';ctx.fill();glyph('foe',0,0,17,'#fff6e4')}ctx.restore();
+  ctx.font='700 12px Barlow,sans-serif';ctx.textAlign='center';ctx.lineWidth=3.500;ctx.lineJoin='round';ctx.strokeStyle='rgba(42,18,30,.92)';const s=String(Math.ceil(sum(a.c)));ctx.strokeText(s,0,R+16);ctx.fillStyle='#fff';ctx.fillText(s,0,R+16);ctx.restore()}
+function drawTag(x,y,t,sub,gl,c,hot,o){if(FAR())return farTag(x,y,t,sub,gl,c,hot,o);
   const k=clamp(.82/cam.z,.62,1.8);ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.textAlign='left';ctx.font='700 13px Barlow,sans-serif';const a=ctx.measureText(t).width;ctx.font='600 12px Barlow,sans-serif';const b=sub?ctx.measureText(sub).width:0,w=Math.max(a,b)+38,h=sub?31:22,X=-w/2,Y=-h/2;if(o)TH.push([x+X*k,y+Y*k,x-X*k,y-Y*k,o]);
   ctx.beginPath();ctx.moveTo(X+10,Y);ctx.lineTo(X+w-7,Y);ctx.lineTo(X+w,0);ctx.lineTo(X+w-7,-Y);ctx.lineTo(X+10,-Y);ctx.closePath();ctx.fillStyle=hot===2?'rgba(38,86,40,.95)':hot?'rgba(74,22,20,.93)':'rgba(42,18,30,.9)';if(hot===2){ctx.shadowColor='#8dff6a';ctx.shadowBlur=12}ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=hot===2?'#a9f08a':hot?'#ffd257':'#c98f4c';ctx.lineWidth=1.3;ctx.stroke();
   ctx.beginPath();ctx.arc(X+11,0,12.500,0,TAU);ctx.fillStyle='#e0a95e';ctx.fill();ctx.beginPath();ctx.arc(X+11,0,10.700,0,TAU);ctx.fillStyle=c;ctx.fill();glyph(gl,X+11,0,13,'#fff6e4');
@@ -959,7 +985,7 @@ function drawTag(x,y,t,sub,gl,c,hot,o){
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 /* ruta: puncte fine de-a lungul drumului, săgeată la capăt și timpul rămas */
 function route(o,X,Y,c,sp){
-  const p=[o.x,o.y].concat(o.pt||[],[X,Y]),D2=pathLen(o,X,Y);if(D2<40)return;const P=smooth(p.length===4?[p[0],p[1],(p[0]+p[2])/2+(p[3]-p[1])*.1,(p[1]+p[3])/2-(p[2]-p[0])*.1,p[2],p[3]]:p),k=clamp(1/cam.z,.8,1.6),n=p.length;
+  const p=[o.x,o.y].concat(o.pt||[],[X,Y]),D2=pathLen(o,X,Y);if(D2<40)return;const P=smooth(p.length===4?[p[0],p[1],(p[0]+p[2])/2+(p[3]-p[1])*.1,(p[1]+p[3])/2-(p[2]-p[0])*.1,p[2],p[3]]:p),k=clamp(1/cam.z,.8,4.500),n=p.length;
   ctx.save();ctx.lineCap=ctx.lineJoin='round';ctx.setLineDash([.1,10*k]);ctx.lineDashOffset=still?0:-T*22;for(const[q,w]of[['rgba(42,18,30,.6)',6.500],[c,3.800]]){ctx.strokeStyle=q;ctx.lineWidth=w*k;ctx.stroke(P)}ctx.setLineDash([]);
   ctx.translate(X,Y);ctx.rotate(Math.atan2(Y-p[n-3],X-p[n-4]));ctx.scale(k,k);ctx.fillStyle=c;ctx.strokeStyle='#2a121e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-12,-8);ctx.lineTo(-8,0);ctx.lineTo(-12,8);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
   /* timpul stă pe drum, puțin în fața armatei */
@@ -987,64 +1013,17 @@ function troop(b,f,cx,cy,face,foe,dt,size){
     have.forEach((q,i)=>{const row=Math.floor(i/per),m=Math.min(per,have.length-row*per),ly=(i%per-(m-1)/2)*(u===2?62:F2===1?22:31);let lx=BX[u]*1.45-row*30-(i%per%2)*9;if(F2===2)lx+=14-Math.abs(ly)*.6;
       let tx=cx+face*lx,ty=cy+ly+(i%2)*3;
       if(foe&&(u===0||u===2)){const mx=cx+(foe.x-cx)*.5,my=cy+(foe.y-cy)*.5;tx=mx-face*(20+row*30+(i%2)*14);ty=my+ly*1.25}
-      if(q.hit>0){tx+=face*10;q.hit-=dt}if(q.re>0){tx-=face*5;q.re-=dt}
-      const z=Math.min(1,dt*(foe?5:8)),ox=q.x;q.x+=(tx-q.x)*z;q.y+=(ty-q.y)*z;q.mv=Math.abs(tx-ox)>2.5})}
+      if(q.hit>0){tx+=face*7;q.hit-=dt}if(q.re>0){tx-=face*5;q.re-=dt}
+      const z=Math.min(1,dt*(foe?5:8)),ox=q.x,oy=q.y;q.x+=(tx-q.x)*z;q.y+=(ty-q.y)*z;const ds=Math.hypot(q.x-ox,q.y-oy);q.d=(q.d===undefined?q.s:q.d)+Math.min(ds,8)/(u===0?33:27);q.sp=(q.sp||0)+((dt>0?ds/dt:0)-(q.sp||0))*Math.min(1,dt*9);q.mv=q.sp>(q.mv?9:15)})}
 }
 /* trupe animate: cadre 0-1 mers, 2 pregătire, 3 lovitură; imaginea se încarcă doar când trupa apare */
-const UA={"011":[0.3636,[0,1,2,3],[[0,103,170,32.4,167.7],[105,106,169,31.3,166.6],[213,123,161,45.7,158.5],[338,156,161,45.7,158.5]]],"031":[0.3636,[0,1,2,3],[[0,116,172,61.2,168.3],[118,103,171,36.1,168.3],[223,122,164,45.3,161.7],[347,153,165,45.9,162.3]]],"021":[0.2184,[0,1,2,3],[[0,323,174,160.9,168.3],[325,320,174,159.2,169.1],[647,320,175,159.6,170.0],[969,321,188,159.6,170.8]]],"001":[0.3636,[0,1,2,3],[[0,132,193,51.0,189.2],[134,154,186,62.2,182.1],[290,156,192,63.1,187.4],[448,192,193,62.8,188.6]]],"012":[0.3636,[0,1,2,3],[[0,108,171,36.6,168.3],[110,105,170,34.2,167.2],[217,123,161,46.7,158.5],[342,156,162,46.9,158.5]]],"032":[0.3636,[0,1,2,3],[[0,116,171,46.4,167.7],[118,137,170,41.5,167.7],[257,138,166,47.2,162.3],[397,183,163,48.0,159.6]]],"022":[0.3025,[0,1,2,3],[[0,233,176,115.7,171.5],[235,232,176,115.7,171.5],[469,233,176,116.0,171.5],[704,233,176,115.7,170.9]]],"002":[0.3636,[0,1,2,3],[[0,189,174,79.4,169.0],[191,189,179,74.3,174.6],[382,188,172,75.4,167.3],[572,225,175,77.4,170.7]]],"013":[0.3636,[0,1,2,3],[[0,139,172,72.4,168.8],[141,148,169,66.3,165.5],[291,161,164,69.9,160.6],[454,198,166,73.2,162.8]]],"033":[0.3636,[0,1,2,3],[[0,97,172,42.4,168.3],[99,97,166,49.8,162.2],[198,120,163,57.0,160.0],[320,175,164,58.4,160.6]]],"023":[0.3037,[0,1,2,3],[[0,290,178,138.9,172.6],[292,283,178,138.6,173.3],[577,287,180,138.9,172.6],[866,285,192,141.4,173.9]]],"003":[0.3636,[0,1,2,3],[[0,172,170,60.9,167.6],[174,149,169,71.7,165.5],[325,177,163,72.5,159.9],[504,246,170,71.4,166.5]]],"014":[0.3636,[0,1,2,3],[[0,166,172,62.4,169.4],[168,124,170,56.7,167.2],[294,155,166,60.8,162.2],[451,206,165,60.0,162.2]]],"034":[0.3049,[0,1,2,3],[[0,232,175,136.7,170.4],[234,233,175,137.9,170.4],[469,267,179,121.0,173.4],[738,287,185,121.0,180.7]]],"024":[0.3019,[0,1,2,3],[[0,290,179,138.9,172.6],[292,283,179,138.2,173.3],[577,285,179,137.9,172.6],[864,285,194,140.5,174.6]]],"004":[0.3636,[0,0,1,2],[[0,181,171,69.7,168.6],[183,238,163,130.5,159.9],[423,252,170,75.3,166.0]]],"111":[0.2196,[0,1,2,3],[[0,340,183,145.5,167.8],[342,343,184,146.5,167.1],[687,343,192,109.0,176.0],[1032,367,184,157.0,169.0]]],"131":[0.3259,[0,1,0,2],[[0,220,179,134.5,168.6],[222,234,180,134.9,168.6],[458,270,186,79.3,175.0]]],"121":[0.3636,[0,1,2,3],[[0,181,181,88.6,169.8],[183,214,114,103.6,125.7],[399,195,181,95.8,168.8],[596,208,178,95.9,172.0]]],"101":[0.2915,[0,1,2,3],[[0,265,177,145.9,168.4],[267,265,177,145.9,168.0],[534,273,177,113.2,168.4],[809,278,177,137.7,167.0]]],"112":[0.2346,[0,1,2,3],[[0,313,190,135.4,176.7],[315,315,191,135.0,176.7],[632,317,195,99.5,184.6],[951,345,189,194.6,182.9]]],"132":[0.3153,[0,1,2,3],[[0,223,177,109.7,168.1],[225,235,178,109.2,169.1],[462,241,187,88.7,177.9],[705,243,189,89.2,179.9]]],"122":[0.3636,[0,1,2,3],[[0,179,179,87.5,170.3],[181,212,116,102.7,130.0],[395,193,190,95.2,170.8],[590,206,182,97.9,177.7]]],"102":[0.2999,[0,1,2,3],[[0,259,180,141.8,171.5],[261,259,180,141.8,170.9],[522,267,183,111.0,174.8],[791,272,182,134.9,171.5]]],"113":[0.3426,[0,1,2,3],[[0,216,180,103.9,172.7],[218,218,179,106.7,171.2],[438,219,169,106.7,164.0],[659,225,171,111.6,163.5]]],"133":[0.3427,[0,1,2,3],[[0,203,179,116.4,170.3],[205,204,180,117.2,171.3],[411,204,180,115.9,171.3],[617,235,184,102.7,176.0]]],"123":[0.3636,[0,1,2,3],[[0,191,176,93.7,168.1],[193,221,155,108.2,153.6],[416,198,177,98.3,166.0],[616,225,181,112.6,173.8]]],"103":[0.2839,[0,1,2,3],[[0,259,183,129.0,173.0],[261,253,181,124.7,172.4],[516,261,183,130.5,174.1],[779,271,179,135.3,171.3]]],"114":[0.3435,[0,1,2,3],[[0,216,181,105.2,173.8],[218,217,179,106.5,171.7],[437,219,169,107.2,164.0],[658,225,172,111.4,164.0]]],"134":[0.3334,[0,1,2,3],[[0,228,176,117.4,169.2],[230,228,176,129.5,168.7],[460,231,181,119.8,174.5],[693,248,182,120.1,175.5]]],"124":[0.3636,[0,1,2,3],[[0,192,177,94.0,168.6],[194,222,155,109.0,152.0],[418,199,178,98.9,167.6],[619,226,181,112.7,175.4]]],"104":[0.2793,[0,1,2,3],[[0,263,182,130.6,173.1],[265,271,206,110.0,195.7],[538,300,178,91.5,169.1],[840,276,182,137.5,173.1]]],"211":[0.3636,[0,1,2,3],[[0,164,173,51.2,170.2],[166,184,163,72.7,159.2],[352,220,159,106.2,155.7],[574,250,154,82.8,149.9]]],"231":[0.3636,[0,1,2,3],[[0,168,173,70.8,169.1],[170,170,173,75.5,167.9],[342,160,166,62.1,161.5],[504,203,166,58.3,162.1]]],"221":[0.3636,[0,1,2,3],[[0,154,175,75.9,169.8],[156,155,175,76.5,169.8],[313,150,163,75.0,165.0],[465,197,175,96.9,171.6]]],"201":[0.3636,[0,1,2,3],[[0,190,176,118.6,171.0],[192,201,176,98.8,170.4],[395,222,167,75.9,160.8],[619,287,163,109.3,159.6]]],"212":[0.3636,[0,1,2,3],[[0,158,177,59.0,173.1],[160,162,180,54.3,176.0],[324,163,172,105.2,168.5],[489,221,167,116.2,163.8]]],"232":[0.3636,[0,1,2,3],[[0,154,173,48.2,168.5],[156,160,173,51.2,169.1],[318,165,166,62.4,162.0],[485,231,168,62.7,164.4]]],"222":[0.2531,[0,1,2,3],[[0,297,179,156.1,174.2],[299,284,180,143.7,175.0],[585,292,213,147.2,179.9],[879,336,239,151.8,182.8]]],"202":[0.3636,[0,1,2,3],[[0,159,173,73.1,170.0],[161,179,170,93.0,166.7],[342,189,166,89.4,163.3],[533,207,158,62.3,155.3]]],"213":[0.3636,[0,1,2,3],[[0,173,176,48.1,171.4],[175,129,181,70.3,177.2],[306,167,192,109.0,187.2],[475,206,170,106.4,165.2]]],"233":[0.3636,[0,0,0,1],[[0,181,178,85.6,173.3],[183,222,178,86.1,172.8]]],"223":[0.3054,[0,1,2,3],[[0,238,178,120.4,173.7],[240,238,178,120.1,173.2],[480,245,187,122.1,174.3],[727,271,195,123.6,175.5]]],"203":[0.3636,[0,1,2,3],[[0,150,171,68.7,168.5],[152,150,170,76.0,166.6],[304,171,168,82.5,165.4],[477,167,175,84.3,172.5]]],"214":[0.3636,[0,1,2,3],[[0,184,172,60.6,169.0],[186,182,171,58.9,168.5],[370,179,170,117.2,165.5],[551,218,167,113.9,161.5]]],"234":[0.3636,[0,1,2,3],[[0,186,182,79.3,177.7],[188,187,182,79.1,177.2],[377,187,182,79.1,177.2],[566,221,179,79.3,174.5]]],"224":[0.258,[0,0,1,2],[[0,288,176,150.8,171.9],[290,290,176,152.4,171.9],[582,326,192,157.4,173.2]]],"204":[0.3636,[0,0,1,2],[[0,175,175,76.8,170.9],[177,155,173,68.1,169.0],[334,191,175,68.9,171.9]]]},UI={};
+const UA={"011":[0.3636,[0,1,2,3],[[0,103,170,32.4,167.7],[105,106,169,31.3,166.6],[213,123,161,45.7,158.5],[338,156,161,45.7,158.5]]],"031":[0.3636,[1,1,2,3],[[0,116,172,61.2,168.3],[118,103,171,45.1,168.3],[223,122,164,45.3,161.7],[347,153,165,45.9,162.3]]],"021":[0.2184,[0,1,2,3],[[0,323,174,160.9,168.3],[325,320,174,159.2,168.1],[647,320,175,159.6,170.0],[969,321,188,159.6,170.8]]],"001":[0.3636,[0,1,2,3],[[0,132,193,51.0,189.2],[134,154,186,72.2,188.1],[290,156,192,63.1,187.4],[448,192,193,62.8,188.6]]],"012":[0.3636,[0,1,2,3],[[0,108,171,36.6,168.3],[110,105,170,36.2,167.2],[217,123,161,46.7,158.5],[342,156,162,46.9,158.5]]],"032":[0.3636,[0,1,2,3],[[0,116,171,46.4,167.7],[118,137,170,42.5,167.7],[257,138,166,47.2,162.3],[397,183,163,48.0,159.6]]],"022":[0.3025,[0,1,2,3],[[0,233,176,115.7,171.5],[235,232,176,115.7,171.5],[469,233,176,116.0,171.5],[704,233,176,115.7,170.9]]],"002":[0.3636,[0,1,2,3],[[0,189,174,79.4,169.0],[191,189,179,79.3,169.6],[382,188,172,75.4,167.3],[572,225,175,77.4,170.7]]],"013":[0.3636,[0,1,2,3],[[0,139,172,72.4,168.8],[141,148,169,58.3,166.5],[291,161,164,69.9,160.6],[454,198,166,73.2,162.8]]],"033":[0.3636,[0,1,2,3],[[0,97,172,42.4,168.3],[99,97,166,41.8,166.2],[198,120,163,57.0,160.0],[320,175,164,58.4,160.6]]],"023":[0.3037,[0,1,2,3],[[0,290,178,138.9,172.6],[292,283,178,137.6,173.3],[577,287,180,138.9,172.6],[866,285,192,141.4,173.9]]],"003":[0.3636,[0,1,2,3],[[0,172,170,60.9,167.6],[174,149,169,69.7,165.5],[325,177,163,72.5,159.9],[504,246,170,71.4,166.5]]],"014":[0.3636,[0,1,2,3],[[0,166,172,62.4,169.4],[168,124,170,60.7,168.2],[294,155,166,60.8,162.2],[451,206,165,60.0,162.2]]],"034":[0.3049,[0,1,2,3],[[0,232,175,136.7,170.4],[234,233,175,136.9,170.4],[469,267,179,121.0,173.4],[738,287,185,121.0,180.7]]],"024":[0.3019,[0,1,2,3],[[0,290,179,138.9,172.6],[292,283,179,138.2,173.3],[577,285,179,137.9,172.6],[864,285,194,140.5,174.6]]],"004":[0.3636,[0,0,1,2],[[0,181,171,69.7,168.6],[183,238,163,130.5,159.9],[423,252,170,75.3,166.0]]],"111":[0.2196,[0,1,2,3],[[0,340,183,145.5,167.8],[342,343,184,148.5,168.1],[687,343,192,109.0,176.0],[1032,367,184,157.0,169.0]]],"131":[0.3259,[0,1,0,2],[[0,220,179,134.5,168.6],[222,234,180,145.9,168.6],[458,270,186,79.3,175.0]]],"121":[0.3636,[0,1,2,3],[[0,181,181,88.6,169.8],[183,214,114,103.6,125.7],[399,195,181,95.8,168.8],[596,208,178,95.9,172.0]]],"101":[0.2915,[0,1,2,3],[[0,265,177,145.9,168.4],[267,265,177,144.9,167.0],[534,273,177,113.2,168.4],[809,278,177,137.7,167.0]]],"112":[0.2346,[0,1,2,3],[[0,313,190,135.4,176.7],[315,315,191,137.0,176.7],[632,317,195,99.5,184.6],[951,345,189,194.6,182.9]]],"132":[0.3153,[0,1,2,3],[[0,223,177,109.7,168.1],[225,235,178,114.2,168.1],[462,241,187,88.7,177.9],[705,243,189,89.2,179.9]]],"122":[0.3636,[0,1,2,3],[[0,179,179,87.5,170.3],[181,212,116,102.7,130.0],[395,193,190,95.2,170.8],[590,206,182,97.9,177.7]]],"102":[0.2999,[0,1,2,3],[[0,259,180,141.8,171.5],[261,259,180,141.8,171.9],[522,267,183,111.0,174.8],[791,272,182,134.9,171.5]]],"113":[0.3426,[0,1,2,3],[[0,216,180,103.9,172.7],[218,218,179,108.7,173.2],[438,219,169,106.7,164.0],[659,225,171,111.6,163.5]]],"133":[0.3427,[0,1,2,3],[[0,203,179,116.4,170.3],[205,204,180,117.2,171.3],[411,204,180,115.9,171.3],[617,235,184,102.7,176.0]]],"123":[0.3636,[0,1,2,3],[[0,191,176,93.7,168.1],[193,221,155,108.2,153.6],[416,198,177,98.3,166.0],[616,225,181,112.6,173.8]]],"103":[0.2839,[0,1,2,3],[[0,259,183,129.0,173.0],[261,253,181,127.7,173.4],[516,261,183,130.5,174.1],[779,271,179,135.3,171.3]]],"114":[0.3435,[0,1,2,3],[[0,216,181,105.2,173.8],[218,217,179,109.5,172.7],[437,219,169,107.2,164.0],[658,225,172,111.4,164.0]]],"134":[0.3334,[0,1,2,3],[[0,228,176,117.4,169.2],[230,228,176,116.5,168.7],[460,231,181,119.8,174.5],[693,248,182,120.1,175.5]]],"124":[0.3636,[0,1,2,3],[[0,192,177,94.0,168.6],[194,222,155,109.0,152.0],[418,199,178,98.9,167.6],[619,226,181,112.7,175.4]]],"104":[0.2793,[0,1,2,3],[[0,263,182,130.6,173.1],[265,271,206,140.0,195.7],[538,300,178,91.5,169.1],[840,276,182,137.5,173.1]]],"211":[0.3636,[0,1,2,3],[[0,164,173,51.2,170.2],[166,184,163,56.7,163.2],[352,220,159,106.2,155.7],[574,250,154,82.8,149.9]]],"231":[0.3636,[0,1,2,3],[[0,168,173,70.8,169.1],[170,170,173,72.5,167.9],[342,160,166,62.1,161.5],[504,203,166,58.3,162.1]]],"221":[0.3636,[0,1,2,3],[[0,154,175,75.9,169.8],[156,155,175,77.5,169.8],[313,150,163,75.0,165.0],[465,197,175,96.9,171.6]]],"201":[0.3636,[0,1,2,3],[[0,190,176,118.6,171.0],[192,201,176,125.8,171.4],[395,222,167,75.9,160.8],[619,287,163,109.3,159.6]]],"212":[0.3636,[0,1,2,3],[[0,158,177,59.0,173.1],[160,162,180,61.3,174.0],[324,163,172,105.2,168.5],[489,221,167,116.2,163.8]]],"232":[0.3636,[0,1,2,3],[[0,154,173,48.2,168.5],[156,160,173,49.2,168.1],[318,165,166,62.4,162.0],[485,231,168,62.7,164.4]]],"222":[0.2531,[0,1,2,3],[[0,297,179,156.1,174.2],[299,284,180,143.7,175.0],[585,292,213,147.2,179.9],[879,336,239,151.8,182.8]]],"202":[0.3636,[0,1,2,3],[[0,159,173,73.1,170.0],[161,179,170,84.0,168.7],[342,189,166,89.4,163.3],[533,207,158,62.3,155.3]]],"213":[0.3636,[0,1,2,3],[[0,173,176,48.1,171.4],[175,129,181,49.3,172.2],[306,167,192,109.0,187.2],[475,206,170,106.4,165.2]]],"233":[0.3636,[0,0,0,1],[[0,181,178,85.6,173.3],[183,222,178,86.1,172.8]]],"223":[0.3054,[0,1,2,3],[[0,238,178,120.4,173.7],[240,238,178,119.1,173.2],[480,245,187,122.1,174.3],[727,271,195,123.6,175.5]]],"203":[0.3636,[0,1,2,3],[[0,150,171,68.7,168.5],[152,150,170,70.0,167.6],[304,171,168,82.5,165.4],[477,167,175,84.3,172.5]]],"214":[0.3636,[0,1,2,3],[[0,184,172,60.6,169.0],[186,182,171,58.9,169.5],[370,179,170,117.2,165.5],[551,218,167,113.9,161.5]]],"234":[0.3636,[0,1,2,3],[[0,186,182,79.3,177.7],[188,187,182,79.1,178.2],[377,187,182,79.1,177.2],[566,221,179,79.3,174.5]]],"224":[0.258,[0,0,1,2],[[0,288,176,150.8,171.9],[290,290,176,152.4,171.9],[582,326,192,157.4,173.2]]],"204":[0.3636,[0,0,1,2],[[0,175,175,76.8,170.9],[177,155,173,68.1,169.0],[334,191,175,68.9,171.9]]]},UI={};
 const uaImg=k=>{let m=UI[k];if(!m){m=UI[k]=new Image();m.src='img/ua-'+NAMES[+k[0]]+'-'+k[1]+'-'+k[2]+'.webp'}return m.complete&&m.naturalWidth?m:null};
-function fig(f,u,t,k,w,foot){const K=''+f+u+t,m=uaImg(K);if(!m)return false;const a=UA[K],q=a[2][a[1][k]],z=a[0]*w/66;ctx.drawImage(m,q[0],0,q[1],q[2],-q[3]*z,foot-q[4]*z,q[1]*z,q[2]*z);return true}
+function fig(f,u,t,k,w,foot,sk,im){const K=''+f+u+t,m=im||uaImg(K);if(!m||m.width<2)return false;const a=UA[K],q=a[2][a[1][k]],z=a[0]*w/66;if(!sk){ctx.drawImage(m,q[0],0,q[1],q[2],-q[3]*z,foot-q[4]*z,q[1]*z,q[2]*z);return true}
+  const c=Math.round(Math.max(1,q[4]-.42*Math.min(165,q[4]))),y=foot-(q[4]-c)*z;ctx.save();ctx.transform(1,0,sk,1,-sk*y,0);ctx.drawImage(m,q[0],c-1,q[1],q[2]-c+1,-q[3]*z,y-z,q[1]*z,(q[2]-c+1)*z);ctx.restore();ctx.drawImage(m,q[0],0,q[1],c,-q[3]*z,foot-q[4]*z,q[1]*z,c*z);return true}
 const stepK=(u,s)=>still?0:Math.floor(T*(u===2?9:u===0?3.6:u===3?3.2:5)+s*2)%2;
 const hitK=(q,u)=>{if(q.hit>0||q.re>0)return 3;const p=u===3?1.7:u===0?1.25:.95,x=((still?0:T)/p+q.s)%1;return x>.74?3:2};
-function drawTroop(b,f,face,busy){
-  for(const q of b.v.slice().sort((p,q)=>p.y-q.y)){const w=(q.u===3?52:q.u===0?54:q.u===1?44:48)*(1+.05*(vt(b,q.u)-1)),h=still?0:Math.abs(Math.sin(T*(busy?10:8)+q.s))*(busy||q.mv?1.7:q.u===2?1.6:0),vk=vt(b,q.u),k=b.v.fg&&!q.mv?hitK(q,q.u):b.v.fg||busy||q.mv?stepK(q.u,q.s):q.u===2?stepK(2,q.s):0;
-    e(q.x,q.y+7,w*.3,4.5,'#5a1f2a66');ctx.save();ctx.translate(q.x,q.y-h);ctx.scale(face,1);if(!fig(f,q.u,vk,k,w,q.u===2?w*.09-6:w*.18))ctx.drawImage(unit(f,q.u,0,vk),-w/2,-w*.76-(q.u===2?6:0),w,w*.97);ctx.restore()}
-}
-const hpbar=(x,y,w,p,c)=>{ctx.fillStyle='#2b1424';ctx.fillRect(x-w/2-2,y-2,w+4,9);ctx.fillStyle=c;ctx.fillRect(x-w/2,y,w*clamp(p,0,1),5)};
-function group(a,f,ring,face){
-  g=ctx;const fight=a.foe||a.hit&&a.hit.foe===a?(a.foe||a.hit):null;
-  ctx.strokeStyle=ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(a.x,a.y+6,66,38,0,0,TAU);ctx.stroke();ctx.fillStyle=ring+'22';ctx.fill();
-  if(a.frenzy>0)vx('rage',a.x,a.y-12,190,.95);
-  troop(a,f,a.x,a.y,face,fight,FD,armies.length>2?15:armies.length>1?19:24);drawTroop(a,f,face,!!fight||a.st==='move'||a.st==='home');
-  if(fight&&a.n0)hpbar(a.x,a.y-64,80,sum(a.c)/a.n0,ring==='#d3263a'?'#ff5a4d':'#7fe3c4');
-  if(fight&&a.uid){const X=a.x-41,Y=a.y-54,p=a.rage/100;ctx.fillStyle='#2b1424';ctx.fillRect(X-1,Y-1,84,7);ctx.fillStyle=p>=1?(T*4%1<.5?'#fff2a8':'#ffc22e'):'#ff9d2e';ctx.fillRect(X,Y,82*p,5)}if(a.brood>0&&fight)puiDraw(a,face);
-  if(a.stun>0)vx('stasis',a.x,a.y-10,170,1,T*.6);
-  if(a.shield>0)vx('shield',a.x,a.y-16,180,.75+.15*Math.sin(T*6));
-}
-let FD=.016;
-/* ================= CEAȚĂ =================
-   Harta începe acoperită. Armatele (ale mele și ale aliaților) o risipesc definitiv; ce s-a văzut rămâne în salvare. */
-let FC=40,FW=126,FH=40,FN=FW*FH;let FG=new Uint8Array(FN),FA=new Float32Array(FN).fill(1),FT=new Float32Array(FN).fill(1),fogC=null,fogM=null,fogK=null,fAcc=0,fDraw=9,fMove=true,fogDirty=true,fShare=0,fNew=false,SIG=null;
-const seenAt=(x,y)=>!!FG[clamp(Math.floor(y/FC),0,FH-1)*FW+clamp(Math.floor(x/FC),0,FW-1)],seen=o=>seenAt(o.x,o.y);
-function fogOpen(x,y,R){let n=0;const a=Math.max(0,Math.floor((x-R)/FC)),b=Math.min(FW-1,Math.floor((x+R)/FC)),c=Math.max(0,Math.floor((y-R)/FC)),d=Math.min(FH-1,Math.floor((y+R)/FC));
-  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)if(!FG[j*FW+i]&&Math.hypot((i+.5)*FC-x,((j+.5)*FC-y)*1.12)<R){FG[j*FW+i]=1;n++}return n}
-const fogEnc=()=>{let s='';for(let i=0;i<FN;i+=8){let b=0;for(let j=0;j<8;j++)b|=FG[i+j]<<j;s+=String.fromCharCode(b)}return btoa(s)};
-function fogMerge(q){let n=0;try{const s=typeof q==='string'&&q.length===FL?atob(q):'';for(let i=0;i<Math.min(FN,s.length*8);i++)if(s.charCodeAt(i>>3)>>(i&7)&1&&!FG[i]){FG[i]=1;n++}}catch(e){}return n}
-/* ținta: 0 = văzut, 1 = ceață, cu marginea netezită */
-function fogBlur(){let a=Float32Array.from(FG,v=>1-v);for(let k=0;k<2;k++){const b=new Float32Array(FN);for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){let s=0;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++)s+=a[clamp(j+y,0,FH-1)*FW+clamp(i+x,0,FW-1)];b[j*FW+i]=s/9}a=b}
-  for(let i=0;i<FN;i++)FT[i]=clamp(a[i]*1.35-.1,0,1);fMove=fogDirty=true}
-function fogLoad(){if(!S.fog||S.fog.length!==FL)S.fog='';FG.fill(0);fogMerge(S.fog);SIG=null;fogScan();fogBlur();FA.set(FT);fDraw=9;fogDirty=true}
-function fogScan(){let n=0;for(const p of PL())n+=fogOpen(HOMES[p.slot].x,HOMES[p.slot].y,430);for(const a of armies)n+=fogOpen(a.x,a.y,300);for(const e of ents)if(e.t==='base'&&S.won.includes(e.i)||e.t==='boss'&&S.boss.includes(e.i))n+=fogOpen(e.x,e.y,240);return n}
-function fogTick(dt){
-  fAcc+=dt;fShare+=dt;if(fAcc>.2){fAcc=0;if(fogScan()){fNew=true;S.fog=fogEnc();fogBlur()}
-    if(SIG!==null){const e=ents.find(e=>e.id===SIG);if(!e||seen(e))SIG=null}}
-  if(NET&&fNew&&fShare>6){fShare=0;fNew=false;NET.send('all',{fg:S.fog})}
-  if(fMove){let m=0;const z=Math.min(1,dt*3);for(let i=0;i<FN;i++){const d=FT[i]-FA[i];if(Math.abs(d)>.004){FA[i]+=d*z;m=1}else FA[i]=FT[i]}fMove=!!m}
-}
-/* norii: o textură care se repetă pe orizontală și curge încet */
-function fogTile(){const c=fogK=document.createElement('canvas'),r=rng(5),o=g;c.width=FW*10;c.height=FH*10;g=c.getContext('2d');g.fillStyle='#a3442c';g.fillRect(0,0,c.width,c.height);
-  const C=['rgba(226,112,62,.62)','rgba(74,20,20,.62)','rgba(246,164,108,.46)','rgba(116,34,26,.62)'];
-  for(let i=0;i<340;i++){const x=r()*c.width,y=r()*c.height,s=12+r()*r()*70,q=.28+r()*.3;for(const k of[-c.width,0,c.width])if(x+k>-120&&x+k<c.width+120)soft(x+k,y,s,s*q,C[i%4],.05)}g=o}
-function fogPaint(){
-  if(!fogC){fogTile();fogC=document.createElement('canvas');fogC.width=FW*10;fogC.height=FH*10;fogM=document.createElement('canvas');fogM.width=FW;fogM.height=FH}
-  const m=fogM.getContext('2d'),d=m.createImageData(FW,FH);for(let i=0;i<FN;i++)d.data[i*4+3]=Math.round(FA[i]*255);m.putImageData(d,0,0);
-  const x=fogC.getContext('2d'),w=fogC.width,h=fogC.height;x.globalCompositeOperation='copy';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(fogM,0,0,w,h);x.globalCompositeOperation='source-in';
-  x.drawImage(fogK,0,0);x.globalCompositeOperation='source-over'}
-const fogIn=(a,b)=>{for(let j=Math.max(0,b-1);j<=Math.min(FH-1,b+4);j++)for(let i=Math.max(0,a-1);i<=Math.min(FW-1,a+4);i++)if(FA[j*FW+i]>.01)return true;return false};
-function drawFog(s){fDraw+=FD;if(!fogC||fogDirty&&fDraw>.07){fDraw=0;fogDirty=fMove;fogPaint()}const k=10/FC,x=Math.max(0,cam.x-VW/2/s),y=Math.max(0,cam.y-VH/2/s),w=Math.min(VW/s,FW*FC-x),h=Math.min(VH/s,FH*FC-y);
-  /* desenez doar dreptunghiurile în care chiar e ceață */
-  ctx.imageSmoothingQuality='low';const Z=4*FC,i0=Math.floor(x/Z),i1=Math.floor((x+w)/Z),j0=Math.floor(y/Z),j1=Math.floor((y+h)/Z);
-  for(let j=j0;j<=j1;j++){let a=-1;for(let i=i0;i<=i1+1;i++){const on=i<=i1&&fogIn(i*4,j*4);if(on&&a<0)a=i;if(!on&&a>=0){const X=Math.max(x,a*Z),Y=Math.max(y,j*Z),W2=Math.min(x+w,i*Z)-X,H2=Math.min(y+h,(j+1)*Z)-Y;if(W2>0&&H2>0){const x0=cam.x-VW/2/s,y0=cam.y-VH/2/s,z=s*D,q=(v,o)=>o+Math.round((v-o)*z)/z,a0=q(X,x0),b0=q(Y,y0);ctx.drawImage(fogC,X*k,Y*k,W2*k,H2*k,a0,b0,q(X+W2,x0)-a0,q(Y+H2,y0)-b0)}a=-1}}}
+function sigDraw(s){
   if(SIG!==null){const e=ents.find(e=>e.id===SIG);if(e){const p=still?.5:T*.8%1;ctx.strokeStyle=`rgba(255,215,90,${(1-p).toFixed(2)})`;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(e.x,e.y+20,40+70*p,22+38*p,0,0,TAU);ctx.stroke();tag(e.x,e.y,'Semnal necunoscut','Trimite o armată','foe','#b9791c',1,{t:'spot',x:e.x,y:e.y})}}}
 /* ================= VIZITĂ LA ALIAȚI ================= */
 let VIS=null;
@@ -1070,10 +1049,11 @@ function footing(x,y,s,st){const w=s*SF[st],id='ft'+S.fac+Math.round(w);let c=ca
     for(let i=0;i<9;i++){const u=(i/8-.5)*1.9,v=Math.sqrt(Math.max(0,1-u*u/1.05));soft(X+u*w*.45,Y-w*.1+v*w*.1,w*.1,w*.034,`rgba(${DUST[S.fac]},.62)`,.3)}for(let i=0;i<10;i++){const u=(r()-.5)*1.9,v=Math.sqrt(Math.max(0,1-u*u/1.05));pebble(X+u*w*.47,Y-w*.09+v*w*.115+r()*3,1.1+r()*1.9,r())}g=o}
   ctx.drawImage(c,x-w*.65,y-w*.3,w*1.3,w*.5)}
 function drawMap(){
+  if(JOY){const v=720*Math.min(.05,FD)/cam.z;cam.x+=JOY[0]*v;cam.y+=JOY[1]*v}
   const s=cam.z=Math.max(cam.z,VW/TW,VH/H);cam.x=clamp(cam.x,VW/2/s,TW-VW/2/s);cam.y=clamp(cam.y,VH/2/s,H-VH/2/s);
   ctx.fillStyle='#8a3a30';ctx.fillRect(0,0,VW,VH);ctx.save();
   if(shake>0&&!still)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);if(!terr)terrain();if(terr){const k=terr.width/TW,x=cam.x-VW/2/s,y=cam.y-VH/2/s;ctx.drawImage(terr,x*k,y*k,VW/s*k,VH/s*k,x,y,VW/s,VH/s)}g=ctx;if(LV===2){drawTiles(s);for(const n of ents)if(!n.ev&&Math.abs(n.x-cam.x)<VW/2/s+170&&Math.abs(n.y-cam.y)<VH/2/s+170&&seen(n)){const w={node:46,camp:74,boss:96,base:128}[n.t];soft(n.x,n.y+10,w*1.25,w*.6,'rgba(30,18,16,.4)',.35)}for(const h of HOMES)soft(h.x,h.y+10,160,77,'rgba(30,18,16,.36)',.35)}
+  ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);if(!terr)terrain();if(terr){const k=terr.width/TW,x=cam.x-VW/2/s,y=cam.y-VH/2/s;ctx.drawImage(terr,x*k,y*k,VW/s*k,VH/s*k,x,y,VW/s,VH/s)}g=ctx;if(LV===2){drawTiles(s);for(const n of ents)if(!n.ev&&Math.abs(n.x-cam.x)<VW/2/s+170&&Math.abs(n.y-cam.y)<VH/2/s+170&&seen(n)){const w={node:46,camp:74,boss:96,base:128}[n.t];soft(n.x,n.y+10,w*1.25,w*.6,'rgba(30,18,16,.4)',.35)}for(const p of PL()){const h=HOMES[p.slot];soft(h.x,h.y+10,160,77,'rgba(30,18,16,.36)',.35)}}
   const inV=(o,m=170)=>Math.abs(o.x-cam.x)<VW/2/s+m&&Math.abs(o.y-cam.y)<VH/2/s+m;if(!PROPS)props();if(!still)(LV===2?mapLife2:mapLife)(s,inV);
   for(const p of PL())homeRing(HOMES[p.slot],p.id===ME);
   for(const a of armies)if(a.st!=='fight'&&a.st!=='gather'&&(a.tgt||a.st==='move'||a.st==='home'))route(a,a.tx,a.ty,a.o===ME?'#ffe14d':'#7fe3f5',spd(a));
@@ -1085,15 +1065,140 @@ function drawMap(){
     const q=me?S.b:{hq:p.hq||1,bar:p.hq||1,turret:p.hq||1};bput('turret',f,stg(q.turret),h.x-78,h.y+19,84);bput('bar',f,stg(q.bar),h.x+80,h.y+19,84);bput('hq',f,stg(q.hq),h.x,h.y+21,150);ctx.globalAlpha=1;tag(h.x,h.y-122,me?'Baza ta':'Baza lui '+p.name,'','base',me?'#3f9a4e':'#2d8ba0',me?2:0,{t:'pl',id:p.id})}])}
   for(const a of armies)list.push([a.y,()=>{group(a,a.fac,sel===a?'#ffe14d':a.o===ME?'#ffffff':'#7fe3f5',a.foe?(a.foe.x<a.x?-1:1):a.dir);label((a.o===ME?'':nameOf(a.o)+' ')+Math.ceil(sum(a.c)),a.x,a.y+62,a.o===ME?'#ffd257':'#9beeff',15,'rgba(42,18,30,.92)')}]);
   if(raid&&seen(raid))list.push([raid.y,()=>{group(raid,raid.fac,'#d3263a',raid.hit?(raid.hit.x<raid.x?-1:1):raid.dir||-1);label((raid.big?'Mare asalt ':'Raid ')+Math.ceil(sum(raid.c)),raid.x,raid.y+62,'#fff',15,'rgba(150,24,30,.94)')}]);
-  TAGS=[];TH=[];list.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());drawFog(s);ctx.restore();mapAir();ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);pingDraw();TAGS.sort((a,b)=>(a[6]?1:0)-(b[6]?1:0)).forEach(t=>drawTag(...t));
+  TAGS=[];TH=[];list.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());drawFog(s);ctx.restore();mapAir();ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(s,s);ctx.translate(-cam.x,-cam.y);pingDraw();TAGS.sort((a,b)=>(a[6]?1:0)-(b[6]?1:0)).forEach(t=>drawTag(...t));if(FAR()){for(const a of armies)farArmy(a,sel===a?'#ffe14d':a.o===ME?'#fff':'#7fe3f5');if(raid&&seen(raid))farArmy(raid,'#ff5a4d')}
   for(const b of ents)if(b.hz&&b.hz.length&&alive(b)&&seen(b))hzAir(b);for(const a of armies)if(a.stun>0&&a.o){vx('stasis',a.x,a.y-8,190,.95,T*.3)}
   for(const p of shots){if(p.t<0)continue;const t=p.t/p.d,x=p.x+(p.a-p.x)*t,y=p.y+(p.b-p.y)*t-(p.arc||0)*4*t*(1-t);
     if(p.sg&&p.f!==1){e(x,y,p.w+3,p.w+3,F[p.f].a+'88');e(x,y,p.w,p.w,'#fff3c4')}
     else if(p.f===1){e(x,y,p.w+1.5,p.w+1.5,'#3f6b12');e(x-1,y-1,p.w,p.w,'#c6f04a')}
     else{const q=Math.max(0,t-(p.f===2?.6:.3));ctx.lineCap='round';for(const[c,w]of p.f===2?[['#5ff0d066',p.w*3],['#d9fff4',p.w]]:[['#ff9a3d88',p.w*2],['#fff3c4',p.w*.8]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p.x+(p.a-p.x)*q,p.y+(p.b-p.y)*q);ctx.lineTo(x,y);ctx.stroke()}}}
-  for(const p of vfx){if(p.t<0)continue;const t=p.t/p.d;if(p.k==='slash'){ctx.globalAlpha=1-t;ctx.strokeStyle='#fff6e0';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x-p.rot*8,p.y,16,20,0,p.rot>0?-1.1+t:Math.PI-1.1+t,p.rot>0?.5+t:Math.PI+.5+t);ctx.stroke();ctx.globalAlpha=1;continue}vx(p.k,p.x,p.y,p.w*(p.k==='muzzle'?1:.45+.75*Math.sqrt(t)),t<.5?1:2-2*t,p.rot)}
+  for(const p of vfx){if(p.t<0)continue;const t=p.t/p.d;if((p.k==='ring'||p.k==='beam'||p.k==='spike')&&fxVfx(p,t))continue;if(p.k==='slash'){ctx.globalAlpha=1-t;ctx.strokeStyle='#fff6e0';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x-p.rot*8,p.y,16,20,0,p.rot>0?-1.1+t:Math.PI-1.1+t,p.rot>0?.5+t:Math.PI+.5+t);ctx.stroke();ctx.globalAlpha=1;continue}vx(p.k,p.x,p.y,p.w*(p.k==='muzzle'?1:.45+.75*Math.sqrt(t)),t<.5?1:2-2*t,p.rot)}
   for(const p of fx){if(p.t<0)continue;ctx.globalAlpha=clamp(2.2-p.t*1.2,0,1);if(p.face){const c=face(p.face[0],p.face[1]),z=30*Math.min(1,.4+p.t*5),Y=p.y-46-Math.max(0,p.t)*26;ctx.save();ctx.beginPath();ctx.arc(p.x,Y,z,0,TAU);ctx.fillStyle='#ffd257';ctx.fill();ctx.beginPath();ctx.arc(p.x,Y,z-3,0,TAU);ctx.clip();ctx.drawImage(c,p.x-z,Y-z,z*2,z*2);ctx.restore()}label(p.s,p.x,p.y-Math.max(0,p.t)*26,p.c,p.big?20:17,'#2b1424');ctx.globalAlpha=1}
   ctx.restore();
+}
+/* ================= PRAFUL: nori adevărați, în straturi care curg unul peste altul ================= */
+let fogKey='',fogAt=0,fogB=null,fogE=null,fogO=null;const FT1={},fImg=(k)=>{let m=FT1[k];if(!m){m=FT1[k]=new Image();m.onload=()=>{fogC=null;fogDirty=true};m.src='img/fog-'+k+'.webp'}return m.complete&&m.naturalWidth?m:null};
+function fogTile(){const c=fogK=document.createElement('canvas'),x=c.getContext('2d'),m=fImg('a');c.width=FW*10;c.height=FH*10;x.fillStyle='#9a4527';x.fillRect(0,0,c.width,c.height);if(m){const w=TILE()*10/FC,h=w*m.height/m.width;for(let i=0;i<c.width;i+=w)for(let j=0;j<c.height;j+=h)x.drawImage(m,i,j,w,h)}}
+const TILE=()=>LV===2?3000:1900;
+/* două măști: miezul gros și marginea lată, pe care praful o destramă */
+function fogPaint(){
+  if(!fogC){fogTile();const C=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};fogC=C(FW*10,FH*10);fogE=C(FW*4,FH*4);fogO=C(FW*4,FH*4);fogM=C(FW,FH)}
+  const m=fogM.getContext('2d'),up=(c,f)=>{const d=m.createImageData(FW,FH);for(let i=0;i<FN;i++)d.data[i*4+3]=Math.round(clamp(f(FA[i]),0,1)*255);m.putImageData(d,0,0);const x=c.getContext('2d');x.globalCompositeOperation='copy';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(fogM,0,0,c.width,c.height)};
+  up(fogE,v=>v*1.7);up(fogO,v=>(v-.42)*1.9);up(fogC,v=>v);const x=fogC.getContext('2d');x.globalCompositeOperation='source-in';x.drawImage(fogK,0,0);x.globalCompositeOperation='source-over'}
+const fogIn=(a,b,c,d)=>{for(let j=Math.max(0,b);j<=Math.min(FH-1,d);j++)for(let i=Math.max(0,a);i<=Math.min(FW-1,c);i++)if(FA[j*FW+i]>.01)return true;return false};
+const PATS={};
+function drawFog(s){
+  fDraw+=FD;if(!fogC||fogDirty&&fDraw>.07){fDraw=0;fogDirty=fMove;fogPaint()}
+  const x0=cam.x-VW/2/s,y0=cam.y-VH/2/s,w=VW/s,h=VH/s;if(!fogIn(Math.floor(x0/FC),Math.floor(y0/FC),Math.ceil((x0+w)/FC),Math.ceil((y0+h)/FC)))return sigDraw(s);
+  const A=fImg('a'),B=fImg('b'),k=4/FC;if(!A||!B){ctx.drawImage(fogC,x0*10/FC,y0*10/FC,w*10/FC,h*10/FC,x0,y0,w,h);return sigDraw(s)}
+  if(!fogB)fogB=document.createElement('canvas');const q=.72,bw=Math.round(VW*q),bh2=Math.round(VH*q);if(fogB.width!==bw||fogB.height!==bh2){fogB.width=bw;fogB.height=bh2}
+  const fk=[x0|0,y0|0,s,LV,bw].join(),fn=performance.now();if(fk===fogKey&&fn-fogAt<45&&!fogDirty){ctx.drawImage(fogB,x0,y0,w,h);return sigDraw(s)}fogKey=fk;fogAt=fn;
+  const x=fogB.getContext('2d'),t=still?0:T,z=s*q;
+  const pat=(n,m,sc,ox,oy)=>{const p=PATS[n]||(PATS[n]=x.createPattern(m,'repeat')),u=TILE()*sc/m.width*z;p.setTransform(new DOMMatrix([u,0,0,u,(ox-x0)*z,(oy-y0)*z]));x.fillStyle=p;x.fillRect(0,0,bw,bh2)};
+  const sh=LV===2?1.5:1,mk=c=>x.drawImage(c,x0*k,y0*k,w*k,h*k,0,0,bw,bh2);
+  x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='low';x.globalAlpha=1;x.globalCompositeOperation='copy';mk(fogE);
+  x.globalCompositeOperation='destination-in';pat('b',B,.62,t*34*sh,t*8*sh);
+  x.globalCompositeOperation='source-over';mk(fogO);
+  x.globalCompositeOperation='source-in';pat('a',A,1,t*13*sh,-t*3*sh);
+  x.globalCompositeOperation='source-atop';x.globalAlpha=.85;pat('b',B,1.45,t*38*sh+400,t*9*sh+130);
+  x.globalAlpha=1;ctx.imageSmoothingQuality='low';ctx.drawImage(fogB,x0,y0,w,h);sigDraw(s)}
+/* ================= PUTERILE EROILOR, văzute pe fiecare luptător ================= */
+const FXM=new WeakMap(),NOW=()=>performance.now()/1000,FXD={bomb:2.1,pulse:3,acid:8,stasis:4.4,prism:1.1,dome:6,hatch:10,frenzy:5,revive:2.4};
+const fxOf=o=>{const e=FXM.get(o);if(!e)return null;const t=NOW()-e.t;return t>FXD[e.k]||t<0?null:{k:e.k,t,d:FXD[e.k],x:e.x}};
+const nearTo=(L,x,y,R)=>{let b=null,m=R;for(const o of L){const d=Math.hypot(o.x-x,o.y-y);if(d<m){m=d;b=o}}return b};
+function abHit(k,v,L){const E=ents.filter(e=>e.t!=='node'&&alive(e)).concat(raid?[raid]:[]),set=(o,w=0)=>o&&FXM.set(o,{k,t:NOW()+w,x:v.x});
+  vfx.push({k:'ring',x:v.x,y:v.y+4,w:150,d:.6,t:0,c:['#7fd4ff','#d8f04a','#c9a4ff'][v.fac]});
+  if(k==='dome'){set(nearTo(armies,v.x,v.y,60));for(const p of L)set(nearTo(armies,p[0],p[1],60))}
+  else if(k==='hatch'||k==='frenzy'||k==='revive')set(nearTo(armies,v.x,v.y,60));
+  else{set(nearTo(E,v.fx,v.fy,70));if(k==='bomb'||k==='prism')for(const p of L)set(nearTo(E,p[0],p[1],70),.12);if(k==='prism')vfx.push({k:'beam',x:v.x,y:v.y-26,d:.75,t:0,w:1,P:[[v.fx,v.fy-18],...L.map(p=>[p[0],p[1]-14])]})}}
+/* silueta colorată a unui cadru, pusă peste trupă (merge și pe iPhone, unde filtrele nu merg) */
+const SIL={};function sil(id,m,c){const k=id+c;let s=SIL[k];if(!s){s=SIL[k]=document.createElement('canvas');s.width=m.width;s.height=m.height;const x=s.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,s.width,s.height)}return s}
+/* ce pățește un luptător: mutare, rotire, mărime, culoare; i îl face diferit de vecini */
+const rn=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v)};
+function fxMod(X,i,dir){const m={x:0,y:0,r:0,s:1,sy:1,c:null,a:0,frz:0,gh:0};if(!X)return m;const t=X.t,r=rn(i),l=X.d-t;
+  if(X.k==='bomb'){const u=(t-.38-r*.45);if(u>0){const f=Math.min(1,u/.55),b=1-clamp((u-1)/.35,0,1);m.y=-Math.sin(Math.PI*f)*(34+r*34);m.x=dir*(16+r*22)*Math.min(f,b);m.r=dir*1.45*(f<1?f*(1+.4*r):1)*b;m.c='#2a0f0a';m.a=.55*b;if(u<.12){m.c='#fff0c0';m.a=.9}}}
+  if(X.k==='pulse'){const z=clamp(l/.3,0,1);m.x=Math.sin(t*70+i*2)*2.4*z;m.c='#c8f6ff';m.a=(Math.sin(t*34+i*1.7)>.2?.62:.12)*z;m.frz=1}
+  if(X.k==='acid'){const z=clamp((t-.5-r*.4)*3,0,1)*clamp(l/.5,0,1);m.c='#a6e81c';m.a=(.38+.14*Math.sin(t*6+i))*z;m.sy=1-.13*z*(.7+.3*Math.sin(t*3+i));m.x=Math.sin(t*22+i)*.9*z}
+  if(X.k==='stasis'){const z=clamp(t*5-r,0,1)*clamp(l/.3,0,1);m.c='#9fe9ff';m.a=.66*z;m.frz=1}
+  if(X.k==='prism'){const u=t-.1,z=clamp(1-u/.9,0,1);if(u>0){m.x=dir*20*Math.sin(Math.PI*Math.min(1,u/.5))*(.6+.6*r);m.r=dir*.28*z;m.c=u<.35?'#ffffff':'#b48cff';m.a=(u<.35?.85:.6)*z}}
+  if(X.k==='dome'){m.c='#7fdcff';m.a=.16+.1*Math.sin(t*5+i)}
+  if(X.k==='hatch'){m.c='#c8f04a';m.a=.12+.1*Math.sin(t*7+i)}
+  if(X.k==='frenzy'){const z=Math.min(1,t*4)*clamp(l*3,0,1);m.s=1+.15*z;m.c='#ff2a12';m.a=(.17+.13*Math.sin(t*11+i))*z;m.gh=z}
+  if(X.k==='revive'){const u=clamp((t-r*.5)/.8,0,1),o=1-(1-u)*(1-u);m.r=-dir*-1.45*(1-o);m.y=0;m.c='#d9ffb0';m.a=.75*(1-clamp((t-.7)/1.3,0,1))}
+  return m}
+const shard=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x-w*.3,y-h);ctx.lineTo(x+w*.5,y-h*.72);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.moveTo(x-w*.5,y);ctx.lineTo(x-w*.3,y-h);ctx.lineTo(x,y-h*.2);ctx.closePath();ctx.fill()};
+const zig=(a,b,c,d,n,j)=>{ctx.beginPath();ctx.moveTo(a,b);for(let i=1;i<n;i++)ctx.lineTo(a+(c-a)*i/n+(Math.random()-.5)*j,b+(d-b)*i/n+(Math.random()-.5)*j);ctx.lineTo(c,d);ctx.stroke()};
+const blob=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,TAU);ctx.fill()};
+/* sub picioare: baltă de acid, cerc de lumină, ouă */
+function fxUnder(X,x,y,w,i){if(!X)return;const t=X.t,l=X.d-t;
+  if(X.k==='acid'){const z=clamp(t-.5,0,1)*clamp(l*2,0,1);blob(x,y+6,w*.52*z,w*.2*z,'rgba(96,150,14,.75)');blob(x-w*.05,y+5,w*.4*z,w*.13*z,'rgba(190,240,50,.8)')}
+  if(X.k==='bomb'&&t>.5){const z=clamp(l*2,0,1);blob(x,y+6,w*.5,w*.2,`rgba(28,10,6,${(.5*z).toFixed(2)})`)}
+  if(X.k==='revive'){const z=clamp(l,0,1),h=w*2.2*Math.min(1,t*3);g=ctx;soft(x,y+6-h*.42,w*.3,h*.55,`rgba(205,255,150,${(.4*z).toFixed(2)})`,.05);blob(x,y+6,w*.42,w*.16,`rgba(225,255,190,${(.7*z).toFixed(2)})`)}
+  if(X.k==='frenzy')blob(x,y+6,w*.46,w*.18,'rgba(255,40,16,.3)')}
+/* deasupra: gheață, scut propriu, fulgere, stropi, ouă care crapă, fum */
+function fxOver(X,x,y,w,i){if(!X)return;const t=X.t,l=X.d-t,r=rn(i);ctx.save();
+  if(X.k==='stasis'){const z=clamp(t*4-r,0,1);if(l>.35){for(const[a,b,c]of[[-.34,.2,.34],[.3,.24,.42],[-.04,.17,.24]])shard(x+a*w,y+8+(a===-.04?4:0),b*w*.5*z,c*w*1.25*z*(.8+.4*r),'rgba(120,214,255,.86)')}else for(let j=0;j<5;j++){const u=(.35-l)/.35,a=j*1.26+i;shard(x+Math.cos(a)*w*u,y-w*.2+Math.sin(a)*w*.5*u+u*u*26,4,9*(1-u),'rgba(170,234,255,.9)')}}
+  if(X.k==='dome'){const z=Math.min(1,t*4)*clamp(l*3,0,1);ctx.globalAlpha=z;ctx.fillStyle='rgba(110,210,255,.13)';ctx.strokeStyle='rgba(150,232,255,.8)';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y-w*.28,w*.5,w*.56,0,0,TAU);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.4;const a=t*1.6+i;ctx.beginPath();ctx.ellipse(x,y-w*.28,w*.42,w*.47,0,a,a+.7);ctx.stroke()}
+  if(X.k==='pulse'){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#9fe8ff';ctx.lineWidth=1.7;if((t*9+i|0)%2===0)zig(x-w*.3,y-w*(.1+.6*r),x+w*.32,y-w*(.6-.5*r),5,9);blob(x,y-w*.3,w*.36,w*.42,'rgba(70,170,255,.13)')}
+  if(X.k==='acid'&&l>.4)for(let j=0;j<3;j++){const u=(t*(.8+.2*j)+r+j*.37)%1,X1=x+(rn(i*3+j)-.5)*w*.7;if(t<6){ctx.strokeStyle='rgba(200,245,70,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X1-8*(1-u),y-w*.2-100*(1-u));ctx.lineTo(X1-8*(1-u)+2,y-w*.2-100*(1-u)+12);ctx.stroke()}blob(X1,y-w*.1-u*w*.7,2.6+2*u,2.6+2*u,`rgba(215,255,120,${(.6*(1-u)).toFixed(2)})`)}
+  if(X.k==='hatch'&&t<1.5){const z=Math.min(1,t*3.2),ex=x+(r-.5)*w*.7,ey=y+13,c=t>.95;if(!c){const j=t>.5?Math.sin(t*60)*1.6:0;blob(ex+j,ey-7*z,8*z,11*z,'#5d1b22');blob(ex+j-1,ey-8*z,6*z,8.500*z,'#c8e23c');blob(ex+j-3,ey-11*z,1.8*z,3*z,'#fbffd0')}else for(let j=0;j<7;j++){const u=(t-.95)/.55,a=j*.9+i;blob(ex+Math.cos(a)*30*u,ey-10+Math.sin(a)*14*u-26*u*(1-u)*2,3.600*(1-u),3.600*(1-u),j%2?'#c8f04a':'#8c2c34')}}
+  if(X.k==='frenzy')for(let j=0;j<2;j++){const u=(t*1.7+r+j*.5)%1;blob(x+(rn(i+j*9)-.5)*w*.8,y-u*w*.95,2.300*(1-u)+.6,4*(1-u)+1,`rgba(255,${120-60*u|0},30,${(1-u).toFixed(2)})`)}
+  if(X.k==='bomb'&&t>.9)for(let j=0;j<2;j++){const u=((t-.9)*.8+r*.5+j*.5)%1;blob(x+(r-.5)*14+u*8,y-10-u*44,5+9*u,5+8*u,`rgba(52,34,30,${(.42*(1-u)*clamp(l*2,0,1)).toFixed(2)})`)}
+  if(X.k==='revive')for(let j=0;j<3;j++){const u=(t*.9+r+j*.33)%1;blob(x+(rn(i*5+j)-.5)*w*.7,y-u*w*1.5,1.8,3.2,`rgba(235,255,190,${((1-u)*clamp(l,0,1)).toFixed(2)})`)}
+  ctx.restore()}
+/* fulgerele sar de la un luptător la altul */
+function fxLink(X,v){if(!X||X.k!=='pulse'||v.length<2)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';for(let i=0;i<v.length;i++){if((X.t*8+i*.7|0)%3)continue;const a=v[i],b=v[(i+1+(X.t*3|0))%v.length];ctx.strokeStyle='rgba(60,150,255,.55)';ctx.lineWidth=5;zig(a.x,a.y-18,b.x,b.y-18,7,14);ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.600;zig(a.x,a.y-18,b.x,b.y-18,7,14)}ctx.restore()}
+function fxVfx(p,t){
+  if(p.k==='spike'){const z=t<.14?t/.14:t>.72?1-(t-.72)/.28:1,L=[[0,0,1],[-.5,.1,.62],[.52,.06,.7],[-.24,-.24,.55],[.28,-.26,.5],[-.12,.3,.5],[.3,.3,.42]];soft(p.x,p.y+4,p.w,p.w*.5,`rgba(70,52,30,${(.45*z).toFixed(2)})`,.4);ctx.globalCompositeOperation='lighter';soft(p.x,p.y-20,p.w,p.w*.8,`rgba(60,230,225,${(.5*z).toFixed(2)})`,.1);ctx.globalCompositeOperation='source-over';L.sort((a,b)=>a[1]-b[1]).forEach(([a,b,h])=>shard(p.x+a*p.w,p.y+b*p.w*.7+8,13*h+4,104*h*z+2,h>.6?'rgba(64,214,214,.95)':'rgba(38,168,180,.95)'));return true}
+  if(p.k==='ring'){ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle=p.c;for(const[a,l]of[[1,6],[.8,2.5]]){ctx.lineWidth=l*(1-t)+.5;ctx.beginPath();ctx.ellipse(p.x,p.y,p.w*a*Math.sqrt(t),p.w*a*.56*Math.sqrt(t),0,0,TAU);ctx.stroke()}ctx.restore();return true}
+  if(p.k==='beam'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';let a=[p.x,p.y];p.P.forEach((b,j)=>{const g1=clamp((p.t-j*.12)/.1,0,1),z=(1-t*t)*(.85+.15*Math.sin(p.t*90));if(g1>0){const X=a[0]+(b[0]-a[0])*g1,Y=a[1]+(b[1]-a[1])*g1;for(const[c,w]of[['rgba(120,60,255,.4)',26],['rgba(110,220,255,.6)',13],['#fff',4.500]]){ctx.strokeStyle=c;ctx.lineWidth=w*z;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(X,Y);ctx.stroke()}if(g1===1){blob(X,Y,30*z,30*z,'rgba(150,110,255,.35)');blob(X,Y,13*z,13*z,'rgba(255,255,255,.85)')}}a=b});ctx.restore();return true}
+  return false}
+/* mersul: piciorul de sprijin rămâne pe loc și corpul trece peste el, fără salturi */
+const WK=(f,u,t)=>u===2?0:f===1?.2:u===3?(f===0?t>3:t>2)?0:.34:u===0?f===2&&t===1?.18:.3:.36;
+const walkP=(d,f,u,t)=>{if(still)return[0,0];if(u===2)return[stepK(2,d*.13),0];const n=UA[''+f+u+t][1];if(n[0]===n[1])return[0,Math.sin(d*Math.PI)*.4*WK(f,u,t)];const p=d%2;return[Math.floor(p),(.5-p%1)*WK(f,u,t)]};
+function drawTroop(b,f,face,busy){const X=fxOf(b),dir=X&&X.x!==undefined?(b.x<X.x?-1:1):-face,V=b.v.slice().sort((p,q)=>p.y-q.y);
+  for(const q of V)if(X)fxUnder(X,q.x,q.y,48,q.s*9);
+  for(const q of V){const vk=vt(b,q.u),w=(q.u===3?52:q.u===0?54:q.u===1?44:48)*(1+.05*(vk-1)),i=q.s*9,m=fxMod(X,i,dir),ft=q.u===2?w*.09-6:w*.18;let k=0,sk=0;
+    if(b.v.fg&&(q.hit>0||q.re>0||!q.mv))k=X&&X.k==='frenzy'?(T*4.5+q.s)%1>.5?3:2:hitK(q,q.u);else if(q.mv||q.u===2)[k,sk]=walkP(q.u===2?q.s:q.d||0,f,q.u,vk);
+    if(m.frz){if(q.fk===undefined)q.fk=k;k=q.fk;sk=0}else q.fk=undefined;
+    const fly=q.u===2&&!still&&!m.frz?Math.sin(T*1.7+q.s)*1.3:0,br=still||m.frz||q.mv||q.u===2||WK(f,q.u,vk)===0?0:Math.sin(T*2.1+q.s)*.011;
+    e(q.x+m.x,q.y+7,w*.3,4.5,'#5a1f2a66');
+    if(m.gh){const z=sil('ua'+f+q.u+vk,uaImg(''+f+q.u+vk)||BLANK1,'#ff3418');for(const j of[2,1]){ctx.save();ctx.globalAlpha=.13*m.gh/j;ctx.translate(q.x-face*j*9,q.y);ctx.scale(face*m.s,m.s);fig(f,q.u,vk,k,w,ft,0,z);ctx.restore()}}
+    ctx.save();ctx.translate(q.x+m.x,q.y+m.y+fly);if(m.r)ctx.rotate(m.r);ctx.scale(face*m.s,m.s*m.sy*(1+br));
+    if(!fig(f,q.u,vk,k,w,ft,sk))ctx.drawImage(unit(f,q.u,0,vk),-w/2,-w*.76-(q.u===2?6:0),w,w*.97);
+    else if(m.a>.02){ctx.globalAlpha=clamp(m.a,0,1);fig(f,q.u,vk,k,w,ft,sk,sil('ua'+f+q.u+vk,uaImg(''+f+q.u+vk),m.c))}ctx.restore();
+    if(X)fxOver(X,q.x+m.x,q.y+m.y,48,i)}
+  fxLink(X,V)}
+const BLANK1=document.createElement('canvas');BLANK1.width=BLANK1.height=1;
+const hpbar=(x,y,w,p,c)=>{ctx.fillStyle='#2b1424';ctx.fillRect(x-w/2-2,y-2,w+4,9);ctx.fillStyle=c;ctx.fillRect(x-w/2,y,w*clamp(p,0,1),5)};
+function group(a,f,ring,face){
+  g=ctx;const fight=a.foe||a.hit&&a.hit.foe===a?(a.foe||a.hit):null;
+  ctx.strokeStyle=ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(a.x,a.y+6,66,38,0,0,TAU);ctx.stroke();ctx.fillStyle=ring+'22';ctx.fill();
+  if(a.frenzy>0)vx('rage',a.x,a.y-12,190,.22);
+  troop(a,f,a.x,a.y,face,fight,FD,armies.length>2?15:armies.length>1?19:24);drawTroop(a,f,face,!!fight||a.st==='move'||a.st==='home');
+  if(fight&&a.n0)hpbar(a.x,a.y-64,80,sum(a.c)/a.n0,ring==='#d3263a'?'#ff5a4d':'#7fe3c4');
+  if(fight&&a.uid){const X=a.x-41,Y=a.y-54,p=a.rage/100;ctx.fillStyle='#2b1424';ctx.fillRect(X-1,Y-1,84,7);ctx.fillStyle=p>=1?(T*4%1<.5?'#fff2a8':'#ffc22e'):'#ff9d2e';ctx.fillRect(X,Y,82*p,5)}if(a.brood>0&&fight)puiDraw(a,face);
+  if(a.stun>0)vx('stasis',a.x,a.y-10,170,fxOf(a)?.4:1,T*.6);
+  if(a.shield>0)vx('shield',a.x,a.y-16,210,.5+.1*Math.sin(T*6));
+}
+let FD=.016;
+/* ================= CEAȚĂ =================
+   Harta începe acoperită. Armatele (ale mele și ale aliaților) o risipesc definitiv; ce s-a văzut rămâne în salvare. */
+let FC=40,FW=126,FH=40,FN=FW*FH;let FG=new Uint8Array(FN),FA=new Float32Array(FN).fill(1),FT=new Float32Array(FN).fill(1),fogC=null,fogM=null,fogK=null,fAcc=0,fDraw=9,fMove=true,fogDirty=true,fShare=0,fNew=false,SIG=null;
+const seenAt=(x,y)=>!!FG[clamp(Math.floor(y/FC),0,FH-1)*FW+clamp(Math.floor(x/FC),0,FW-1)],seen=o=>seenAt(o.x,o.y);
+function fogOpen(x,y,R){let n=0;const a=Math.max(0,Math.floor((x-R)/FC)),b=Math.min(FW-1,Math.floor((x+R)/FC)),c=Math.max(0,Math.floor((y-R)/FC)),d=Math.min(FH-1,Math.floor((y+R)/FC));
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)if(!FG[j*FW+i]&&Math.hypot((i+.5)*FC-x,((j+.5)*FC-y)*1.12)<R){FG[j*FW+i]=1;n++}return n}
+const fogEnc=()=>{let s='';for(let i=0;i<FN;i+=8){let b=0;for(let j=0;j<8;j++)b|=FG[i+j]<<j;s+=String.fromCharCode(b)}return btoa(s)};
+function fogMerge(q){let n=0;try{const s=typeof q==='string'&&q.length===FL?atob(q):'';for(let i=0;i<Math.min(FN,s.length*8);i++)if(s.charCodeAt(i>>3)>>(i&7)&1&&!FG[i]){FG[i]=1;n++}}catch(e){}return n}
+/* ținta: 0 = văzut, 1 = ceață, cu marginea netezită */
+function fogBlur(){let a=Float32Array.from(FG,v=>1-v);for(let k=0;k<2;k++){const b=new Float32Array(FN);for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){let s=0;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++)s+=a[clamp(j+y,0,FH-1)*FW+clamp(i+x,0,FW-1)];b[j*FW+i]=s/9}a=b}
+  for(let i=0;i<FN;i++)FT[i]=clamp(a[i]*1.35-.1,0,1);fMove=fogDirty=true}
+function fogLoad(){if(!S.fog||S.fog.length!==FL)S.fog='';FG.fill(0);fogMerge(S.fog);SIG=null;fogScan();fogBlur();FA.set(FT);fDraw=9;fogDirty=true}
+function fogScan(){let n=0;for(const p of PL())n+=fogOpen(HOMES[p.slot].x,HOMES[p.slot].y,430);for(const a of armies)n+=fogOpen(a.x,a.y,300);for(const e of ents)if(e.t==='base'&&S.won.includes(e.i)||e.t==='boss'&&S.boss.includes(e.i))n+=fogOpen(e.x,e.y,240);return n}
+function fogTick(dt){
+  fAcc+=dt;fShare+=dt;if(fAcc>.2){fAcc=0;if(fogScan()){fNew=true;S.fog=fogEnc();fogBlur()}
+    if(SIG!==null){const e=ents.find(e=>e.id===SIG);if(!e||seen(e))SIG=null}}
+  if(NET&&fNew&&fShare>6){fShare=0;fNew=false;NET.send('all',{fg:S.fog})}
+  if(fMove){let m=0;const z=Math.min(1,dt*3);for(let i=0;i<FN;i++){const d=FT[i]-FA[i];if(Math.abs(d)>.004){FA[i]+=d*z;m=1}else FA[i]=FT[i]}fMove=!!m}
 }
 /* ================= LUPTĂ ÎN ECHIPĂ =================
    Magmatar are un scut: cade doar când îl lovesc doi jucători deodată (când joci singur, două armate de-ale tale). */
@@ -1147,10 +1252,10 @@ function ent(n){
   const hit=n.hit&&n.hit.foe===n?n.hit:null,hf=hit?(n.hf=hit.x<n.x?-1:1):n.aim?(n.hf=n.aim.x<n.x?-1:1):n.t==='boss'&&n.hf&&T-n.slam<2?n.hf:-1;
   const guard=k=>{if(!hit){n.v=null;return}troop(n,n.fac,n.x+hf*26,n.y+4,hf,hit,FD,k);drawTroop(n,n.fac,hf,1);if(n.n0)hpbar(n.x,n.y-(n.t==='base'?122:66),n.t==='base'?120:84,sum(n.c)/n.n0,'#ff5a4d')};
   if(n.t==='boss'){
-    if(!alive(n)){wreck(n,90);return}
+    if(!alive(n)){wreck(n,90);bossGone(n);return}
     const w=Math.max(110,bh(n)*1.05),sh=shut(n),b=0;e(n.x,n.y+14,w*.32,w*.1,'#1a0a1088');if(n.rg)vx('rage',n.x,n.y-26,w*1.5,.9);
     bossAura(n,w);drawBoss(n,hf);broodDraw(n,hf);if(sh){ctx.globalCompositeOperation='lighter';soft(n.x,n.y-60,w*.62,w*.6,`rgba(255,130,30,${(.38+.12*Math.sin(T*3)).toFixed(2)})`,.55);ctx.globalCompositeOperation='source-over'}
-    if(n.stun>0)vx('stasis',n.x,n.y-30,w*1.2,1,T*.6);
+    if(n.stun>0)vx('stasis',n.x,n.y-30,w*1.2,fxOf(n)?.35:1,T*.6);
     hpbar(n.x,n.y-bh(n)+4,130,sum(n.c)/n.n,'#ff5a4d');tag(n.x,n.y+52,n.name,sh?'Scut: loviți-l doi odată':'Nivel '+(n.bl+1)+'  ·  viață '+Math.ceil(sum(n.c)/n.n*100)+'%','foe','#c2501c',true,n);return}
   if(n.t==='base'){
     const on=alive(n),f=on?n.fac:S.fac;soft(n.x,n.y+10,150,62,'rgba(30,8,10,.4)');const st=n.l>7?4:3;bput('turret',f,st,n.x-86,n.y+25,84);bput('react',f,st,n.x+86,n.y+25,84);bput('hq',f,st,n.x,n.y+23,st>3?146:160);
@@ -1158,8 +1263,8 @@ function ent(n){
   if(!alive(n)){if(!n.ev)wreck(n,74);return}
   if(n.mv){if(hit)guard(18);else{n.v=n.v||null;group(n,n.fac,'#ffb03a',n.dir||-1)}tag(n.x,n.y+52,'Caravană','Nivel '+n.l+'  ·  '+Math.ceil(sum(n.c)),'foe','#b9791c',1,n);return}
   const cw=140;campArt(n);
-  if(hit)guard(18);else{n.v=null;const m=n.c.indexOf(Math.max(...n.c)),z=cw*.42;for(const[q,u,f]of[[-1,m,1],[1,(m+1)%3,-1]]){const b=still?0:Math.abs(Math.sin(T*1.6+n.id+q));e(n.x+q*z,n.y+27,12,4,'rgba(25,10,5,.4)');ctx.save();ctx.translate(n.x+q*z,n.y+26-b);ctx.scale(-f,1);ctx.drawImage(unit(n.fac,u,0,RT(n.l)),-22,-36,44,43);ctx.restore()}}
-  if(n.stun>0)vx('stasis',n.x,n.y-10,150,1,T*.6);
+  if(hit)guard(18);else{n.v=null;const m=n.c.indexOf(Math.max(...n.c)),z=cw*.42;for(const[q,u,f]of[[-1,m,1],[1,(m+1)%3,-1]]){const b=0;e(n.x+q*z,n.y+27,12,4,'rgba(25,10,5,.4)');ctx.save();ctx.translate(n.x+q*z,n.y+26-b);ctx.scale(-f,1);ctx.scale(1,1+(still?0:Math.sin(T*2+n.id+q)*.011));if(!fig(n.fac,u,RT(n.l),u===2?stepK(2,n.id):0,44,u===2?-2:6))ctx.drawImage(unit(n.fac,u,0,RT(n.l)),-22,-36,44,43);ctx.restore()}}
+  if(n.stun>0)vx('stasis',n.x,n.y-10,150,fxOf(n)?.35:1,T*.6);
   tag(n.x,n.y+52,n.ev?'Patrulă de elită':n.l<4?'Tabără':['Avanpost','Cuib','Sanctuar'][n.fac],'Nivel '+n.l+'  ·  '+Math.ceil(sum(n.c)),'foe','#a81f2c',0,n);
 }
 function sky(hz){
@@ -1211,7 +1316,7 @@ function cityB(k,q,st,s0){
 function drawCity(){
   if(LF!==S.fac)applyLay(S.fac);if(SK!==stageKey()){seat();place()}ground();ctx.save();ctx.translate(CX,CY);ctx.scale(CS,CS);g=ctx;if(!still)terLife();
   const n=S.troops,un=[];for(let u=0;u<4;u++)for(let i=0;i<Math.min(5,Math.ceil(n[u]/10));i++)un.push(u);
-  const L=lifeList(),P=PARADE[S.fac];un.forEach((u,i)=>{const x=ux(P[0])+((i%6)-2.5)*17+(Math.floor(i/6)%2)*8,y=uy(P[1])+Math.floor(i/6)*13;L.push([y,()=>{g=ctx;const b=still?0:Math.max(0,Math.sin(T*3+i*1.7))*2;e(x,y+1,9,3.2,'rgba(15,5,5,.45)');ctx.drawImage(unit(S.fac,u),x-13,y-22-b,26,25)}])});
+  const L=lifeList(),P=PARADE[S.fac];un.forEach((u,i)=>{const x=ux(P[0])+((i%6)-2.5)*17+(Math.floor(i/6)%2)*8,y=uy(P[1])+Math.floor(i/6)*13;L.push([y,()=>{g=ctx;const b=0;e(x,y+1,9,3.2,'rgba(15,5,5,.45)');ctx.drawImage(unit(S.fac,u),x-13,y-22-b,26,25)}])});
   for(const k of BK)L.push([BB[k][1]+BB[k][3]*.78,()=>{const q=B[k],st=stg(S.b[k]),s0=BB[k][2]*.85,s=0;cityB(k,q,st,s0);
     const pb=(o,y,c)=>{const p=clamp(1-(o.e-Date.now())/o.d,0,1);col('#d9a05a');ctx.fillRect(q[3]-36,y-1,72,10);col('#2a121e');ctx.fillRect(q[3]-35,y,70,8);col(c);ctx.fillRect(q[3]-34,y+1,68*p,6)};
     if(S.build&&S.build.k===k)pb(S.build,BB[k][1]-9,'#ffd257');if(k==='bar'&&S.train)pb(S.train,BB[k][1]+4,'#7fe3c4')}]);
@@ -1227,14 +1332,15 @@ function drawIntro(){
 const at=v=>ROT?[v.clientY,VH-v.clientX]:[v.clientX-OX,v.clientY-OY];
 /* glisoarele native nu știu de scena rotită, deci le conducem noi */
 for(const n of['touchstart','touchmove'])document.addEventListener(n,v=>{const i=v.target;if(!ROT||i.type!=='range')return;v.preventDefault();const b=i.getBoundingClientRect(),f=clamp((v.touches[0].clientY-b.top-9)/(b.height-18),0,1);i.value=Math.round(+i.min+f*(i.max-i.min));i.dispatchEvent(new Event('input',{bubbles:true}))},{passive:false});
+const ZMIN=()=>Math.max(VW/TW,VH/H);
 const pt=new Map();let moved=0,pinch=0;
 cv.addEventListener('pointerdown',v=>{pt.set(v.pointerId,at(v));moved=pt.size>1?99:0;pinch=0;try{cv.setPointerCapture(v.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',v=>{const p=pt.get(v.pointerId);if(!p||view!=='map')return;const q=at(v),dx=q[0]-p[0],dy=q[1]-p[1];p[0]=q[0];p[1]=q[1];moved+=Math.abs(dx)+Math.abs(dy);
   if(pt.size===1){if(moved>8){cam.x-=dx/cam.z;cam.y-=dy/cam.z}}
-  else{const[a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.z=clamp(cam.z*q/pinch,.4,1.6);pinch=q;cam.x-=dx/2/cam.z;cam.y-=dy/2/cam.z}});
+  else{const[a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.z=clamp(cam.z*q/pinch,ZMIN(),1.6);pinch=q;cam.x-=dx/2/cam.z;cam.y-=dy/2/cam.z}});
 cv.addEventListener('pointerup',v=>{const n=pt.size;pt.delete(v.pointerId);pinch=0;if(n===1&&moved<=8&&view==='map'&&S){const q=at(v);tap((q[0]-VW/2)/cam.z+cam.x,(q[1]-VH/2)/cam.z+cam.y)}});
 cv.addEventListener('pointercancel',v=>{pt.delete(v.pointerId);pinch=0});
-cv.addEventListener('wheel',v=>{if(view==='map')cam.z=clamp(cam.z*Math.exp(-v.deltaY*.001),.4,1.6)},{passive:true});
+cv.addEventListener('wheel',v=>{if(view==='map')cam.z=clamp(cam.z*Math.exp(-v.deltaY*.001),ZMIN(),1.6)},{passive:true});
 /* ================= TERENUL BAZEI =================
    Fiecare rasă are pictura și așezarea ei. Coordonatele din LAY sunt în pixeli din pictură; o unitate = 2.576 px. */
 const PX=2.576,BW=2856/PX,BH=1709/PX,ux=x=>(x+140)/PX,uy=y=>(y+150)/PX;
@@ -1284,7 +1390,7 @@ function terLife(){g=ctx;const f=S.fac;ctx.globalCompositeOperation='lighter';
 /* muncitorii: listă de [y, desen], ca să treacă corect prin fața și prin spatele clădirilor */
 function lifeList(){const f=S.fac,L=[];LANES[f].forEach((l,j)=>{const n=l.length/2-1;let len=0;const d=[];for(let i=0;i<n;i++){const v=Math.hypot(l[i*2+2]-l[i*2],l[i*2+3]-l[i*2+1]);d.push(v);len+=v}
   const m=len>700?3:len>300?2:1;for(let c=0;c<m;c++){const per=len/34,u=(T/per+c*2/m+j*.31)%2,t=(u<1?u:2-u)*len;let r=t,i=0;while(i<n-1&&r>d[i])r-=d[i++];const q=clamp(r/d[i],0,1),x=l[i*2]+(l[i*2+2]-l[i*2])*q,y=l[i*2+1]+(l[i*2+3]-l[i*2+1])*q,dir=(l[i*2+2]-l[i*2])*(u<1?1:-1),X=ux(x),Y=uy(y),w=f===1?19:17;
-    L.push([Y,()=>{g=ctx;e(X,Y+1.5,w*.34,2.6,'rgba(15,5,5,.45)');ctx.save();ctx.translate(X,Y-(still?0:Math.abs(Math.sin(T*9+c+j))*1.2));ctx.scale(dir<0?-1:1,1);const uu=f===1?(c%2?1:0):f===2?2:c%2;if(!fig(f,uu,S.tier[uu],stepK(uu,c+j*.3),w,uu===2?0:w*.09))ctx.drawImage(unit(f,uu),-w/2,-w*.85,w,w*.97);ctx.restore();if((c+j)%2&&u<1){const k=RC[j%3];e(X,Y-w*.95,2.6,2.6,k);e(X-.8,Y-w*.95-.9,.9,.9,'#fff')}}])}});return L}
+    L.push([Y,()=>{g=ctx;e(X,Y+1.5,w*.34,2.6,'rgba(15,5,5,.45)');ctx.save();ctx.translate(X,Y);ctx.scale(dir<0?-1:1,1);const uu=f===1?(c%2?1:0):f===2?2:c%2;const wp=walkP((u<1?u:2-u)*len/w/.42,f,uu,S.tier[uu]);if(!fig(f,uu,S.tier[uu],wp[0],w,uu===2?0:w*.09,wp[1]))ctx.drawImage(unit(f,uu),-w/2,-w*.85,w,w*.97);ctx.restore();if((c+j)%2&&u<1){const k=RC[j%3];e(X,Y-w*.95,2.6,2.6,k);e(X-.8,Y-w*.95-.9,.9,.9,'#fff')}}])}});return L}
 function tap(x,y){
   const near=(o,r)=>Math.hypot(o.x-x,(o.y-14)-y)<Math.max(r,26/cam.z);
   const pd=5/cam.z,th=TH.slice().reverse().find(q=>x>q[0]-pd&&x<q[2]+pd&&y>q[1]-pd&&y<q[3]+pd),to=th&&th[4];
@@ -1351,7 +1457,7 @@ function target(t){
   let form=target.form||0,h=[0,1,2].find(i=>hopen(i)&&!mine().concat(pend).some(a=>a.h===i)),c=null;
   const auto=()=>{let m=acap();const s=S.troops.map(Math.floor),n=sum(s);if(n<=m)return s;return s.map(v=>Math.floor(v*m/n))};
   sheet(()=>{
-    if(t===raid||t.t!=='node'){} let q=`<h2>${name}</h2>`+(spot?'<p>Armata risipește ceața pe unde trece. Ajunsă acolo, te așteaptă.</p>':t.wr?'<p>Trimite câteva trupe să caute. Poți găsi resurse, echipament sau supraviețuitori, dar uneori e o capcană.</p>':node?`<p>Conține ${fmt(t.amt)}.</p>`:t.t==='boss'?`<p>Putere cât ${Math.ceil(sum(t.c))} de trupe. Când apare cercul roșu, apasă „Ferește”.</p>${t.i&&t.i!==4&&!S.boss.includes(t.i-1)?`<p><b>Sfat:</b> bate-l întâi pe ${ents.find(e=>e.t==='boss'&&e.i===t.i-1).name}, e mai slab.</p>`:''}<p><b>${BPOW[t.i][0]}:</b> ${BPOW[t.i][1]}</p><p>După fiecare înfrângere revine cu viață dublă. Prada e la noroc, dar crește cu nivelul lui.</p>`:comp(t.c,t.fac));
+    if(t===raid||t.t!=='node'){} let q=`<h2>${name}</h2>`+(spot?'<p>Armata risipește ceața pe unde trece. Ajunsă acolo, te așteaptă.</p>':t.wr?'<p>Trimite câteva trupe să caute. Poți găsi resurse, echipament sau supraviețuitori, dar uneori e o capcană.</p>':node?`<p>Conține ${fmt(t.amt)}.</p>`:t.t==='boss'?`<p>Putere cât ${Math.ceil(sum(t.c))} de trupe. Când apare cercul roșu, apasă „Ferește”.</p>${t.i&&t.i!==4&&!S.boss.includes(PRV(t.i))?`<p><b>Sfat:</b> bate-l întâi pe ${ents.find(e=>e.t==='boss'&&e.i===PRV(t.i)).name}, e mai slab.</p>`:''}<p><b>${BPOW[t.i][0]}:</b> ${BPOW[t.i][1]}</p><p>După fiecare înfrângere revine cu viață dublă. Prada e la noroc, dar crește cu nivelul lui.</p>`:comp(t.c,t.fac));
     if(lava(t))q+=`<p><b>Scut de magmă:</b> ${crew()>1?'cade doar când îl atacă doi jucători odată; până atunci și el lovește slab. Cheamă-ți echipa!':'cade doar când îl atacă două armate odată. În echipă e mult mai ușor.'}</p>`;if(!spot&&NET&&crew()>1)q+='<button class="alt w" id="cal" style="display:flex;align-items:center;justify-content:center;gap:8px">'+svg('ally',16)+' Cheamă echipa aici</button>';const gd=guardOf(t);if(gd)return{h:q+`<p><b>Păzit de tabăra de nivel ${gd.l}.</b> Curăț-o întâi, apoi poți aduna de aici.</p>${comp(gd.c,gd.fac)}<button class="go w" id="gc">${ico('swords')}Atacă tabăra</button>`,on(){bindA();$('gc').onclick=()=>{goTo(gd);target(gd)}}};
     if(!spot)q+=`<div class="fo"><button data-y="0" class="${target.stay?'':'on'}">Se întoarce</button><button data-y="1" class="${target.stay?'on':''}">Rămâne acolo</button><small>după misiune</small></div>`;if(mine().length)q+=mine().map((a,i)=>`<button class="alt w" data-a="${i}">Trimite armata lui ${F[S.fac].h[a.h][0]} (${Math.ceil(sum(a.c))})</button>`).join('');
     if(h===undefined)return{h:q+'<p>Toți eroii sunt deja pe hartă.</p>',on:bindA};
@@ -1381,7 +1487,7 @@ const upBtn=h=>{const l=hl(h),mx=l>=hcap(),ok=can(hcost(h));return`<button class
 const bindH=()=>{$('sheet').querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>heroUp(+b.dataset.hu));$('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>heroSheet(+b.dataset.w))};
 const hsig=()=>[S.troops.map(Math.floor),onMap(),S.b.hq,S.b.lab,S.xp,S.eq,S.tier,[0,1,2].map(h=>can(hcost(h))),[0,1,2,3].map(i=>can(tcost(i)))].join();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function menu(){let q=0;sheet(()=>({h:`<h2>Profil</h2><div class="avs">${[0,1,2].map(i=>`<button data-av="${i}" class="${i===ava()?'on':''}" ${hopen(i)?'':'disabled'} aria-label="${F[S.fac].h[i][0]}"><canvas data-s="f,${S.fac},${i}"></canvas></button>`).join('')}</div><div class="st"><div><b>${plv()}</b><small>Nivel</small></div><div><b>${vip()}</b><small>VIP, +${2*vip()}% resurse</small></div><div><b>${dots(power())}</b><small>Putere</small></div></div><div class="tr"><div><b>${esc(myName()||'Fără nume')}</b><small>Așa te văd aliații</small></div><button class="alt" id="nm">Schimbă numele</button></div><button class="go w" id="cp">${NET?'Camera ta: '+NET.code:'Joacă cu prietenii'}</button>${lv2Open()?`<button class="alt w" id="lv">${LV===2?'Înapoi la nivelul 1':hasSlot(2)?'Mergi la nivelul 2':'Începe nivelul 2'}</button>`:''}<button class="alt w" id="mu">Sunet: ${mute?'oprit':'pornit'}</button><button class="alt w" id="ex">Mută progresul pe alt dispozitiv</button><button class="alt w" id="rs">${q?'Sigur? Șterge nivelul acesta și alege altă rasă':'Ia nivelul de la capăt'}</button><p style="margin-top:14px">Progresul se salvează în acest browser. Cât timp ești plecat, baza produce resurse până la 8 ore.</p>`,on(){$('sheet').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.av=+b.dataset.av;save();ui();sheetUp()});$('cp').onclick=coopSheet;if($('lv'))$('lv').onclick=()=>switchLv(LV===2?1:2);$('nm').onclick=nameSheet;$('ex').onclick=moveSheet;$('mu').onclick=()=>{mute=!mute;try{localStorage.setItem('praf-rosu-mut',mute?'1':'0')}catch(e){}sig='';sheetUp()};$('rs').onclick=()=>{if(!q){q=1;sig='';sheetUp();return}leave();try{localStorage.removeItem(lvKey(S.lv))}catch(e){}wantLv=S.lv;S=null;armies=[];raid=null;close();intro()}}}),()=>'m'+q+ava()+myName())}
+function menu(){let q=0;sheet(()=>({h:`<h2>Profil</h2><div class="avs">${[0,1,2].map(i=>`<button data-av="${i}" class="${i===ava()?'on':''}" ${hopen(i)?'':'disabled'} aria-label="${F[S.fac].h[i][0]}"><canvas data-s="f,${S.fac},${i}"></canvas></button>`).join('')}</div><div class="st"><div><b>${plv()}</b><small>Nivel</small></div><div><b>${vip()}</b><small>VIP, +${2*vip()}% resurse</small></div><div><b>${dots(power())}</b><small>Putere</small></div></div><div class="tr"><div><b>${esc(myName()||'Fără nume')}</b><small>Așa te văd aliații</small></div><button class="alt" id="nm">Schimbă numele</button></div><button class="go w" id="cp">${NET?'Camera ta: '+NET.code:'Joacă cu prietenii'}</button>${lv2Open()?`<button class="alt w" id="lv">${LV===2?'Înapoi la nivelul 1':hasSlot(2)?'Mergi la nivelul 2':'Începe nivelul 2'}</button>`:''}<button class="alt w" id="mu">Sunet: ${mute?'oprit':'pornit'}</button><button class="alt w" id="ex">Mută progresul pe alt dispozitiv</button><button class="alt w" id="tc">${ADM.on?'Deschide modul de test':'Introdu un cod'}</button><button class="alt w" id="rs">${q?'Sigur? Șterge nivelul acesta și alege altă rasă':'Ia nivelul de la capăt'}</button><p style="margin-top:14px">Progresul se salvează în acest browser. Cât timp ești plecat, baza produce resurse până la 8 ore.</p>`,on(){$('sheet').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{S.av=+b.dataset.av;save();ui();sheetUp()});$('cp').onclick=coopSheet;if($('lv'))$('lv').onclick=()=>switchLv(LV===2?1:2);$('nm').onclick=nameSheet;$('tc').onclick=()=>ADM.on?admSheet():codeSheet();$('ex').onclick=moveSheet;$('mu').onclick=()=>{mute=!mute;try{localStorage.setItem('praf-rosu-mut',mute?'1':'0')}catch(e){}sig='';sheetUp()};$('rs').onclick=()=>{if(!q){q=1;sig='';sheetUp();return}leave();try{localStorage.removeItem(lvKey(S.lv))}catch(e){}wantLv=S.lv;S=null;armies=[];raid=null;close();intro()}}}),()=>'m'+q+ava()+myName())}
 const lsName=()=>{try{return localStorage.getItem('praf-rosu-nume')||''}catch(e){return''}};
 function copy(t,ok){const f=()=>toast('Nu pot copia aici. Selectează textul și copiază-l.');try{navigator.clipboard.writeText(t).then(()=>toast(ok),f)}catch(e){f()}}
 function coopSheet(){
@@ -1446,7 +1552,12 @@ function mini(){const c=$('mini'),x=c.getContext('2d'),N=c.width,q=N/H,ox=clamp(
   const p=(o,k,z,sh)=>{const a=(o.x-ox)*q,b=o.y*q;x.fillStyle=k;x.strokeStyle='#2a121e';x.lineWidth=1.500;x.beginPath();if(sh==='d'){x.moveTo(a,b-z);x.lineTo(a+z,b);x.lineTo(a,b+z);x.lineTo(a-z,b);x.closePath()}else x.arc(a,b,z,0,TAU);x.stroke();x.fill()};
   for(const n of ents)if(alive(n)&&seen(n)){if(n.t==='node')p(n,RC[n.k],3.200,'d');else p(n,n.t==='boss'?'#ffb03a':'#ff3f35',n.t==='camp'?3.600:7)}for(const o of PL())p(HOMES[o.slot],o.id===ME?'#5dff8a':'#7fe3f5',7);for(const a of armies)p(a,a.o===ME?'#fff':'#7fe3f5',4);if(raid&&seen(raid))p(raid,'#ff00aa',5);
   x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect((cam.x-VW/2/cam.z-ox)*q,(cam.y-VH/2/cam.z)*q,VW/cam.z*q,VH/cam.z*q);x.restore();$('xy').textContent=`X: ${Math.round(cam.x/4)}, Y: ${Math.round(cam.y/4)}`}
-$('mini').onclick=v=>{const c=$('mini'),p=at(v);let x=0,y=0;for(let n=c;n&&n!==$('stage');n=n.offsetParent){x+=n.offsetLeft+(n!==c?n.clientLeft:0);y+=n.offsetTop+(n!==c?n.clientTop:0)}const ox=clamp(cam.x-H/2,-160,TW-H+160);cam.x=ox+(p[0]-x)/c.offsetWidth*H;cam.y=(p[1]-y)/c.offsetHeight*H};
+let JOY=null,joyM=0;{const m=$('mini'),k=$('joy');let id=null,a=null;
+  const end=v=>{if(v.pointerId!==id)return;id=null;JOY=null;$('mw').classList.remove('jy');k.style.transform=''};
+  m.addEventListener('pointerdown',v=>{if(id!==null)return;id=v.pointerId;a=at(v);joyM=0;try{m.setPointerCapture(id)}catch(_){}});
+  m.addEventListener('pointermove',v=>{if(v.pointerId!==id)return;const q=at(v),dx=q[0]-a[0],dy=q[1]-a[1],d=Math.hypot(dx,dy);if(d<7&&!joyM)return;joyM=1;const R=30,n=Math.min(1,d/R),u=d?dx/d:0,w=d?dy/d:0;JOY=[u*n*n,w*n*n];$('mw').classList.add('jy');k.style.transform=`translate(${(u*n*R).toFixed(1)}px,${(w*n*R).toFixed(1)}px)`});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])m.addEventListener(n,end);m.addEventListener('contextmenu',v=>v.preventDefault())}
+$('mini').onclick=v=>{if(joyM){joyM=0;return}const c=$('mini'),p=at(v);let x=0,y=0;for(let n=c;n&&n!==$('stage');n=n.offsetParent){x+=n.offsetLeft+(n!==c?n.clientLeft:0);y+=n.offsetTop+(n!==c?n.clientTop:0)}const ox=clamp(cam.x-H/2,-160,TW-H+160);cam.x=ox+(p[0]-x)/c.offsetWidth*H;cam.y=(p[1]-y)/c.offsetHeight*H};
 function invSheet(){sheet(()=>{const tot=S.inv.reduce((a,v)=>a+sum(v),0),m=S.inv.some(v=>v[0]>2||v[1]>2||v[2]>2);return{h:`<h2>Inventar</h2><p>${tot?'Ai '+tot+' obiecte nefolosite. Le pui pe eroi sau le combini.':'Încă nu ai obiecte. Cad din tabere, baze și mai ales de la șefi.'}</p><div class="gr">${S.inv.map((v,k)=>v.map((n,i)=>`<div class="ic2 ${n?'':'no'}" style="--c:${RAR[i][1]}">${ico(SLOT[k][2],36)}<b>${n}</b><small>${RAR[i][0]}</small></div>`).join('')).join('')}</div><button class="go w" id="mg" ${m?'':'disabled'}>${m?'Combină câte 3 identice':'Îți trebuie 3 obiecte identice'}</button><h3 style="margin:16px 0 4px">Echipează un erou</h3>`+F[S.fac].h.map((x,i)=>`<div class="tr"><canvas data-s="f,${S.fac},${i}" style="border-radius:10px"></canvas><div><b>${x[0]}</b><small>${hopen(i)?S.eq[i].map((e,k)=>e?SLOT[k][0]+' '+RAR[e-1][0].toLowerCase():'').filter(Boolean).join(', ')||'fără echipament':'Centru nivel '+HU[i]}</small></div>${hopen(i)?`<button class="alt" data-w="${i}">Echipare</button>`:''}</div>`).join(''),
   on(){$('mg').onclick=()=>{for(const v of S.inv)for(let i=0;i<3;i++)while(v[i]>2){v[i]-=3;v[i+1]++}sfx('done');save();sheetUp()};$('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>heroSheet(+b.dataset.w))}}},()=>JSON.stringify([S.inv,S.eq,S.b.hq]))}
 function questSheet(){sheet(()=>({h:`<h2>Misiuni</h2><p>${S.q} din ${QUESTS.length} terminate. La fiecare două misiuni crește nivelul VIP.</p>`+dayHtml()+'<h3 style="margin:14px 0 2px">Campania</h3>'+QUESTS.map((q,i)=>i<S.q-2||i>S.q+5?'':`<div class="tr ${i>S.q?'dim':''}"><span class="qd ${i<S.q?'ok':''}">${i<S.q?'✓':i+1}</span><div><b>${q[0]}</b><small>Răsplată: ${60+i*45} din fiecare resursă</small></div>${i===S.q?`<button class="go" id="qg">${q[1](S)?'Ia':'Mergi'}</button>`:''}</div>`).join(''),on(){dayOn();const b=$('qg');if(b)b.onclick=()=>{close();$('quest').querySelector('.go').click()}}}),()=>S.q+'|'+(QUESTS[S.q]?QUESTS[S.q][1](S):'')+JSON.stringify(day()))}
@@ -1455,6 +1566,43 @@ $('n-city').onclick=()=>go('city');$('n-map').onclick=()=>{if(view==='map'){cam.
 document.addEventListener('click',v=>v.target.closest('button')&&sfx('tap'));
 addEventListener('keydown',v=>{if(v.key==='Escape')close()});
 
+const ADMH=1959109603;
+/* ================= MODUL DE TEST: se deschide cu un cod, iar la ieșire progresul revine cum era ================= */
+const AKEY='praf-rosu-test',ADM=(()=>{try{return JSON.parse(localStorage.getItem(AKEY))}catch(e){return null}})()||{on:0};
+const admSave=()=>{try{localStorage.setItem(AKEY,JSON.stringify(ADM))}catch(e){}};
+const hs=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h};
+function admIn(code){
+  if(hs(code.trim().toUpperCase().replace(/\s/g,''))!==ADMH)return toast('Cod greșit');if(NET)return toast('Ieși întâi din cameră. Modul de test merge doar singur.');
+  if(!ADM.on){save();const g=v=>{try{return localStorage.getItem(lvKey(v))}catch(e){return null}};Object.assign(ADM,{on:1,lv:S.lv,s1:g(1),s2:g(2),inf:1,fog:1,god:0,fast:1});admSave();if(localStorage.getItem(AKEY)===null){ADM.on=0;return toast('Nu am loc să salvez progresul, așa că nu pornesc testul')}}
+  admFog();admBtn();admSheet();toast('Mod de test pornit')}
+function admOut(){
+  const p=[ADM.s1,ADM.s2],lv=ADM.lv||1;try{p.forEach((v,i)=>v?localStorage.setItem(lvKey(i+1),v):localStorage.removeItem(lvKey(i+1)));localStorage.removeItem(AKEY)}catch(e){}
+  for(const k in ADM)delete ADM[k];ADM.on=0;close();admBtn();let s=null;try{s=JSON.parse(localStorage.getItem(lvKey(lv)))}catch(e){}wantLv=lv;armies=[];raid=null;if(valid(s)){S=s;start();toast('Progresul tău e înapoi')}else{S=null;intro()}}
+const admFog=()=>{if(ADM.on&&ADM.fog&&S){FG.fill(1);fogBlur();FA.set(FT);fogDirty=true}};
+const admBtn=()=>{$('adm').hidden=!ADM.on};
+function admTick(){if(!ADM.on||!S)return;if(ADM.inf)S.res=[0,1,2].map(()=>cap());if(ADM.fast){if(S.build)S.build.e=0;if(S.train)S.train.e=0;if(S.build||S.train)finish(Date.now())}}
+const admBoss=()=>ents.filter(e=>e.t==='boss');
+const bkIn=e=>{const t=Math.max(0,Math.ceil(e.dead-T));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function admLive(e,l){for(const a of armies)if(a.foe===e||a.tgt===e)done(a);setBoss(e,l);e.dead=0;e.c=[1,1,1,1].map(()=>e.n/4);e.aim=null;e.hz=[];e.br=0;e.nx=0;e.rg=0;e.hit=null;e.acid=0;e.stun=0}
+function admSheet(){sheet(()=>{const tg=(k,n,d)=>`<div class="tr"><div><b>${n}</b><small>${d}</small></div><button class="${ADM[k]?'go':'alt'}" data-ak="${k}">${ADM[k]?'Pornit':'Oprit'}</button></div>`;
+  return{h:`<h2>Mod de test</h2><p>Progresul tău adevărat e pus deoparte și revine când ieși.</p>`+tg('inf','Resurse infinite','Depozitul e mereu plin')+tg('fog','Fără praf','Vezi toată harta')+tg('fast','Construcții instant','Clădirile și trupele sunt gata pe loc')+tg('god','Trupe nemuritoare','Armatele tale nu pierd oameni')+
+  `<div class="cost"><button class="alt" data-aa="max">Totul la maxim</button><button class="alt" data-aa="tr">+500 din fiecare trupă</button><button class="alt" data-aa="rage">Umple furia</button><button class="alt" data-aa="raid">Trimite un raid</button><button class="alt" data-aa="lv">Mergi la nivelul ${LV===2?1:2}</button></div><h3 style="margin:14px 0 2px">Șefii de pe hartă</h3>`+
+  admBoss().map(e=>`<div class="tr"><div><b>${e.name}, nivel ${e.bl+1}</b><small>${alive(e)?'Viață '+Math.ceil(sum(e.c)/e.n*100)+'%':'Revine în '+bkIn(e)}</small></div><button class="alt" data-ab="${e.i}" data-o="-" ${e.bl?'':'disabled'} aria-label="Nivel mai mic">−</button><button class="alt" data-ab="${e.i}" data-o="+" ${e.bl<7?'':'disabled'} aria-label="Nivel mai mare">+</button><button class="alt" data-ab="${e.i}" data-o="k">${alive(e)?'Slăbește':'Învie'}</button><button class="go" data-ab="${e.i}" data-o="g">Vezi</button></div>`).join('')+
+  `<button class="alt w" id="ao" style="margin-top:14px">Ieși din modul de test</button>`,
+  on(){const Q=(s,f)=>$('sheet').querySelectorAll(s).forEach(b=>b.onclick=()=>{f(b);admSave();save();ui();sig='';if(!$('sheet').hidden)sheetUp()});
+    Q('[data-ak]',b=>{const k=b.dataset.ak;ADM[k]=ADM[k]?0:1;if(k==='fog'){if(ADM.fog)admFog();else{let o=null;try{o=JSON.parse(LV===2?ADM.s2:ADM.s1)}catch(e){}S.fog=o&&o.fac===S.fac&&o.fog||'';fogLoad()}}});
+    Q('[data-aa]',b=>{const k=b.dataset.aa;
+      if(k==='max'){for(const q of BK)S.b[q]=MAXL;S.tier=[4,4,4,4];S.xp=S.xp.map(()=>9000);S.tech=S.tech.map(()=>5);toast('Clădiri, trupe și eroi la maxim')}
+      if(k==='tr'){S.troops=S.troops.map(v=>v+500);toast('+500 din fiecare trupă')}
+      if(k==='rage'){for(const a of mine())a.rage=100;toast(mine().length?'Furia e plină':'Trimite întâi o armată')}
+      if(k==='raid'){if(raid)toast('Un raid e deja pe drum');else{S.q=Math.max(S.q,7);raidT=0;close()}}
+      if(k==='lv'){ADM.go=1;switchLv(LV===2?1:2)}});
+    Q('[data-ab]',b=>{const e=admBoss().find(e=>e.i===+b.dataset.ab),o=b.dataset.o;if(o==='-')admLive(e,e.bl-1);if(o==='+')admLive(e,e.bl+1);if(o==='k'){if(alive(e))e.c=e.c.map(v=>v*.05);else admLive(e,e.bl)}if(o==='g'){close();go('map');cam.x=e.x+20;cam.y=e.y-40;cam.z=Math.max(cam.z,1)}});
+    $('ao').onclick=admOut}}},()=>JSON.stringify([ADM.inf,ADM.fog,ADM.god,ADM.fast,LV,admBoss().map(e=>[e.bl,alive(e)?Math.ceil(sum(e.c)/e.n*100):bkIn(e)])]))}
+/* unde a căzut un șef: cât mai e până revine */
+function bossGone(n){soft(n.x,n.y-30,92,40,'rgba(30,12,16,.62)',.4);label('Revine în '+bkIn(n),n.x,n.y-24,'#ffd257',20,'#2b1424');tag(n.x,n.y+44,n.name,'Va avea nivelul '+(n.bl+1),'foe','#6d3a2a',1,0)}
+function codeSheet(){sheet(()=>({h:`<h2>Introdu un cod</h2><label>Cod<input id="kc" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go w" id="ko">Folosește codul</button>`,on(){$('ko').onclick=()=>admIn($('kc').value);$('kc').onkeydown=v=>{if(v.key==='Enter')admIn($('kc').value)}}}),()=>'cod')}
+$('adm').onclick=admSheet;
 function intro(){view='intro';$('hud').hidden=true;$('city').hidden=true;$('intro').hidden=false;$('intro').querySelector('p').textContent=wantLv===2?'Nivelul 2: alege din nou rasa și pornește de la zero':'Alege facțiunea cu care cucerești planeta';
   cards()}
 function cards(){const I=[['Oameni','Tehnologici, adaptabili, tactici','+15% resurse'],['Insecte','Organici, agresivi, copleșitori','Trupe ieftine și rapide'],['Extratereștri','Mistici, devastatori, superiori','+15% atac, trupe scumpe']];
@@ -1462,18 +1610,26 @@ function cards(){const I=[['Oameni','Tehnologici, adaptabili, tactici','+15% res
   [...$('facs').children].forEach(b=>b.onclick=()=>{S=fresh(+b.dataset.f,wantLv);save();start()})}
 function start(){
   $('intro').hidden=true;$('hud').hidden=false;T=0;armies=[];pend=[];dead=[];PROPS=null;raid=null;evT=70;BNT=null;PING=null;raidT=S.q>=7?120:150;sel=null;$('quest').dataset.k='';try{localStorage.setItem('praf-rosu-nivel',S.lv)}catch(e){}
-  setMap(S.lv);cam.x=HOME.x+130;cam.y=HOME.y;world();fogLoad();
+  setMap(S.lv);cam.x=HOME.x+130;cam.y=HOME.y;cam.z=S.lv===2?.55:.8;world();fogLoad();admFog();admBtn();
   const aw=clamp((Date.now()-S.t)/1000,0,28800);if(aw>5){const r=rates().map(v=>v*aw);gain(r);if(aw>120)toast('Bine ai revenit! Baza a produs cât ai lipsit.')}
   finish(Date.now());applyLay(S.fac);layout();go('city');try{if(!localStorage.getItem('praf-rosu-baza')){localStorage.setItem('praf-rosu-baza','1');toast('Trage cu degetul ca să vezi toată baza')}}catch(e){}coopBoot();
 }
 const valid=s=>s&&s.v===1&&F[s.fac]&&Array.isArray(s.res)&&s.b&&s.troops&&mig(s);
 function boot(x){let s=valid(x)?x:null;if(!s)try{const n=+localStorage.getItem('praf-rosu-nivel')===2?2:1;wantLv=n;let p=JSON.parse(localStorage.getItem(lvKey(n)));if(!valid(p)&&n===2){p=JSON.parse(localStorage.getItem(KEY));wantLv=1}if(valid(p))s=p}catch(e){}size();if(s){S=s;start()}else intro()}
 let last=performance.now(),acc=0,sv=0;
+const FILM=(()=>{const L=$('load'),v=$('lv0'),fast=navigator.webdriver&&!/film/.test(location.search),DUR=still?1500:6050,TX=['Se încarcă planeta','Se ridică praful','Se adună armatele','Se trezesc șefii','Totul e gata'];let st=0,shown=0,seen=0,tt=-1;const born=performance.now();
+  /* dacă telefonul nu lasă filmul să pornească, rămâne prima imagine, care se apropie încet */
+  const go=()=>{if(!st){st=performance.now();L.classList.add('go')}},slow=()=>{if(!st)$('lf').classList.add('slow');go()};
+  if(!fast){v.muted=true;v.defaultMuted=true;v.addEventListener('playing',go,{once:true});v.addEventListener('error',slow,{once:true});if(still)slow();else{v.src='img/intro.mp4';const p=v.play();if(p&&p.catch)p.catch(slow)}setTimeout(slow,2600)}
+  return{done(n){const real=toLoad?loaded/toLoad:0;if(fast){$('lb').style.width=real*100+'%';return loaded>=toLoad||n-t0>=9000}
+      const w=st?Math.max(0,n-st):0,all=loaded>=toLoad||n-born>16000,u=Math.min(1,w/DUR),q=u+.035*Math.sin(u*Math.PI*5)*(1-u),lim=all?1:Math.min(.97,.12+real*.88);shown=Math.max(shown,Math.min(q,lim));
+      $('lb').style.width=(shown*100).toFixed(1)+'%';const pc=Math.floor(shown*100);if(pc!==seen){seen=pc;$('lp').textContent=pc+'%';const k=Math.min(4,Math.floor(shown*4.05));if(k!==tt){tt=k;$('lt').textContent=TX[k]}}return all&&u>=1&&shown>=.995},
+    end(){if(fast){L.hidden=true;return}L.classList.add('out');setTimeout(()=>{L.hidden=true;v.pause();v.removeAttribute('src');v.load();$('lf').remove()},720)}}})();
 let ready=false;const t0=performance.now();let fw=-1,fh=-1,bad=0;
 function frame(n){
   requestAnimationFrame(frame); /* prima linie: o eroare într-un cadru nu mai oprește jocul */
   if(innerWidth!==fw||innerHeight!==fh){fw=innerWidth;fh=innerHeight;size()}
-  if(!ready){if(S){needTer(S.fac);for(const k of BK)need(k,S.fac,stg(S.b[k]))}$('lb').style.width=loaded/toLoad*100+'%';if(loaded<toLoad&&n-t0<9000){last=n;return}ready=true;$('load').hidden=true;for(const k in cache)delete cache[k];terr=null;armK='';if(S)ui();else if(view==='intro'){cards();for(const f of[0,1,2])needTer(f);for(const f of[0,1,2])for(const k of BK)need(k,f,1)}}
+  if(!ready){if(S){needTer(S.fac);for(const k of BK)need(k,S.fac,stg(S.b[k]))}if(!FILM.done(n)){last=n;return}ready=true;FILM.end();for(const k in cache)delete cache[k];terr=null;armK='';if(S)ui();else if(view==='intro'){cards();for(const f of[0,1,2])needTer(f);for(const f of[0,1,2])for(const k of BK)need(k,f,1)}}
   if(VW<50||VH<50||!S&&view!=='intro'){last=n;return} /* salvarea poate veni după primul cadru */
   try{paint(n)}catch(x){if(!bad++){console.error(x);toast('Eroare de desen: '+x.message)}}
 }
@@ -1487,7 +1643,7 @@ addEventListener('resize',size);addEventListener('pagehide',save);document.addEv
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({s:packed()}));
 if(hot&&hot.ready)hot.ready(x=>boot(x&&x.s));else boot(hot&&hot.data&&hot.data.s);
 requestAnimationFrame(frame);
-window.__g={BC,B,place,lookAt,get NET(){return NET},get HOME(){return HOME},get T(){return T},get pend(){return pend},join,leave,act,onEv,garr,get S(){return S},get armies(){return armies},get ents(){return ents},step,target,openB,go,jump,cam,get raid(){return raid},get vfx(){return vfx},heroSheet,armySheet,dodge,danger,uopen,patk,special,bframe,switchLv,setMap,findPath,get LV(){return LV},HA,NOD,guardOf,setBoss,raidSize,garr,totT,get raidT(){return raidT},set raidT(v){raidT=v},fogAll(){FG.fill(1);fogBlur()},callTeam,teamEv,day,daily,shut,get PING(){return PING},setEv(v){evT=v},seen,seenAt,visit,tap:(x,y)=>tap(x,y),get TH(){return TH},get view(){return view},nameSheet,TC:tcost,victory,predict,ability,get QUESTS(){return QUESTS},cost,can,setRaid(v){raidT=v}};
+window.__g={BC,B,place,lookAt,get NET(){return NET},get HOME(){return HOME},get T(){return T},get pend(){return pend},join,leave,act,onEv,garr,get S(){return S},get armies(){return armies},get ents(){return ents},step,target,openB,go,jump,cam,get raid(){return raid},get vfx(){return vfx},heroSheet,armySheet,dodge,danger,uopen,patk,special,bframe,switchLv,setMap,findPath,get LV(){return LV},HA,NOD,guardOf,setBoss,raidSize,garr,totT,get raidT(){return raidT},set raidT(v){raidT=v},get FXM(){return FXM},abFx,ADM,fogAll(){FG.fill(1);fogBlur()},callTeam,teamEv,day,daily,shut,get PING(){return PING},setEv(v){evT=v},seen,seenAt,visit,tap:(x,y)=>tap(x,y),get TH(){return TH},get view(){return view},nameSheet,TC:tcost,victory,predict,ability,get QUESTS(){return QUESTS},cost,can,setRaid(v){raidT=v}};
 }
 </script>
 </body>

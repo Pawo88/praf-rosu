@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public');
 const MAXP = 3, MAXROOMS = 500, BODY = 64 * 1024, HOST_SILENCE = 6000, DROP = 10 * 60e3, EMPTY = 30 * 60e3;
 const rooms = new Map(), hits = new Map();
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json' };
 
 const id = n => crypto.randomBytes(n).toString('hex');
 const code = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c; do c = Array.from(crypto.randomBytes(5), b => a[b % a.length]).join(''); while (rooms.has(c)); return c; };
@@ -92,6 +92,14 @@ const server = http.createServer((req, res) => {
     if (e || !s.isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Nu există'); }
     const tag = `"${s.size.toString(36)}-${Math.floor(s.mtimeMs).toString(36)}"`, h = { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', etag: tag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' };
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, h); return res.end(); }
+    if (h['content-type'] === 'video/mp4') { /* iPhone cere filmele pe bucăți */
+      h['accept-ranges'] = 'bytes'; const g = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (g && (g[1] || g[2])) {
+        const a = g[1] ? +g[1] : Math.max(0, s.size - +g[2]), b = g[1] && g[2] ? Math.min(+g[2], s.size - 1) : s.size - 1;
+        if (a > b || a >= s.size) { res.writeHead(416, { 'content-range': `bytes */${s.size}` }); return res.end(); }
+        h['content-range'] = `bytes ${a}-${b}/${s.size}`; h['content-length'] = b - a + 1; res.writeHead(206, h); if (req.method === 'HEAD') return res.end(); return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+      }
+    }
     h['content-length'] = s.size; res.writeHead(200, h); if (req.method === 'HEAD') return res.end(); fs.createReadStream(f).pipe(res);
   });
 });
