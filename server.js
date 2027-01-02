@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public');
 const MAXP = 3, MAXROOMS = 500, BODY = 64 * 1024, HOST_SILENCE = 6000, DROP = 10 * 60e3, EMPTY = 30 * 60e3;
 const rooms = new Map(), hits = new Map();
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 
 const id = n => crypto.randomBytes(n).toString('hex');
 const code = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c; do c = Array.from(crypto.randomBytes(5), b => a[b % a.length]).join(''); while (rooms.has(c)); return c; };
